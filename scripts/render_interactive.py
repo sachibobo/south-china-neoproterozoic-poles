@@ -28,6 +28,13 @@ EXTRA_JSON = A / "extra_poles.json"          # built by build_extra_poles.py
 TEMPLATE = HERE / "template_interactive.html"
 OUT = PAGES / "south_china_poles_globe_interactive.html"
 
+# ICS 2023 base of the Triassic / Induan (251.902 Ma, rounded to 251.9).
+# User convention: every pole OLDER than the Triassic may have experienced the
+# local (Three Gorges / Huangling anticline) vertical-axis rotation, so all of
+# them must be offered as *selectable* candidates in the ② panel.  Triassic
+# (T1 249 Ma, T2 240 Ma) and younger poles are not offered.
+TRIASSIC_BASE = 251.9
+
 # Sampling sites used to orient dp/dm confidence ellipses.  DSTM3 is sampled at
 # Jiulongwan (Yichang, Huangling anticline); SC06/SC24 as in build_assets.py.
 SITES = {
@@ -44,7 +51,8 @@ SOURCES_HTML = """
 <ul style="margin:4px 0 10px 18px;padding:0">
 <li><b>系列 A · 本稿表 1（14 极，831.5–510 Ma）</b>：<code>data/south_china_poles_rot30.csv</code>。
 已按原始出处逐条核查，含发表坐标、年龄区间、A95 / dp–dm、文献与 DOI。<b>DSTM3 已加入并参与 30° 校正</b>；
-<b>南沱组 NT（SC10）不旋转</b>（采样在黄陵背斜旋转域之外）。默认参与校正的是 SC02 / SC08 / SC09 / DSTM3。</li>
+<b>南沱组 NT（SC10）不旋转</b>（采样在黄陵背斜旋转域之外）。默认参与校正的是 SC02 / SC08 / SC09 / DSTM3，
+其余三叠纪之前的极均可在 ② 面板勾选参与，见下方「局部校正候选极」。</li>
 <li><b>系列 B · 自建 Q-R 筛选表（6 极，580–385 Ma，已去重）</b>：本机
 <code>全球板块古地磁极数据表_1300-200Ma_Q-R筛选.xlsx</code> 的「1300-541Ma_前寒武」与
 「541-200Ma_显生宙」两个 sheet 中全部 South China / Yangtze 行（Q≥4 或 R≥4），
@@ -84,7 +92,12 @@ cos <i>p</i> = sin <i>plat</i>·sin <i>slat</i> + cos <i>plat</i>·cos <i>slat</
 古纬度 λ = 90° − <i>p</i>，即 <b>sin λ = cos <i>p</i></b>。参考点默认
 <b>29.58°N / 106.56°E</b>（自建 Q-R 表与 poles.xlsx Table S4 的克拉通中心参考点），可在曲线面板里改。
 误差棒取该极的 A95（或 dm）：极沿「参考点→极」大圆方向移动 A95 时，λ 一阶变化 ±A95，垂直方向不改变 λ。
-曲线按<b>当前参数与当前极性下的极坐标</b>实时重算 —— 改局部 30° 校正只影响系列 A 的 4 个极，改板块旋转则三组全部跟着变。</p>
+曲线按<b>当前参数与当前极性下的极坐标</b>实时重算 —— 改局部 30° 校正影响 ② 面板中<b>所有勾选的极</b>，改板块旋转则三组全部跟着变。</p>
+<p><b>局部校正候选极（本轮按用户要求）</b>：三叠纪之前（<b>≥ 251.9 Ma</b>，ICS 2023 印度阶底界）的地层都可能经历过三峡／黄陵背斜一带的局部垂轴旋转，
+因此 ② 面板把<b>三叠纪之前的全部 42 个极</b>（A 14 + B 6 + C 22）都列为可勾选候选项，方便逐极检验其对局部旋转的敏感性；
+明确属三叠纪的 16 个极（T1 249 Ma 的 H028–H035、T2 240 Ma 的 H020–H027）不列入。
+<b>默认勾选仍只有论文采用的 4 个极</b>（SC02 / SC08 / SC09 / DSTM3），NT（SC10）默认不勾；其余极默认保持发表坐标，勾选后按同一 Euler 参数实时重算球面位置、误差圈、古纬度与曲线。
+这只是<b>敏感性检验工具</b>：B / C 系列来自全华南不同剖面，并不都位于三峡旋转域内，把它们纳入局部校正不代表认为它们确实发生过该旋转，正式 APWP 仍需按各剖面的构造位置逐一判断。</p>
 <p><b>数据覆盖与空档</b>：两轮去重后共 <b>58 个极</b>（A 14 + B 6 + C 38），覆盖 <b>831.5–240 Ma</b>；横轴画到 200 Ma，
 其中 <b>240–200 Ma 没有达标极</b>（自建 Q-R 表华南最年轻极 385 Ma，Huang 2018 表 1 最年轻极 ~240 Ma 中三叠世），
 该段图上留空并标注，不插值、不补造数据。前寒武段（≥538.8 Ma）共 14 极，全部按上述约定置于南半球。</p>
@@ -208,6 +221,9 @@ def main():
     sources_html = SOURCES_HTML.replace("__DUPLICATE_ROWS__", dup_rows)
 
     default_codes = [p["code"] for p in poles if p["rot_applied"]]
+    # Every pre-Triassic pole is a *selectable* candidate for the local 30°
+    # rotation.  Default selection stays the 4 published, rotated poles.
+    pre_tri_codes = [p["code"] for p in poles if p["age"] >= TRIASSIC_BASE]
     payload = {
         "poles": poles,
         "sites": SITES,
@@ -220,6 +236,8 @@ def main():
         "lat_domain": {"age_min": 200, "age_max": 832, "lat_min": -90, "lat_max": 90},
         "formula": extra["meta"]["formula"],
         "cambrian_base": CAMBRIAN_BASE,
+        "triassic_base": TRIASSIC_BASE,
+        "local_candidate_codes": pre_tri_codes,
         "polarity_default": True,
         "duplicates_removed": extra["meta"]["removed_duplicates"],
         "kept_but_similar": extra["meta"]["kept_but_similar"],
