@@ -527,7 +527,7 @@ function renderLatChart(){
   d3.select('#latNote').html(
     `参考点 <b>${f2(state.site.lat)}°N / ${f2(state.site.lon)}°E</b>；sin λ = sin <i>plat</i>·sin <i>slat</i> + cos <i>plat</i>·cos <i>slat</i>·cos(<i>plon</i>−<i>slon</i>)。`
     +`当前可见 <b>${all.length}</b> 个极，最年轻 <b>${youngest==null?'—':youngest+' Ma'}</b>；误差棒取 A95（dp/dm 极取 dm）。`
-    +`改 ② 局部校正影响所有勾选的极（三叠纪之前 42 极可勾选，默认 4 极），改 ③ 板块旋转三组全部重算；240–200 Ma 无达标极，留空不插值。`
+    +`改 ② 局部校正影响所有勾选的极（三叠纪之前 ${CAND.length} 极可勾选，默认 ${DEF.codes.length} 极），改 ③ 板块旋转三组全部重算；240–200 Ma 无达标极，留空不插值。`
     +`<br><b style="color:#b45309">极性：${state.southPreC
         ?`≥${CAMB} Ma 的 ${POLES.filter(p=>p.age>=CAMB&&p.polarity_flip).length} 个前寒武极统一取对跖，古纬度全为南纬；寒武纪及以后保持原报告极性。`
         :'全部按原报告极性，前寒武段为北纬；可在 ① 重新打开南半球约定。'}</b>`);
@@ -757,7 +757,7 @@ function updateNotes(){
     :'NT（SC10）不在校正集内。';
   d3.select('#locCheck').html(
     !state.local.enabled||!checkedBase.length
-      ?`局部校正已停用或未勾选任何含 CSV ROT30 基准的极，基准校验不适用；点「恢复默认 4 极」回到论文 30° 校正版。`
+      ?`局部校正已停用或未勾选任何含 CSV ROT30 基准的极，基准校验不适用；点「恢复默认」回到论文 30° 校正版。`
       :near
         ?`✓ 默认参数校验（${pol}）：${checkedBase.length} 个基准极与 CSV 基准最大偏差 <b>${maxDev}°</b>${checkedBase.length<basePoles.length?`（另有 ${basePoles.length-checkedBase.length} 个基准极当前未参与校正）`:''}；${ntNote}`
         :`当前为自定义参数（${pol}）：${checkedBase.length} 个基准极相对 CSV 基准的最大偏差 <b>${(+maxDev).toFixed(2)}°</b>。点「恢复默认」回到 30° 校正版。`);
@@ -983,7 +983,7 @@ d3.select('#dlJSON').on('click',()=>{
       base_mode:state.base,corr_mode:state.corr,coast:state.coast,max_age:state.maxAge,
       south_precambrian:state.southPreC,cambrian_base:CAMB,triassic_base:TRI,
       local_rotation:{...state.local,codes:[...state.codes],
-        candidate_codes:CAND.map(p=>p.code),candidate_note:'三叠纪之前（≥251.9 Ma）全部极可勾选；默认仅论文 4 极'},
+        candidate_codes:CAND.map(p=>p.code),candidate_note:`三叠纪之前（≥251.9 Ma）全部极可勾选；默认仅论文 ${DEF.codes.length} 极`},
       plate_rotation:{...state.plate},
       labels:{...state.labels},show_error_rings:state.showErr,
       show_before_after:(state.corr==='both'||state.showCompare),

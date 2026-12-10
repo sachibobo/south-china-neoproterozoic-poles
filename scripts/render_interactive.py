@@ -94,9 +94,9 @@ cos <i>p</i> = sin <i>plat</i>·sin <i>slat</i> + cos <i>plat</i>·cos <i>slat</
 误差棒取该极的 A95（或 dm）：极沿「参考点→极」大圆方向移动 A95 时，λ 一阶变化 ±A95，垂直方向不改变 λ。
 曲线按<b>当前参数与当前极性下的极坐标</b>实时重算 —— 改局部 30° 校正影响 ② 面板中<b>所有勾选的极</b>，改板块旋转则三组全部跟着变。</p>
 <p><b>局部校正候选极（本轮按用户要求）</b>：三叠纪之前（<b>≥ 251.9 Ma</b>，ICS 2023 印度阶底界）的地层都可能经历过三峡／黄陵背斜一带的局部垂轴旋转，
-因此 ② 面板把<b>三叠纪之前的全部 42 个极</b>（A 14 + B 6 + C 22）都列为可勾选候选项，方便逐极检验其对局部旋转的敏感性；
-明确属三叠纪的 16 个极（T1 249 Ma 的 H028–H035、T2 240 Ma 的 H020–H027）不列入。
-<b>默认勾选仍只有论文采用的 4 个极</b>（SC02 / SC08 / SC09 / DSTM3），NT（SC10）默认不勾；其余极默认保持发表坐标，勾选后按同一 Euler 参数实时重算球面位置、误差圈、古纬度与曲线。
+因此 ② 面板把<b>三叠纪之前的全部 __NPRE__ 个极</b>（A __NPRE_A__ + B __NPRE_B__ + C __NPRE_C__）都列为可勾选候选项，方便逐极检验其对局部旋转的敏感性；
+明确属三叠纪的 __NTRI__ 个极（T1 249 Ma 的 H028–H035、T2 240 Ma 的 H020–H027）不列入。
+<b>默认勾选仍只有论文采用的 __NDEF__ 个极</b>（SC02 / SC08 / SC09 / DSTM3），NT（SC10）默认不勾；其余极默认保持发表坐标，勾选后按同一 Euler 参数实时重算球面位置、误差圈、古纬度与曲线。
 这只是<b>敏感性检验工具</b>：B / C 系列来自全华南不同剖面，并不都位于三峡旋转域内，把它们纳入局部校正不代表认为它们确实发生过该旋转，正式 APWP 仍需按各剖面的构造位置逐一判断。</p>
 <p><b>数据覆盖与空档</b>：两轮去重后共 <b>58 个极</b>（A 14 + B 6 + C 38），覆盖 <b>831.5–240 Ma</b>；横轴画到 200 Ma，
 其中 <b>240–200 Ma 没有达标极</b>（自建 Q-R 表华南最年轻极 385 Ma，Huang 2018 表 1 最年轻极 ~240 Ma 中三叠世），
@@ -218,12 +218,33 @@ def main():
         f"<li><code>{r['code']}</code>（{r['age']:.0f} Ma，{r['plat']}/{r['plon']}）"
         f" → 保留 <b>{r['keep']}</b>：{r['why']}</li>"
         for r in extra["meta"]["removed_duplicates"])
-    sources_html = SOURCES_HTML.replace("__DUPLICATE_ROWS__", dup_rows)
 
     default_codes = [p["code"] for p in poles if p["rot_applied"]]
     # Every pre-Triassic pole is a *selectable* candidate for the local 30°
     # rotation.  Default selection stays the 4 published, rotated poles.
-    pre_tri_codes = [p["code"] for p in poles if p["age"] >= TRIASSIC_BASE]
+    pre_tri = [p for p in poles if p["age"] >= TRIASSIC_BASE]
+    pre_tri_codes = [p["code"] for p in pre_tri]
+    n_tri = len(poles) - len(pre_tri)
+    by_pre = {k: sum(1 for p in pre_tri if p["series"] == k)
+              for k in ("manuscript", "qr", "huang")}
+    # These counts are injected into the template and the sources panel so the
+    # prose never drifts when the Wednesday sync adds/removes a pole.
+    COUNT_TOKENS = {
+        "__NDEF__": str(len(default_codes)),
+        "__NPRE__": str(len(pre_tri)),
+        "__NPRE_A__": str(by_pre["manuscript"]),
+        "__NPRE_B__": str(by_pre["qr"]),
+        "__NPRE_C__": str(by_pre["huang"]),
+        "__NTRI__": str(n_tri),
+    }
+
+    def fill_counts(text):
+        for token, value in COUNT_TOKENS.items():
+            text = text.replace(token, value)
+        return text
+
+    sources_html = fill_counts(SOURCES_HTML.replace("__DUPLICATE_ROWS__", dup_rows))
+
     payload = {
         "poles": poles,
         "sites": SITES,
@@ -259,7 +280,7 @@ def main():
     js = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     # Guard against </script> inside data strings breaking the inline script.
     js = js.replace("</", "<\\/")
-    html = tpl.replace("__DATA__", js)
+    html = fill_counts(tpl).replace("__DATA__", js)
 
     d3_path = ROOT / "vendor" / "d3.v7.min.js"
     if not d3_path.exists():

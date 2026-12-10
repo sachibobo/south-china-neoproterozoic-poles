@@ -108,7 +108,7 @@ a{color:#1d4ed8}
   <h1>华南古地磁极与古纬度演化（832–200 Ma）· 三峡 30° 旋转校正（可编辑重建）</h1>
   <p><b>58 个极 / 三组数据（两轮去重）</b>：本稿表 1（14）、自建 Q-R 筛选表·华南（6，580–385 Ma）、Huang et al. (2018) 表 1 华南奥陶–三叠纪段（38，505–240 Ma）。
   <b>共删除 9 条重复</b>（与 SC 编号重复 7 条 + B/C 完全重叠 2 条）；<b>寒武纪底界（538.8 Ma）之前的 14 个极统一取对跖极性、全部置于南半球（古纬度为南纬）</b>，可在 ① 关闭该约定对照。
-  <b>DSTM3 已加入并参与 30° 校正</b>；<b>南沱组 NT（SC10）不旋转</b>。<b>三叠纪之前（≥ 251.9 Ma）的 42 个极均可在 ② 面板勾选参与局部校正</b>（默认仅 4 极），便于逐极检验旋转敏感性。球面极、误差圈、前后对比连线与
+  <b>DSTM3 已加入并参与 30° 校正</b>；<b>南沱组 NT（SC10）不旋转</b>。<b>三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极均可在 ② 面板勾选参与局部校正</b>（默认仅 __NDEF__ 极），便于逐极检验旋转敏感性。球面极、误差圈、前后对比连线与
   <b>古纬度曲线</b>全部按下方 Euler 参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。</p>
 </div></header>
 <div class="wrap">
@@ -180,15 +180,15 @@ a{color:#1d4ed8}
         <button class="btn" id="locReset">恢复默认</button>
       </div>
       <details open>
-        <summary>参与局部校正的极（三叠纪之前 42 极均可勾选；默认 SC02 / SC08 / SC09 / DSTM3；NT 不参与）</summary>
+        <summary>参与局部校正的极（三叠纪之前 __NPRE__ 极均可勾选；默认 SC02 / SC08 / SC09 / DSTM3；NT 不参与）</summary>
         <div class="codebar">
-          <button class="btn" id="codeAll">全选 42 极</button>
+          <button class="btn" id="codeAll">全选 __NPRE__ 极</button>
           <button class="btn" id="codeNone">全部取消</button>
-          <button class="btn" id="codeDefault">恢复默认 4 极</button>
+          <button class="btn" id="codeDefault">恢复默认 __NDEF__ 极</button>
         </div>
         <div id="codeBox"></div>
         <div class="hint">勾选即参与上方 Euler 旋转；取消勾选则该极保持基准坐标。改动立即生效。
-        <b>三叠纪之前（≥ 251.9 Ma）的 42 个极全部列出</b>：A 14 + B 6 + C 22，按系列分组；三叠纪的 16 个极（T1 249 Ma、T2 240 Ma）不列入。
+        <b>三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极全部列出</b>：A __NPRE_A__ + B __NPRE_B__ + C __NPRE_C__，按系列分组；三叠纪的 __NTRI__ 个极（T1 249 Ma、T2 240 Ma）不列入。
         SC10（南沱组 NT）在列表内但默认不勾。把 B / C 极勾上属于<b>敏感性检验</b>，并不表示它们确实发生过三峡局部旋转。</div>
       </details>
       <div class="hint" id="locCheck"></div>
@@ -236,7 +236,7 @@ a{color:#1d4ed8}
       </div>
       <div id="detail"><h3>操作说明</h3>
         <p style="color:#475569;margin:0 0 8px">左侧三组参数可实时改变球面重建结果：<b>②</b> 改局部校正 Euler 极/角度与参与极，<b>③</b> 给板块整体旋转参数，<b>①</b> 控制图上标签与前后对比。<br>
-        <b>红色实心点</b> = 参与当前局部校正的极（② 面板勾选者，默认 4 极；三叠纪之前的 42 个极均可勾选）；其余按系列着色：<b>蓝</b>=本稿表 1、<b>绿</b>=自建 Q-R 表、<b>紫</b>=Huang 2018 表 1 的 O–T 极。<b>灰色空心点＋虚线</b> = 校正前位置；半透明圈为 A95 置信圆或 dp/dm 置信椭圆。三组系列可在 ① 里单独开关。<br>
+        <b>红色实心点</b> = 参与当前局部校正的极（② 面板勾选者，默认 __NDEF__ 极；三叠纪之前的 __NPRE__ 个极均可勾选）；其余按系列着色：<b>蓝</b>=本稿表 1、<b>绿</b>=自建 Q-R 表、<b>紫</b>=Huang 2018 表 1 的 O–T 极。<b>灰色空心点＋虚线</b> = 校正前位置；半透明圈为 A95 置信圆或 dp/dm 置信椭圆。三组系列可在 ① 里单独开关。<br>
         <b style="color:#b45309">极性</b>：寒武纪底界 538.8 Ma 之前的极默认取<b>对跖极</b>，球面位置移到南半球、参考点古纬度为南纬；误差圈与前后对比线随同一极性链条变换。① 可关闭该约定回到原报告极性。</p>
         <div class="note" id="stateNote"></div>
       </div>
@@ -525,7 +525,7 @@ function renderLatChart(){
   d3.select('#latNote').html(
     `参考点 <b>${f2(state.site.lat)}°N / ${f2(state.site.lon)}°E</b>；sin λ = sin <i>plat</i>·sin <i>slat</i> + cos <i>plat</i>·cos <i>slat</i>·cos(<i>plon</i>−<i>slon</i>)。`
     +`当前可见 <b>${all.length}</b> 个极，最年轻 <b>${youngest==null?'—':youngest+' Ma'}</b>；误差棒取 A95（dp/dm 极取 dm）。`
-    +`改 ② 局部校正影响所有勾选的极（三叠纪之前 42 极可勾选，默认 4 极），改 ③ 板块旋转三组全部重算；240–200 Ma 无达标极，留空不插值。`
+    +`改 ② 局部校正影响所有勾选的极（三叠纪之前 ${CAND.length} 极可勾选，默认 ${DEF.codes.length} 极），改 ③ 板块旋转三组全部重算；240–200 Ma 无达标极，留空不插值。`
     +`<br><b style="color:#b45309">极性：${state.southPreC
         ?`≥${CAMB} Ma 的 ${POLES.filter(p=>p.age>=CAMB&&p.polarity_flip).length} 个前寒武极统一取对跖，古纬度全为南纬；寒武纪及以后保持原报告极性。`
         :'全部按原报告极性，前寒武段为北纬；可在 ① 重新打开南半球约定。'}</b>`);
@@ -755,7 +755,7 @@ function updateNotes(){
     :'NT（SC10）不在校正集内。';
   d3.select('#locCheck').html(
     !state.local.enabled||!checkedBase.length
-      ?`局部校正已停用或未勾选任何含 CSV ROT30 基准的极，基准校验不适用；点「恢复默认 4 极」回到论文 30° 校正版。`
+      ?`局部校正已停用或未勾选任何含 CSV ROT30 基准的极，基准校验不适用；点「恢复默认」回到论文 30° 校正版。`
       :near
         ?`✓ 默认参数校验（${pol}）：${checkedBase.length} 个基准极与 CSV 基准最大偏差 <b>${maxDev}°</b>${checkedBase.length<basePoles.length?`（另有 ${basePoles.length-checkedBase.length} 个基准极当前未参与校正）`:''}；${ntNote}`
         :`当前为自定义参数（${pol}）：${checkedBase.length} 个基准极相对 CSV 基准的最大偏差 <b>${(+maxDev).toFixed(2)}°</b>。点「恢复默认」回到 30° 校正版。`);
@@ -981,7 +981,7 @@ d3.select('#dlJSON').on('click',()=>{
       base_mode:state.base,corr_mode:state.corr,coast:state.coast,max_age:state.maxAge,
       south_precambrian:state.southPreC,cambrian_base:CAMB,triassic_base:TRI,
       local_rotation:{...state.local,codes:[...state.codes],
-        candidate_codes:CAND.map(p=>p.code),candidate_note:'三叠纪之前（≥251.9 Ma）全部极可勾选；默认仅论文 4 极'},
+        candidate_codes:CAND.map(p=>p.code),candidate_note:`三叠纪之前（≥251.9 Ma）全部极可勾选；默认仅论文 ${DEF.codes.length} 极`},
       plate_rotation:{...state.plate},
       labels:{...state.labels},show_error_rings:state.showErr,
       show_before_after:(state.corr==='both'||state.showCompare),
