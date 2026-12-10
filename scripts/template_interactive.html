@@ -137,6 +137,36 @@ a{color:#1d4ed8}
 .paste{width:100%;min-height:88px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:11.5px ui-monospace,Menlo,monospace;resize:vertical}
 @media(max-width:1100px){.cform{grid-template-columns:repeat(3,minmax(150px,1fr))}}
 @media(max-width:720px){.cform{grid-template-columns:repeat(2,minmax(140px,1fr))}}
+/* ---- ⑥ per-pole display picker ---- */
+#pickCard{border-left:5px solid #0f766e}
+.pickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:9px}
+.pickbar input[type=search]{width:255px;padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px}
+.pickbar .btn{padding:6px 10px}
+.pickbar .btn.active{background:#0f766e;color:#fff;border-color:#0f766e}
+.pickcount{font-size:12px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:999px;padding:4px 11px}
+.pickcount.warn{color:#b91c1c;background:#fff1f2;border-color:#fecdd3}
+.pgroup{border:1px solid var(--line);border-radius:10px;margin:9px 0;overflow:hidden}
+.pgroup-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f8fafc;padding:7px 11px;border-bottom:1px solid var(--line)}
+.pgroup-head b{color:var(--navy);font-size:12.5px}
+.pgroup-head .pdot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.pgroup-head .pn{color:#475569;font-size:11.5px}
+.pgroup-head .btn{padding:3px 9px;font-size:11px}
+.pgroup-head .offtag{color:#b91c1c;font-size:11px;font-weight:600}
+.pitems{display:grid;grid-template-columns:repeat(4,minmax(205px,1fr));gap:1px 10px;padding:8px 11px;max-height:250px;overflow:auto}
+.pitem{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#334155;padding:3px 5px;border-radius:6px;cursor:pointer;min-width:0;user-select:none}
+.pitem:hover{background:#f1f5f9}
+.pitem input{margin:0;accent-color:#0f766e;flex:0 0 auto}
+.pitem .pdot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.pitem .pcode{font:600 11.5px ui-monospace,Menlo,monospace;color:#0f172a;flex:0 0 auto}
+.pitem .page{color:#64748b;font:10.5px ui-monospace,Menlo,monospace;flex:0 0 auto}
+.pitem .punit{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475569;min-width:0}
+.pitem.off{opacity:.5}
+.pitem .star{color:#be123c;font-weight:800;flex:0 0 auto}
+.pgo{margin-left:auto;font-size:10.5px;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:5px;padding:0 4px;background:#eff6ff;flex:0 0 auto;cursor:pointer}
+.pgo:hover{background:#dbeafe}
+.pick-empty{font-size:11px;color:#94a3b8;padding:5px 11px;grid-column:1/-1}
+@media(max-width:1100px){.pitems{grid-template-columns:repeat(3,minmax(195px,1fr))}}
+@media(max-width:720px){.pitems{grid-template-columns:repeat(2,minmax(175px,1fr))}}
 </style></head>
 <body>
 <div id="tip"></div>
@@ -147,7 +177,8 @@ a{color:#1d4ed8}
   <b>DSTM3 已加入并参与默认 R1（三峡 30°）校正</b>；<b>南沱组 NT（SC10）不旋转</b>。<b>② 面板可建立多个独立旋转组</b>（各有自己的 Euler 极、角度与参与极集），
   三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极在每组里都可勾选（默认仅 R1 的 __NDEF__ 极）：<b>不同的极可以经历不同的旋转，各组结果按组色同时展示在图上</b>；一个极被多组勾选则按 R1→R2… 顺序叠加。
   球面极、各组 Euler 轴、误差圈、分段前后对比连线与<b>古纬度曲线</b>全部按当前各组参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。
-  <b>⑤ 面板可添加你自己的新古地磁极</b>：自定义极与内置极<b>完全同权</b>——可参与任意旋转组、极性约定、板块旋转、误差圈、古纬度曲线、表格排序与全部下载，数据只保存在本机浏览器。</p>
+  <b>⑤ 面板可添加你自己的新古地磁极</b>：自定义极与内置极<b>完全同权</b>——可参与任意旋转组、极性约定、板块旋转、误差圈、古纬度曲线、表格排序与全部下载，数据只保存在本机浏览器。
+  <b>⑥ 面板可逐个挑选要显示的极</b>：不再必须整系列全显示，勾选哪几个就只画哪几个（球面、误差圈、曲线、表格、下载同步）。</p>
 </div></header>
 <div class="wrap">
 
@@ -169,6 +200,11 @@ a{color:#1d4ed8}
         <label class="chk"><input type="checkbox" data-series="qr" checked>B 自建 Q-R 表</label>
         <label class="chk"><input type="checkbox" data-series="huang" checked>C Huang 2018（O–T）</label>
         <label class="chk"><input type="checkbox" data-series="custom" checked>D 我的数据 <span id="customSeriesNote" style="color:#94a3b8;font-weight:400">（0）</span></label>
+      </div>
+      <div class="row"><label>逐极选择</label>
+        <span id="pickMini" style="font-size:11.5px;color:#0f766e;font-weight:600">已选 58 / 58</span>
+        <button class="btn" id="goPick" style="padding:4px 9px;font-size:11px">去 ⑥ 挑极</button>
+        <button class="btn" id="pickMiniAll" style="padding:4px 9px;font-size:11px">全部显示</button>
       </div>
       <div class="row"><label>极性约定</label>
         <label class="chk"><input type="checkbox" id="southPreC" checked>寒武纪前（≥538.8 Ma）统一南半球 · 对跖极性</label>
@@ -248,12 +284,12 @@ a{color:#1d4ed8}
         <button class="btn dl" id="dlCSV">下载 CSV（当前极数据）</button>
         <button class="btn dl" id="dlJSON">下载 JSON（含参数）</button>
       </div>
-      <div class="hint">导出的是<b>当前视角、当前参数、当前标签开关</b>下球面显示的内容：SVG/PNG 为图件，CSV/JSON 为当前可见极的坐标与所选参数，可直接复现。</div>
+      <div class="hint">导出的是<b>当前视角、当前参数、当前标签开关、⑥ 当前勾选的极</b>下球面显示的内容：SVG/PNG 为图件，CSV/JSON 为当前可见极的坐标与所选参数，可直接复现；⑥ 未勾选的极不会进入任何下载。</div>
       <div class="row" style="margin-top:10px">
         <button class="btn primary" id="restoreAll">全部参数恢复默认</button>
         <button class="btn" id="goCustom">＋ 添加我的极数据</button>
       </div>
-      <div class="hint">「全部参数恢复默认」只重置显示 / 旋转 / 极性 / 参考点等参数，<b>不会删除 ⑤ 面板里你添加的极</b>（但会恢复默认 R1 单组，各组里对自定义极的勾选需重新勾）；自定义极请在 ⑤ 面板单独删除或清空。</div>
+      <div class="hint">「全部参数恢复默认」只重置显示 / 旋转 / 极性 / 参考点等参数与 <b>⑥ 的逐极选择（恢复全选）</b>，<b>不会删除 ⑤ 面板里你添加的极</b>（但会恢复默认 R1 单组，各组里对自定义极的勾选需重新勾）；自定义极请在 ⑤ 面板单独删除或清空。</div>
     </div>
   </div>
 </div>
@@ -325,12 +361,37 @@ a{color:#1d4ed8}
   <div class="note" id="customEmpty">当前没有自定义极；在上方表单添加，或导入之前导出的 JSON。</div>
 </div>
 
+<!-- ⑥ per-pole display picker --------------------------------------------->
+<div class="card" id="pickCard">
+  <h2>⑥ 逐个选择要显示的古地磁极 <span style="font-size:12px;font-weight:400;color:#64748b">（比「数据系列」更细：只画你勾的那几个极，不必整系列全显示）</span></h2>
+  <div class="pickbar">
+    <input type="search" id="pickSearch" placeholder="搜索 编号 / 岩石单元 / 作者 / 文献">
+    <span class="pickcount" id="pickCount">已选 58 / 58</span>
+    <button class="btn" id="pickAll">全部显示</button>
+    <button class="btn" id="pickNone">全部隐藏</button>
+    <button class="btn" id="pickInvert">反选</button>
+    <button class="btn" id="pickOnly">只看选中</button>
+    <button class="btn" id="pickSearchOn">选中搜索结果</button>
+    <button class="btn" id="pickSearchOff">隐藏搜索结果</button>
+    <button class="btn" id="pickDefault">只看默认 4 极</button>
+  </div>
+  <div id="pickList"></div>
+  <div class="hint" id="pickHint"></div>
+  <div class="cmsg" id="pickMsg"></div>
+  <div class="hint">
+    <b>作用范围</b>：⑥ 的勾选只控制<b>显示</b>，<b>不改变任何坐标计算</b>——② 各旋转组的 Euler 参数与参与极集、③ 板块旋转、极性约定、古纬度公式都照常对全部极计算，只是未勾选的极不画出来。
+    未勾选的极不会出现在球面极点、误差圈、前后对比连线、古纬度曲线、数据表、统计与 <b>CSV / JSON / 古纬度 CSV / SVG / PNG 全部下载</b>中；底图与各组的 Euler 轴始终保留。
+    ① 的「数据系列」是整系列总开关：某系列在 ① 关闭时，即使 ⑥ 里勾了它也不会显示（分组标题会标红提示）。
+    <b>选择保存在本机浏览器 localStorage</b>，刷新后保留；新增 / 导入的自定义极默认显示，删除时自动从选择里清掉；点「全部参数恢复默认」回到全选。
+  </div>
+</div>
+
 <div class="card">
   <div id="globeBox">
     <svg id="globe" width="640" height="640" viewBox="0 0 640 640"></svg>
     <div id="side">
       <div class="stat">
-        <div><b id="sCount">60</b><span>极总数</span></div>
+        <div><b id="sCount">60</b><span>已选极数（⑥）</span></div>
         <div><b id="sShown">60</b><span>当前显示</span></div>
         <div><b id="sGroups">1</b><span>旋转组</span></div>
         <div><b id="sRot">4</b><span>参与局部校正</span></div>
@@ -452,6 +513,10 @@ const state = {
   plate:{lat:PDE.lat, lon:PDE.lon, angle:PDE.angle, enabled:PDE.enabled},
   labels:{code:true,age:false,author:false,unit:false,err:false,lat:false},
   series:{manuscript:true,qr:true,huang:true,custom:true},
+  /* ⑥ per-pole display picker: hidden holds the codes the user has UNTICKED.
+     An empty set means "show every pole", so the shipped 58-pole baseline is
+     bit-for-bit unchanged and any pole added later is visible by default. */
+  hidden:new Set(), pickOnlySelected:false, pickQuery:'',
   site:{lat:REF.lat,lon:REF.lon},
   latShowErr:true, latShowLine:true,
   showErr:true, showCompare:false,
@@ -582,6 +647,11 @@ function errText(r){
 }
 const errCell=r=>(r.dp!=null&&r.dm!=null)?`dp${r.dp}/dm${r.dm}`:(r.a95!=null?String(r.a95):'—');
 const seriesOn=r=>state.series[r.series]!==false;
+/* ⑥ the single visibility gate used by EVERY display / export routine.
+   seriesOn = whole-series switch in ①; state.hidden = per-pole ticks in ⑥.
+   Rotation geometry is deliberately NOT filtered: hiding a pole never changes
+   the computed coordinates of any pole. */
+const poleOn=r=>seriesOn(r)&&!state.hidden.has(r.code);
 const seriesColor=r=>(SM[r.series]||{}).color||'#1d4ed8';
 /* A pole is painted in the colour of the LAST group it belongs to; poles in
    several groups additionally get a dashed halo (see drawPoles). */
@@ -605,7 +675,7 @@ function paleolat(coord,site){
 }
 function latErr(r){return r.a95!=null?r.a95:(r.dm!=null?r.dm:(r.dp!=null?r.dp:null));}
 function latRows(){
-  return POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
+  return POLES.filter(r=>r.age<=state.maxAge&&poleOn(r)).map(r=>{
     const fin=finalCoord(r);
     return {r,fin,lat:paleolat(fin,state.site),err:latErr(r)};
   });
@@ -614,7 +684,9 @@ function renderLatLegend(){
   d3.select('#latLegend').html(
     Object.keys(SM).map(k=>{
       const n=POLES.filter(p=>p.series===k).length;
-      return `<span><i style="background:${SM[k].color}"></i><b>${SERIES_NAMES[k]}</b> · ${n} 极${k==='custom'&&n===0?'（在 ⑤ 添加）':''}</span>`;
+      const v=POLES.filter(p=>p.series===k&&poleOn(p)).length;
+      const cnt=v===n?`${n} 极`:`${v} / ${n} 极${v<n?'（部分隐藏）':''}`;
+      return `<span><i style="background:${SM[k].color}"></i><b>${SERIES_NAMES[k]}</b> · ${cnt}${k==='custom'&&n===0?'（在 ⑤ 添加）':''}</span>`;
     }).join('')
     +`<span style="color:#64748b">误差棒 = A95（或 dm）｜横轴 832 → 200 Ma｜灰带 = 无数据段</span>`
     +`<span style="color:#334155">点描边 = 局部旋转组：${groupList().map(g=>`<i style="width:9px;height:9px;border-radius:50%;background:${g.color};margin-right:4px"></i>${g.id}`).join('')||'（无启用组）'}</span>`
@@ -673,7 +745,9 @@ function renderLatChart(){
     .attr('y',LAT_H-LAT_M.bottom+32).text(String(LATD.age_max));
   const all=latRows(),g=c.append('g');
   Object.keys(SM).forEach(key=>{
-    if(!state.series[key])return;
+    /* all is already filtered by poleOn(); do not gate again on the whole
+       series switch, otherwise a single pole re-ticked in ⑥ would stay hidden
+       while its series is off in ① (poleOn handles that case correctly). */
     const rows=all.filter(d=>d.r.series===key).sort((a,b)=>b.r.age-a.r.age);
     if(!rows.length)return;
     const col=SM[key].color;
@@ -821,7 +895,7 @@ function drawGlobeLegend(){
   });
 }
 function drawPoles(){
-  const vis=POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r));
+  const vis=POLES.filter(r=>r.age<=state.maxAge&&poleOn(r));
   const ctr=projection.invert([W/2,H/2]);
   const rows=vis.map(r=>{
     const fin=finalCoord(r), raw=rawCoord(r), site=siteCoord(r);
@@ -963,7 +1037,7 @@ function showDetail(d){
     <div class="note">${r.notes}</div>`);
 }
 function renderTable(rows){
-  if(!rows)rows=POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
+  if(!rows)rows=POLES.filter(r=>r.age<=state.maxAge&&poleOn(r)).map(r=>{
     const fin=finalCoord(r),raw=rawCoord(r);
     return {r,fin,raw,gs:activeGroups(r),chain:coordSteps(r),
             disp:angDist(raw,fin),col:colorOf(r),on:isRot(r)};
@@ -994,7 +1068,7 @@ function renderTable(rows){
 }
 function updateStats(rows){
   const disp=rows.filter(d=>d.on).map(d=>d.disp);
-  d3.select('#sCount').text(POLES.filter(r=>seriesOn(r)).length);
+  d3.select('#sCount').text(POLES.filter(r=>poleOn(r)).length);
   d3.select('#sCustom').text(POLES.filter(r=>r.__custom).length);
   d3.select('#sShown').text(rows.length);
   d3.select('#sGroups').text(state.groups.length);
@@ -1024,7 +1098,7 @@ function updateNotes(){
   d3.select('#tableNote').html((state.corr==='raw'
     ?'「校正前」模式：显示全部极的校正前位置（不含各组局部旋转），参与旋转的极仍按组色标注。'
     :'「当前 PLAT/PLON」为按左侧各组参数实时重算的结果；「古纬度」按曲线面板的参考点计算；「位移」是校正前→当前的球面大圆角距；「旋转组」列列出该极参与的所有组（多组按 R1→R2… 叠加）。默认仅 R1（论文 30°）的 SC02 / SC08 / SC09 / DSTM3 参与，SC10（NT）不参与；三叠纪之前的 A / B / C 极可在 ② 各组内勾选，未勾选者保持发表坐标（仍受板块旋转影响）。⑤ 面板添加的用户自定义极（★ / D 系列）按<b>完全相同</b>的链条处理，导出的 CSV / JSON 以 <code>data_origin = user</code> 标记。')
-    +`<br>${polNote}`);
+    +`<br>${polNote}<br><b style="color:#0f766e">⑥ 逐极选择只控制显示</b>：未勾选的极不进入球面、曲线、表格与全部下载，但坐标与各组旋转计算照常进行。`);
   // CSV ROT30 baseline check only makes sense for the single default group.
   const singleDefault=state.groups.length===1&&g0&&g0.enabled
     &&Math.abs(g0.lat-DEF.lat)<1e-6&&Math.abs(g0.lon-DEF.lon)<1e-6
@@ -1052,7 +1126,7 @@ function updateNotes(){
           :`当前为自定义参数（${pol}）：${checkedBase.length} 个基准极相对 CSV 基准的最大偏差 <b>${(+maxDev).toFixed(2)}°</b>。点「恢复默认（仅 R1）」回到 30° 校正版。`);
 }
 function refreshPoles(){
-  const rows=POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
+  const rows=POLES.filter(r=>r.age<=state.maxAge&&poleOn(r)).map(r=>{
     const fin=finalCoord(r),raw=rawCoord(r),site=siteCoord(r);
     return {r,fin,raw,site,gs:activeGroups(r),chain:coordSteps(r),
             ring:ringFor(r,fin,site),disp:angDist(raw,fin),
@@ -1060,6 +1134,7 @@ function refreshPoles(){
   });
   drawPoles();updateStats(rows);renderTable(rows);updateNotes();renderLatChart();
   syncCustomUI();   // keep ⑤ panel counts / group dropdown / list in sync
+  syncPickUI();     // keep ⑥ counters / checkbox states / ① mini note in sync
 }
 function updateAll(){setGeometry();renderBase();refreshPoles();}
 
@@ -1216,6 +1291,10 @@ d3.select('#restoreAll').on('click',()=>{
   state.showAxes=true;
   state.plate={lat:PDE.lat,lon:PDE.lon,angle:PDE.angle,enabled:false};
   state.series={manuscript:true,qr:true,huang:true,custom:true};
+  state.hidden.clear();state.pickOnlySelected=false;state.pickQuery='';  // ⑥ back to all poles
+  d3.select('#pickSearch').property('value','');
+  d3.select('#pickOnly').classed('active',false);
+  persistPicks();applyPickFilter();
   state.site={lat:REF.lat,lon:REF.lon};
   state.southPreC=DATA.polarity_default!==false;
   state.latShowErr=true;state.latShowLine=true;
@@ -1293,7 +1372,7 @@ function groupMeta(){
 }
 function exportRows(){
   const allGroups=JSON.stringify(groupMeta());
-  return POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
+  return POLES.filter(r=>r.age<=state.maxAge&&poleOn(r)).map(r=>{
     const fin=finalCoord(r),raw=rawCoord(r),gs=activeGroups(r),chain=coordSteps(r);
     return {
       code:r.code,data_origin:r.__custom?'user':'builtin',
@@ -1328,6 +1407,8 @@ function csvEscape(v){
 }
 d3.select('#dlCSV').on('click',()=>{
   const rows=exportRows();
+  /* ⑥ can legitimately hide every pole; never crash on rows[0] === undefined. */
+  if(!rows.length){pickMsg('当前没有可见的极可导出：请在 ⑥ 至少勾选一个极，或检查 ① 系列开关与年龄滑块。',false);return;}
   const cols=Object.keys(rows[0]);
   const lines=[cols.join(',')].concat(rows.map(r=>cols.map(c=>csvEscape(r[c])).join(',')));
   saveBlob(new Blob(['\ufeff'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),
@@ -1349,6 +1430,10 @@ d3.select('#dlJSON').on('click',()=>{
       labels:{...state.labels},show_error_rings:state.showErr,
       show_before_after:(state.corr==='both'||state.showCompare),
       user_pole_count:CUSTOM_INPUTS.length,
+      /* ⑥ selection is part of the reproducible export state */
+      displayed_pole_codes:POLES.filter(p=>poleOn(p)).map(p=>p.code),
+      hidden_pole_codes:[...state.hidden],
+      series_switches:{...state.series},
       view_rotate:rot.slice(),view_scale:projection.scale()
     },
     user_poles:CUSTOM_INPUTS.map(o=>({...o})),   // ⑤ raw user input, re-importable
@@ -1405,7 +1490,9 @@ d3.select('#dlLatPNG').on('click',()=>{
   img.src=url;
 });
 d3.select('#dlLatCSV').on('click',()=>{
-  const rows=latCsvRows(),cols=Object.keys(rows[0]||{});
+  const rows=latCsvRows();
+  if(!rows.length){pickMsg('当前没有可见的极可导出：请在 ⑥ 至少勾选一个极。',false);return;}
+  const cols=Object.keys(rows[0]);
   const lines=[cols.join(',')].concat(rows.map(r=>cols.map(c=>csvEscape(r[c])).join(',')));
   saveBlob(new Blob(['\ufeff'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),
     `SC_palaeolatitude_832_200Ma_${stamp()}.csv`);
@@ -1555,9 +1642,15 @@ function loadCustom(){
 }
 function applyCustomChange(){
   recomputeCand();       // a pre-Triassic user pole joins every group's candidates
+  /* ⑥: drop hidden codes belonging to user poles that were just deleted, so
+     no ghost entry survives a removal / clear-all / failed import. */
+  const live=new Set(POLES.map(p=>p.code));
+  [...state.hidden].forEach(c=>{if(!live.has(c))state.hidden.delete(c);});
   renderGroups();        // rebuild ② cards so the D checkbox list is current
+  renderPickList();      // ⑥ gains / loses the user poles
   refreshPoles();        // redraw globe / rings / curve / table / stats
   persistCustom();
+  persistPicks();
 }
 function fillGroupSelect(){
   const sel = C('cGroup');
@@ -1633,6 +1726,7 @@ function addOrUpdate(){
     CUSTOM_INPUTS.push(rec);
     POLES.push(np);
   }
+  state.hidden.delete(np.code);       // ⑥: a newly added / edited pole is visible
   if(target){
     const g = state.groups.find(x => x.id === target);
     if(g) g.codes.add(np.code);
@@ -1728,6 +1822,7 @@ function importRecords(arr, label){
     seen.add(o.code);
     CUSTOM_INPUTS.push(o);
     POLES.push(normalizeUserPole(o));
+    state.hidden.delete(o.code);     // ⑥: imported poles are visible by default
     setUserSite(o);
     ok++;
   });
@@ -1842,6 +1937,191 @@ function initCustom(){
   if(CUSTOM_INPUTS.length) cMsg(`已从本机浏览器恢复 ${CUSTOM_INPUTS.length} 个自定义极。`, true);
 }
 initCustom();
+
+/* ================= ⑥ PER-POLE DISPLAY PICKER ==============================
+   Only affects VISIBILITY.  state.hidden holds the codes the user unticked;
+   an empty set means every pole is shown (the shipped 58-pole baseline).
+   poleOn() is the single gate used by the globe, error rings, comparison
+   lines, palaeolatitude curve, table, stats and every download, so a hidden
+   pole cannot leak into any output.  Rotation geometry is NEVER filtered:
+   hiding a pole does not change any computed coordinate.
+   ====================================================================== */
+const PICK_KEY = 'sc_pole_picks_v1';
+let pickMsgTimer = null;
+function pickMsg(txt, ok){
+  const el = C('pickMsg'); if(!el) return;
+  el.textContent = txt;
+  el.className = 'cmsg' + (ok === true ? ' ok' : (ok === false ? ' err' : ''));
+  clearTimeout(pickMsgTimer);
+  if(txt) pickMsgTimer = setTimeout(() => { el.textContent = ''; }, 6000);
+}
+function loadPicks(){
+  let arr = [];
+  try{ arr = JSON.parse(localStorage.getItem(PICK_KEY) || '[]'); }catch(e){ arr = []; }
+  if(!Array.isArray(arr)) return;
+  const live = new Set(POLES.map(p => p.code));
+  /* stale codes from an older dataset are ignored, never carried over */
+  arr.forEach(c => { if(typeof c === 'string' && live.has(c)) state.hidden.add(c); });
+}
+function persistPicks(){
+  try{ localStorage.setItem(PICK_KEY, JSON.stringify([...state.hidden])); }catch(e){}
+}
+/* Keep ALL four series groups visible even when D (user data) is empty, so
+   ⑥ mirrors the four switches in ① and tells the user where new poles land. */
+function pickSeriesList(){
+  return Object.keys(SM);
+}
+function renderPickList(){
+  const box = C('pickList'); if(!box) return;
+  box.innerHTML = pickSeriesList().map(k => {
+    const list = POLES.filter(p => p.series === k).slice().sort((a,b) => b.age - a.age);
+    const col = (SM[k] || {}).color || '#334155';
+    return `<div class="pgroup" data-series="${esc(k)}">
+      <div class="pgroup-head">
+        <span class="pdot" style="background:${col}"></span>
+        <b>${SERIES_NAMES[k] || k}</b>
+        <span class="pn" id="pickN_${esc(k)}"></span>
+        <span class="offtag" id="pickOff_${esc(k)}"></span>
+        <button class="btn" data-act="seriesAll" data-series="${esc(k)}">全选本系列</button>
+        <button class="btn" data-act="seriesNone" data-series="${esc(k)}">全不选</button>
+      </div>
+      <div class="pitems">${list.length ? list.map(p => {
+        const hay = [p.code, p.unit, p.author, p.reference, p.age].join(' ').toLowerCase();
+        return `<label class="pitem" data-code="${esc(p.code)}" data-series="${esc(k)}"
+          data-hay="${esc(hay)}" title="${esc(p.code + ' · ' + p.unit + ' · ' + p.age + ' Ma · ' + p.author)}">
+          <input type="checkbox" data-pick="${esc(p.code)}">
+          <span class="pdot" style="background:${col}"></span>
+          <span class="pcode">${p.__custom ? '<span class="star">★</span>' : ''}${esc(p.code)}</span>
+          <span class="page">${p.age} Ma</span>
+          <span class="punit">${esc(p.unit || '—')}</span>
+          <span class="pgo" data-go="${esc(p.code)}" title="定位到球面">◎</span>
+        </label>`;
+      }).join('') : '<div class="pick-empty">（暂无自定义极；在 ⑤ 面板添加后会自动出现在这里，并默认显示）</div>'}</div></div>`;
+  }).join('');
+  applyPickFilter();
+  syncPickUI();
+}
+function syncPickUI(){
+  const total = POLES.length;
+  const picked = POLES.filter(p => !state.hidden.has(p.code)).length;
+  const visible = POLES.filter(p => poleOn(p) && p.age <= state.maxAge).length;
+  const cnt = C('pickCount');
+  if(cnt){ cnt.textContent = `已选 ${picked} / ${total}`; cnt.classList.toggle('warn', picked < total); }
+  const mini = C('pickMini');
+  if(mini) mini.textContent = `已选 ${picked} / ${total} · 当前图上 ${visible}`;
+  const hint = C('pickHint');
+  if(hint) hint.innerHTML = `当前 <b>${visible}</b> 个极真正画在球面 / 曲线 / 表格里（⑥ 已选 ${picked}，① 系列开关与年龄滑块再过滤 ${picked - visible} 个）`
+    + (state.hidden.size ? `；已隐藏 <b>${state.hidden.size}</b> 个极，点「全部显示」可恢复。` : '；尚未隐藏任何极。');
+  pickSeriesList().forEach(k => {
+    const list = POLES.filter(p => p.series === k);
+    const n = list.filter(p => !state.hidden.has(p.code)).length;
+    const el = C('pickN_' + k); if(el) el.textContent = `已选 ${n} / ${list.length}`;
+    const off = C('pickOff_' + k);
+    if(off) off.textContent = state.series[k] === false ? '（① 中该系列已关闭，勾选也不会显示）' : '';
+  });
+  d3.selectAll('#pickList .pitem').each(function(){
+    const on = !state.hidden.has(this.dataset.code);
+    this.classList.toggle('off', !on);
+    const cb = this.querySelector('input[data-pick]');
+    if(cb) cb.checked = on;
+  });
+  d3.select('#pickOnly').classed('active', state.pickOnlySelected);
+}
+function applyPickFilter(){
+  const q = String(state.pickQuery || '').trim().toLowerCase();
+  d3.selectAll('#pickList .pgroup').each(function(){
+    let shown = 0;
+    d3.select(this).selectAll('.pitem').each(function(){
+      const hay = String(this.dataset.hay || '');
+      const okQ = !q || hay.includes(q);
+      const okSel = !state.pickOnlySelected || !state.hidden.has(this.dataset.code);
+      const ok = okQ && okSel;
+      this.style.display = ok ? '' : 'none';
+      if(ok) shown++;
+    });
+    /* An empty series group (D with no user poles yet) stays visible as a
+       placeholder unless the user is actively filtering the list. */
+    const empty = this.querySelector('.pitems').children.length === 0
+      || !this.querySelector('.pitem');
+    this.style.display = (shown || (empty && !q && !state.pickOnlySelected)) ? '' : 'none';
+  });
+}
+function visiblePickCodes(){
+  const out = [];
+  d3.selectAll('#pickList .pitem').each(function(){
+    if(this.style.display !== 'none') out.push(this.dataset.code);
+  });
+  return out;
+}
+function setPicks(fn, msg){
+  fn();
+  persistPicks();
+  applyPickFilter();
+  syncPickUI();
+  refreshPoles();
+  if(msg) pickMsg(msg, true);
+}
+function initPicks(){
+  loadPicks();
+  renderPickList();
+  d3.select('#pickList').on('change', function(e){
+    const cb = e.target.closest('input[data-pick]');
+    if(!cb) return;
+    const code = cb.dataset.pick;
+    if(cb.checked) state.hidden.delete(code); else state.hidden.add(code);
+    setPicks(() => {}, '');
+  });
+  /* Capture phase: clicking ◎ or a series button must NOT toggle the label's
+     checkbox.  preventDefault() in the capture phase cancels the label's
+     default activation of its associated input. */
+  C('pickList').addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if(go){
+      e.preventDefault(); e.stopPropagation();
+      focusPole(POLES.find(p => p.code === go.dataset.go));
+      return;
+    }
+    const act = e.target.closest('[data-act]');
+    if(!act) return;
+    e.preventDefault(); e.stopPropagation();
+    const k = act.dataset.series;
+    const codes = POLES.filter(p => p.series === k).map(p => p.code);
+    if(act.dataset.act === 'seriesAll')
+      setPicks(() => codes.forEach(c => state.hidden.delete(c)), `已显示 ${SERIES_NAMES[k] || k} 的全部 ${codes.length} 个极。`);
+    else
+      setPicks(() => codes.forEach(c => state.hidden.add(c)), `已隐藏 ${SERIES_NAMES[k] || k} 的全部 ${codes.length} 个极。`);
+  }, true);
+  d3.select('#pickSearch').on('input', function(){ state.pickQuery = this.value; applyPickFilter(); });
+  d3.select('#pickAll').on('click', () => setPicks(() => state.hidden.clear(), '已恢复全部极显示。'));
+  d3.select('#pickMiniAll').on('click', () => setPicks(() => state.hidden.clear(), '已恢复全部极显示。'));
+  d3.select('#pickNone').on('click', () => setPicks(() => POLES.forEach(p => state.hidden.add(p.code)),
+    '已隐藏全部极；球面、曲线与表格为空，点下载会提示无可见极。'));
+  d3.select('#pickInvert').on('click', () => setPicks(() => {
+    const next = new Set();
+    POLES.forEach(p => { if(!state.hidden.has(p.code)) next.add(p.code); });
+    state.hidden = next;
+  }, '已反选。'));
+  d3.select('#pickOnly').on('click', () => {
+    state.pickOnlySelected = !state.pickOnlySelected;
+    applyPickFilter(); syncPickUI();
+  });
+  d3.select('#pickSearchOn').on('click', () => {
+    const codes = visiblePickCodes();
+    if(!codes.length){ pickMsg('当前列表为空，没有可操作的极。', false); return; }
+    setPicks(() => codes.forEach(c => state.hidden.delete(c)), `已选中当前列表中的 ${codes.length} 个极。`);
+  });
+  d3.select('#pickSearchOff').on('click', () => {
+    const codes = visiblePickCodes();
+    if(!codes.length){ pickMsg('当前列表为空，没有可操作的极。', false); return; }
+    setPicks(() => codes.forEach(c => state.hidden.add(c)), `已隐藏当前列表中的 ${codes.length} 个极。`);
+  });
+  d3.select('#pickDefault').on('click', () => setPicks(() => {
+    state.hidden = new Set(POLES.map(p => p.code));
+    (DEF.codes || []).forEach(c => state.hidden.delete(c));
+  }, '只显示论文默认 R1 的 4 个极（SC02 / SC08 / SC09 / DSTM3）。'));
+  d3.select('#goPick').on('click', () => C('pickCard').scrollIntoView({behavior:'smooth', block:'start'}));
+}
+initPicks();
 
 /* ---------------- init ---------------- */
 d3.select('#sources').html(DATA.sources_html);
