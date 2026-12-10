@@ -167,6 +167,33 @@ a{color:#1d4ed8}
 .pick-empty{font-size:11px;color:#94a3b8;padding:5px 11px;grid-column:1/-1}
 @media(max-width:1100px){.pitems{grid-template-columns:repeat(3,minmax(195px,1fr))}}
 @media(max-width:720px){.pitems{grid-template-columns:repeat(2,minmax(175px,1fr))}}
+/* ---- collapsible panels: every parameter / data card is folded by default ---- */
+.foldbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 14px;margin:16px 0 0;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.foldbar .fb-txt{font-size:12px;color:#475569;line-height:1.6}
+.foldbar .fb-txt b{color:var(--navy)}
+.foldbar .fb-btns{display:flex;gap:8px;flex-wrap:wrap}
+.foldbar .btn{padding:5px 11px}
+.foldbar .fb-n{font-size:11px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:999px;padding:3px 10px;white-space:nowrap}
+details.fold{margin:0;border:0;padding:0}
+details.fold>summary.fold-head{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;user-select:none;font-size:13px;font-weight:600;color:var(--navy);padding:1px 0}
+details.fold>summary.fold-head::-webkit-details-marker{display:none}
+details.fold>summary.fold-head:hover{color:#1d4ed8}
+.fold-head .caret{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 auto;border-radius:5px;background:#eef2f7;color:#475569;font-size:10px;transition:transform .15s}
+details.fold[open]>summary .caret{transform:rotate(90deg);background:#dbeafe;color:#1d4ed8}
+.fold-head .fsub{font-size:11px;font-weight:400;color:#94a3b8}
+.fold-head .fbadge{margin-left:auto;font-size:11px;font-weight:600;color:#475569;background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+details.fold[open]>summary.fold-head{margin-bottom:10px}
+.card-fold-host{padding:0;overflow:hidden}
+.card-fold-host>details.fold>summary.fold-head{padding:15px 20px;font-size:16px}
+.card-fold-host>details.fold[open]>summary.fold-head{border-bottom:1px solid var(--line);margin-bottom:0}
+.card-fold-host .fold-body{padding:16px 20px 20px}
+.controls{align-items:start}
+.controls>.panel{align-self:start}
+#foldToast{position:fixed;top:14px;right:18px;z-index:60;display:none;max-width:430px;padding:10px 14px;border-radius:10px;font-size:12px;line-height:1.6;box-shadow:0 10px 30px rgba(15,23,42,.22);background:#0f172a;color:#f8fafc}
+#foldToast.show{display:block}
+#foldToast.ok{background:#14532d}
+#foldToast.err{background:#991b1b}
+@media(max-width:720px){.card-fold-host>details.fold>summary.fold-head{padding:13px 14px;font-size:14px}.card-fold-host .fold-body{padding:13px 14px 16px}}
 </style></head>
 <body>
 <div id="tip"></div>
@@ -178,15 +205,27 @@ a{color:#1d4ed8}
   三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极在每组里都可勾选（默认仅 R1 的 __NDEF__ 极）：<b>不同的极可以经历不同的旋转，各组结果按组色同时展示在图上</b>；一个极被多组勾选则按 R1→R2… 顺序叠加。
   球面极、各组 Euler 轴、误差圈、分段前后对比连线与<b>古纬度曲线</b>全部按当前各组参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。
   <b>⑤ 面板可添加你自己的新古地磁极</b>：自定义极与内置极<b>完全同权</b>——可参与任意旋转组、极性约定、板块旋转、误差圈、古纬度曲线、表格排序与全部下载，数据只保存在本机浏览器。
-  <b>⑥ 面板可逐个挑选要显示的极</b>：不再必须整系列全显示，勾选哪几个就只画哪几个（球面、误差圈、曲线、表格、下载同步）。</p>
+  <b>⑥ 面板可逐个挑选要显示的极</b>：不再必须整系列全显示，勾选哪几个就只画哪几个（球面、误差圈、曲线、表格、下载同步）。<br>
+  <b>页面默认只展开球面与古纬度图</b>：①–⑥ 各参数面板、数据表与来源说明均已折叠，点击标题即可展开修改，展开状态会记在本机浏览器。</p>
 </div></header>
+<div id="foldToast" role="status" aria-live="polite"></div>
 <div class="wrap">
+
+<div class="foldbar">
+  <div class="fb-txt">参数面板与数据表<b>默认折叠</b>，点标题展开；球面与古纬度图始终显示。<span id="foldState" class="fb-n" style="margin-left:8px">已折叠 8 / 8</span></div>
+  <div class="fb-btns">
+    <button class="btn" id="foldExpandAll">展开全部面板</button>
+    <button class="btn" id="foldCollapseAll">折叠全部面板</button>
+    <button class="btn" id="foldToGlobe">跳到球面图 ↓</button>
+  </div>
+</div>
 
 <div class="card">
   <div class="controls">
     <!-- 显示 -->
     <div class="panel">
-      <h3>① 显示内容</h3>
+      <details class="fold" id="fold1">
+      <summary class="fold-head"><span class="caret">▶</span>① 显示内容<span class="fsub">· 标签 / 系列 / 极性 / 视角</span><span class="fbadge" id="badge1">—</span></summary>
       <div class="row"><label>图上标签</label>
         <label class="chk"><input type="checkbox" data-lbl="code" checked>编号</label>
         <label class="chk"><input type="checkbox" data-lbl="age">年龄</label>
@@ -239,12 +278,14 @@ a{color:#1d4ed8}
         <button class="btn" id="spinBtn">自动旋转</button>
       </div>
       <div class="hint">拖动球体旋转视角，滚轮缩放；悬停看摘要，点击看完整信息；点击表格行把极转到球面正中。正角 = 从球外看逆时针。
-      <b>默认视角 280°E/10°S</b>：寒武纪前的对跖极位于正面（55/58 个极可见）；点「现代华南视角」回到 125°E/10°N 看华南轮廓。</div>
+      <b>默认视角 280°E/10°S</b>：寒武纪前的对跖极位于正面（55/58 个极可见）；      点「现代华南视角」回到 125°E/10°N 看华南轮廓。</div>
+      </details>
     </div>
 
     <!-- 局部校正旋转（可多组、可叠加） -->
     <div class="panel">
-      <h3>② 局部旋转校正参数（可多组 · 可叠加）</h3>
+      <details class="fold" id="fold2">
+      <summary class="fold-head"><span class="caret">▶</span>② 局部旋转校正参数<span class="fsub">· 多组 · 可叠加</span><span class="fbadge" id="badge2">—</span></summary>
       <div class="row">
         <button class="btn primary" id="grpAdd">＋ 添加旋转组</button>
         <button class="btn" id="grpReset">恢复默认（仅 R1）</button>
@@ -260,11 +301,13 @@ a{color:#1d4ed8}
       <b>三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极</b>（A __NPRE_A__ + B __NPRE_B__ + C __NPRE_C__）在每组里都可勾选；三叠纪的 __NTRI__ 个极不列入。
       默认仍是 R1（论文 30°）单组、勾选 SC02 / SC08 / SC09 / DSTM3，SC10（NT）不参与。把 B / C 极勾上属<b>敏感性检验</b>，不代表认为它们确实发生过该旋转。
       <span id="candDyn"></span></div>
+      </details>
     </div>
 
     <!-- 板块旋转 + 下载 -->
     <div class="panel">
-      <h3>③ 板块旋转参数（重建可改）</h3>
+      <details class="fold" id="fold3">
+      <summary class="fold-head"><span class="caret">▶</span>③ 板块旋转参数<span class="fsub">· 重建可改</span><span class="fbadge" id="badge3">—</span></summary>
       <div class="row">
         <label>Euler 纬度</label><input class="num" id="plaLat" type="number" step="0.1" value="0">
         <label>经度</label><input class="num" id="plaLon" type="number" step="0.1" value="0">
@@ -275,7 +318,9 @@ a{color:#1d4ed8}
         <button class="btn" id="plaReset">清零</button>
       </div>
       <div class="hint">变换顺序：发表 / 重建基准 → ② 各组局部旋转（按 R1→R2… 顺序，仅各组勾选极）→ 自定义板块旋转（<b>全部极</b>）。板块旋转对误差圈、前后对比点同样生效。</div>
-      <h3 style="margin-top:14px">④ 下载球面上显示的内容</h3>
+      </details>
+      <details class="fold" id="fold4" style="margin-top:11px">
+      <summary class="fold-head"><span class="caret">▶</span>④ 下载球面上显示的内容<span class="fsub">· 图件 / 数据 / 参数</span><span class="fbadge" id="badge4">—</span></summary>
       <div class="row">
         <button class="btn dl" id="dlSVG">下载 SVG（矢量图）</button>
         <button class="btn dl" id="dlPNG">下载 PNG（2× 位图）</button>
@@ -290,13 +335,16 @@ a{color:#1d4ed8}
         <button class="btn" id="goCustom">＋ 添加我的极数据</button>
       </div>
       <div class="hint">「全部参数恢复默认」只重置显示 / 旋转 / 极性 / 参考点等参数与 <b>⑥ 的逐极选择（恢复全选）</b>，<b>不会删除 ⑤ 面板里你添加的极</b>（但会恢复默认 R1 单组，各组里对自定义极的勾选需重新勾）；自定义极请在 ⑤ 面板单独删除或清空。</div>
+      </details>
     </div>
   </div>
 </div>
 
 <!-- ⑤ user-supplied poles ------------------------------------------------->
-<div class="card" id="customCard">
-  <h2>⑤ 添加我的古地磁极数据 <span style="font-size:12px;font-weight:400;color:#64748b">（与内置极完全同权：旋转组 / 极性 / 板块旋转 / 误差圈 / 古纬度曲线 / 表格 / 全部下载）</span></h2>
+<div class="card card-fold-host" id="customCard">
+  <details class="fold" id="fold5">
+  <summary class="fold-head"><span class="caret">▶</span>⑤ 添加我的古地磁极数据<span class="fsub">· 与内置极完全同权</span><span class="fbadge" id="badge5">—</span></summary>
+  <div class="fold-body">
   <details id="cFormWrap" open>
     <summary style="font-size:13px">添加 / 编辑一个极（点此收起或展开表单）</summary>
     <div class="cform" style="margin-top:11px">
@@ -359,11 +407,15 @@ a{color:#1d4ed8}
     <th>编号</th><th>岩石单元</th><th>年龄 Ma</th><th>PLAT / PLON</th><th>误差</th><th>极性</th><th>当前旋转组</th><th>操作</th>
   </tr></thead><tbody></tbody></table></div>
   <div class="note" id="customEmpty">当前没有自定义极；在上方表单添加，或导入之前导出的 JSON。</div>
+  </div>
+  </details>
 </div>
 
 <!-- ⑥ per-pole display picker --------------------------------------------->
-<div class="card" id="pickCard">
-  <h2>⑥ 逐个选择要显示的古地磁极 <span style="font-size:12px;font-weight:400;color:#64748b">（比「数据系列」更细：只画你勾的那几个极，不必整系列全显示）</span></h2>
+<div class="card card-fold-host" id="pickCard">
+  <details class="fold" id="fold6">
+  <summary class="fold-head"><span class="caret">▶</span>⑥ 逐个选择要显示的古地磁极<span class="fsub">· 只画勾选的那几个极</span><span class="fbadge" id="badge6">—</span></summary>
+  <div class="fold-body">
   <div class="pickbar">
     <input type="search" id="pickSearch" placeholder="搜索 编号 / 岩石单元 / 作者 / 文献">
     <span class="pickcount" id="pickCount">已选 58 / 58</span>
@@ -384,6 +436,8 @@ a{color:#1d4ed8}
     ① 的「数据系列」是整系列总开关：某系列在 ① 关闭时，即使 ⑥ 里勾了它也不会显示（分组标题会标红提示）。
     <b>选择保存在本机浏览器 localStorage</b>，刷新后保留；新增 / 导入的自定义极默认显示，删除时自动从选择里清掉；点「全部参数恢复默认」回到全选。
   </div>
+  </div>
+  </details>
 </div>
 
 <div class="card">
@@ -440,19 +494,27 @@ a{color:#1d4ed8}
   <div class="note" id="latNote"></div>
 </div>
 
-<div class="card">
-  <h2>当前参数下的古地磁极数据 <span style="font-size:12px;font-weight:400;color:#64748b">（点击表头排序，点击行定位；含 ⑤ 自定义极，导出里以 data_origin 区分）</span></h2>
+<div class="card card-fold-host" id="tableCard">
+  <details class="fold" id="foldTable">
+  <summary class="fold-head"><span class="caret">▶</span>当前参数下的古地磁极数据<span class="fsub">· 点击表头排序 / 点击行定位</span><span class="fbadge" id="badgeTable">—</span></summary>
+  <div class="fold-body">
   <div class="tw"><table id="poleTable"><thead><tr>
     <th data-k="code">编号</th><th data-k="series">系列</th><th data-k="unit">岩石单元</th><th data-k="age">年龄 Ma</th><th data-k="author">作者</th>
     <th>发表 PLAT/PLON（原报告）</th><th>极性</th><th>校正前（当前基准）</th><th data-k="curLat">当前 PLAT/PLON</th>
     <th data-k="latDeg">古纬度 °</th><th data-k="disp">位移 °</th><th data-k="groups">旋转组</th><th>误差</th><th>文献</th><th>DOI</th>
   </tr></thead><tbody></tbody></table></div>
   <div class="note" id="tableNote"></div>
+  </div>
+  </details>
 </div>
 
-<div class="card">
-  <h2>来源与数据处理</h2>
+<div class="card card-fold-host" id="sourceCard">
+  <details class="fold" id="foldSources">
+  <summary class="fold-head"><span class="caret">▶</span>来源与数据处理<span class="fsub">· 数据表、去重、极性约定与导出范围</span><span class="fbadge" id="badgeSources">—</span></summary>
+  <div class="fold-body">
   <div id="sources" style="font-size:12.5px;line-height:1.8"></div>
+  </div>
+  </details>
 </div>
 </div>
 
@@ -1135,6 +1197,7 @@ function refreshPoles(){
   drawPoles();updateStats(rows);renderTable(rows);updateNotes();renderLatChart();
   syncCustomUI();   // keep ⑤ panel counts / group dropdown / list in sync
   syncPickUI();     // keep ⑥ counters / checkbox states / ① mini note in sync
+  syncFoldBadges(); // folded headers still show live state
 }
 function updateAll(){setGeometry();renderBase();refreshPoles();}
 
@@ -1530,11 +1593,14 @@ function normLon(v){
   if(n == null) return null;
   return ((n % 360) + 360) % 360;
 }
-function cMsg(txt, ok){
+function cMsg(txt, ok, quiet){
   const el = C('cMsg');
   if(!el) return;
   el.textContent = txt;
   el.className = 'cmsg' + (ok === true ? ' ok' : (ok === false ? ' err' : ''));
+  /* A message written into a folded panel would be invisible: reveal ⑤ and
+     mirror it in the global toast.  Startup restore message stays quiet. */
+  if(txt && !quiet) foldReveal('fold5', txt, ok);
 }
 function readForm(){
   return {
@@ -1883,6 +1949,7 @@ function initCustom(){
   d3.select('#cExportBtn').on('click', exportCustomJSON);
   d3.select('#cPasteBtn').on('click', pasteImport);
   d3.select('#goCustom').on('click', () => {
+    setFold('fold5', true, false);
     C('cFormWrap').open = true;
     C('customCard').scrollIntoView({behavior:'smooth', block:'start'});
     C('cCode').focus();
@@ -1934,7 +2001,7 @@ function initCustom(){
     if(e.key === 'Enter'){ e.preventDefault(); addOrUpdate(); }
   });
   syncCustomUI();
-  if(CUSTOM_INPUTS.length) cMsg(`已从本机浏览器恢复 ${CUSTOM_INPUTS.length} 个自定义极。`, true);
+  if(CUSTOM_INPUTS.length) cMsg(`已从本机浏览器恢复 ${CUSTOM_INPUTS.length} 个自定义极。`, true, true);
 }
 initCustom();
 
@@ -1948,12 +2015,15 @@ initCustom();
    ====================================================================== */
 const PICK_KEY = 'sc_pole_picks_v1';
 let pickMsgTimer = null;
-function pickMsg(txt, ok){
+function pickMsg(txt, ok, quiet){
   const el = C('pickMsg'); if(!el) return;
   el.textContent = txt;
   el.className = 'cmsg' + (ok === true ? ' ok' : (ok === false ? ' err' : ''));
   clearTimeout(pickMsgTimer);
   if(txt) pickMsgTimer = setTimeout(() => { el.textContent = ''; }, 6000);
+  /* Cross-panel feedback (e.g. clicking ④ CSV with every pole hidden in ⑥)
+     must be visible even when ⑥ is folded. */
+  if(txt && !quiet) foldReveal('fold6', txt, ok);
 }
 function loadPicks(){
   let arr = [];
@@ -2119,9 +2189,92 @@ function initPicks(){
     state.hidden = new Set(POLES.map(p => p.code));
     (DEF.codes || []).forEach(c => state.hidden.delete(c));
   }, '只显示论文默认 R1 的 4 个极（SC02 / SC08 / SC09 / DSTM3）。'));
-  d3.select('#goPick').on('click', () => C('pickCard').scrollIntoView({behavior:'smooth', block:'start'}));
+  d3.select('#goPick').on('click', () => setFold('fold6', true, true));
 }
 initPicks();
+
+/* ================= ⑦ COLLAPSIBLE PANELS ===================================
+   Panels ①–⑥, the data table and the sources card are FOLDED by default so
+   the globe and the palaeolatitude chart stay in view.  Folding is pure CSS
+   visibility: every control remains in the DOM, so all geometry, d3 bindings,
+   downloads and the 58-pole baseline are unchanged.  Open/closed state is
+   remembered in localStorage; each folded header carries a live badge so the
+   current state is legible without expanding anything.
+   ====================================================================== */
+const FOLD_KEY = 'sc_fold_state_v1';
+const FOLD_IDS = ['fold1','fold2','fold3','fold4','fold5','fold6','foldTable','foldSources'];
+const FE = id => document.getElementById(id);
+let foldToastTimer = null;
+
+function loadFolds(){
+  let saved = {};
+  try{ saved = JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; }catch(e){ saved = {}; }
+  /* No saved state => every panel folded. This is the shipped default. */
+  FOLD_IDS.forEach(id => { const d = FE(id); if(d) d.open = saved[id] === true; });
+}
+function saveFolds(){
+  const o = {};
+  FOLD_IDS.forEach(id => { const d = FE(id); if(d) o[id] = d.open; });
+  try{ localStorage.setItem(FOLD_KEY, JSON.stringify(o)); }catch(e){}
+}
+function flashMsg(txt, ok){
+  const t = FE('foldToast'); if(!t) return;
+  t.textContent = txt;
+  t.className = 'show ' + (ok === false ? 'err' : (ok === true ? 'ok' : ''));
+  clearTimeout(foldToastTimer);
+  foldToastTimer = setTimeout(() => { t.className = ''; }, 5000);
+}
+/* A panel-internal message must never be lost inside a folded panel.  Setting
+   open=true also fires 'toggle' asynchronously, which persists the new state. */
+function foldReveal(id, txt, ok){
+  const d = FE(id);
+  if(d && !d.open){ d.open = true; flashMsg(txt, ok); }
+}
+function setFold(id, open, scroll){
+  const d = FE(id); if(!d) return;
+  if(d.open === open){ if(open && scroll) d.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  d.open = open;
+  saveFolds(); syncFoldBadges();
+  if(open && scroll) setTimeout(() => d.scrollIntoView({behavior:'smooth', block:'start'}), 40);
+}
+function syncFoldBadges(){
+  const set = (id, txt) => { const el = FE(id); if(el) el.textContent = txt; };
+  try{
+    const shown = POLES.filter(p => poleOn(p) && p.age <= state.maxAge).length;
+    const onSeries = Object.keys(state.series).filter(k => state.series[k] !== false).length;
+    set('badge1', `显示 ${shown} 极 · 系列 ${onSeries}/4`);
+    set('badge2', `${state.groups.length} 组 · 默认 ${DEF.codes.length} 极`);
+    set('badge3', state.plate.enabled ? `启用 ${Number(state.plate.angle).toFixed(1)}°` : '未启用');
+    set('badge4', `${document.querySelectorAll('.btn.dl').length} 个下载`);
+    set('badge5', `${CUSTOM_INPUTS.length} 个我的极`);
+    set('badge6', `已选 ${POLES.length - state.hidden.size} / ${POLES.length}`);
+    set('badgeTable', `${document.querySelectorAll('#poleTable tbody tr').length} 行`);
+    set('badgeSources', `${POLES.length} 极 · 3 系列`);
+    const openN = FOLD_IDS.filter(id => { const d = FE(id); return d && d.open; }).length;
+    const note = FE('foldState');
+    if(note) note.textContent = `已折叠 ${FOLD_IDS.length - openN} / ${FOLD_IDS.length}`;
+  }catch(e){ /* badges are cosmetic; never break the figure */ }
+}
+function initFolds(){
+  loadFolds();
+  FOLD_IDS.forEach(id => {
+    const d = FE(id); if(!d) return;
+    d.addEventListener('toggle', () => { saveFolds(); syncFoldBadges(); });
+  });
+  d3.select('#foldExpandAll').on('click', () => {
+    FOLD_IDS.forEach(id => { const d = FE(id); if(d) d.open = true; });
+    saveFolds(); syncFoldBadges();
+  });
+  d3.select('#foldCollapseAll').on('click', () => {
+    FOLD_IDS.forEach(id => { const d = FE(id); if(d) d.open = false; });
+    saveFolds(); syncFoldBadges();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  d3.select('#foldToGlobe').on('click', () =>
+    FE('globeBox').scrollIntoView({behavior:'smooth', block:'start'}));
+  syncFoldBadges();
+}
+initFolds();
 
 /* ---------------- init ---------------- */
 d3.select('#sources').html(DATA.sources_html);
