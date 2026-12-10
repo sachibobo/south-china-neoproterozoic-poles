@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>华南新元古代古地磁极 · 三峡 30° 旋转校正（可编辑重建版）</title>
+<title>华南新元古代古地磁极 · 多组局部旋转校正（可编辑重建版）</title>
 <script src="__D3__"></script>
 <style>
 :root{--navy:#16324f;--red:#c0392b;--blue:#1d4ed8;--line:#e2e8f0;--muted:#64748b;--bg:#f4f6fa;--ok:#15803d}
@@ -39,14 +39,26 @@ details{margin-top:9px;border-top:1px dashed #cbd5e1;padding-top:8px}
 summary{cursor:pointer;font-size:12px;color:#1d4ed8;font-weight:600}
 .codes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
 .codes label{font-size:11px;color:#334155;display:flex;gap:4px;align-items:center}
-.codes input{accent-color:#c0392b;margin:0}
+.codes input{margin:0}
 .codebar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .codebar .btn{padding:3px 8px;font-size:11px}
-#codeBox{max-height:440px;overflow-y:auto;padding-right:4px}
 .codegrp{margin-top:7px}
 .codegrp-t{font-size:10.5px;font-weight:700;color:#475569;letter-spacing:.02em;display:flex;align-items:center;gap:5px;margin-bottom:3px}
 .codegrp-t i{width:8px;height:8px;border-radius:2px;display:inline-block;flex:0 0 auto}
 .codegrp .codes{margin-top:3px}
+/* ---- multiple independent rotation groups ---- */
+.grp-card{border:1px solid var(--line);border-left:4px solid #c0392b;border-radius:9px;background:#fff;padding:9px 10px;margin:9px 0}
+.grp-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp-badge{color:#fff;font-weight:700;font-size:11px;border-radius:6px;padding:3px 8px;flex:0 0 auto}
+.grp-name{flex:1;min-width:110px;padding:4px 7px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px}
+.grp-del{color:#b91c1c;border-color:#fecaca}
+.grp-codes{padding-right:4px;margin-top:6px}
+.grp-sum{font-size:10.5px;color:#64748b;margin-top:7px;line-height:1.5}
+.grp-legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:6px;font-size:11px;color:#334155}
+.grp-legend span{display:inline-flex;align-items:center;gap:4px}
+.grp-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.halo{fill:none;stroke-width:1.6;stroke-dasharray:3 2}
+.axis-txt{font:10px "PingFang SC","Microsoft YaHei",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round;pointer-events:none}
 #globeBox{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
 #globe{flex:0 0 auto;cursor:grab;background:#fff;border-radius:12px}
 #globe:active{cursor:grabbing}
@@ -105,11 +117,12 @@ a{color:#1d4ed8}
 <body>
 <div id="tip"></div>
 <header><div class="wrap">
-  <h1>华南古地磁极与古纬度演化（832–200 Ma）· 三峡 30° 旋转校正（可编辑重建）</h1>
+  <h1>华南古地磁极与古纬度演化（832–200 Ma）· 多组局部旋转校正（可编辑重建）</h1>
   <p><b>58 个极 / 三组数据（两轮去重）</b>：本稿表 1（14）、自建 Q-R 筛选表·华南（6，580–385 Ma）、Huang et al. (2018) 表 1 华南奥陶–三叠纪段（38，505–240 Ma）。
   <b>共删除 9 条重复</b>（与 SC 编号重复 7 条 + B/C 完全重叠 2 条）；<b>寒武纪底界（538.8 Ma）之前的 14 个极统一取对跖极性、全部置于南半球（古纬度为南纬）</b>，可在 ① 关闭该约定对照。
-  <b>DSTM3 已加入并参与 30° 校正</b>；<b>南沱组 NT（SC10）不旋转</b>。<b>三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极均可在 ② 面板勾选参与局部校正</b>（默认仅 __NDEF__ 极），便于逐极检验旋转敏感性。球面极、误差圈、前后对比连线与
-  <b>古纬度曲线</b>全部按下方 Euler 参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。</p>
+  <b>DSTM3 已加入并参与默认 R1（三峡 30°）校正</b>；<b>南沱组 NT（SC10）不旋转</b>。<b>② 面板可建立多个独立旋转组</b>（各有自己的 Euler 极、角度与参与极集），
+  三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极在每组里都可勾选（默认仅 R1 的 __NDEF__ 极）：<b>不同的极可以经历不同的旋转，各组结果按组色同时展示在图上</b>；一个极被多组勾选则按 R1→R2… 顺序叠加。
+  球面极、各组 Euler 轴、误差圈、分段前后对比连线与<b>古纬度曲线</b>全部按当前各组参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。</p>
 </div></header>
 <div class="wrap">
 
@@ -167,32 +180,23 @@ a{color:#1d4ed8}
       <b>默认视角 280°E/10°S</b>：寒武纪前的对跖极位于正面（55/58 个极可见）；点「现代华南视角」回到 125°E/10°N 看华南轮廓。</div>
     </div>
 
-    <!-- 局部校正旋转 -->
+    <!-- 局部校正旋转（可多组、可叠加） -->
     <div class="panel">
-      <h3>② 局部旋转校正参数（三峡 30°）</h3>
+      <h3>② 局部旋转校正参数（可多组 · 可叠加）</h3>
       <div class="row">
-        <label>Euler 纬度</label><input class="num" id="locLat" type="number" step="0.001" value="30.854">
-        <label>经度</label><input class="num" id="locLon" type="number" step="0.001" value="111.564">
+        <button class="btn primary" id="grpAdd">＋ 添加旋转组</button>
+        <button class="btn" id="grpReset">恢复默认（仅 R1）</button>
       </div>
       <div class="row">
-        <label>角度（°）</label><input class="num" id="locAng" type="number" step="0.1" value="30">
-        <label class="chk"><input type="checkbox" id="locOn" checked>启用</label>
-        <button class="btn" id="locReset">恢复默认</button>
+        <label class="chk"><input type="checkbox" id="showAxes" checked>在球面标出各组 Euler 轴</label>
       </div>
-      <details open>
-        <summary>参与局部校正的极（三叠纪之前 __NPRE__ 极均可勾选；默认 SC02 / SC08 / SC09 / DSTM3；NT 不参与）</summary>
-        <div class="codebar">
-          <button class="btn" id="codeAll">全选 __NPRE__ 极</button>
-          <button class="btn" id="codeNone">全部取消</button>
-          <button class="btn" id="codeDefault">恢复默认 __NDEF__ 极</button>
-        </div>
-        <div id="codeBox"></div>
-        <div class="hint">勾选即参与上方 Euler 旋转；取消勾选则该极保持基准坐标。改动立即生效。
-        <b>三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极全部列出</b>：A __NPRE_A__ + B __NPRE_B__ + C __NPRE_C__，按系列分组；三叠纪的 __NTRI__ 个极（T1 249 Ma、T2 240 Ma）不列入。
-        SC10（南沱组 NT）在列表内但默认不勾。把 B / C 极勾上属于<b>敏感性检验</b>，并不表示它们确实发生过三峡局部旋转。</div>
-      </details>
+      <div id="grpList"></div>
       <div class="hint" id="locCheck"></div>
-      <div class="hint">默认参数下重算的 4 个极坐标与 <code>south_china_poles_rot30.csv</code> 中 ROT30_PLAT/PLONG 吻合到 0.001° 以内；改参数后「校验」会显示与 CSV 基准的偏差。</div>
+      <div class="hint">每个旋转组有<b>独立的 Euler 极、角度、颜色与参与极集合</b>：不同的极可以经历不同的旋转，各组结果按组色<b>同时</b>画在球面上，
+      球面左上角列出各组参数、球面上标出各组 Euler 轴。一个极若被多组勾选，按 <b>R1 → R2 → …</b> 顺序<b>依次叠加</b>旋转（罗德里格复合），
+      该极用虚线外环标出、前后对比连线按各段组色分步绘制。
+      <b>三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极</b>（A __NPRE_A__ + B __NPRE_B__ + C __NPRE_C__）在每组里都可勾选；三叠纪的 __NTRI__ 个极不列入。
+      默认仍是 R1（论文 30°）单组、勾选 SC02 / SC08 / SC09 / DSTM3，SC10（NT）不参与。把 B / C 极勾上属<b>敏感性检验</b>，不代表认为它们确实发生过该旋转。</div>
     </div>
 
     <!-- 板块旋转 + 下载 -->
@@ -207,7 +211,7 @@ a{color:#1d4ed8}
         <label class="chk"><input type="checkbox" id="plaOn">启用</label>
         <button class="btn" id="plaReset">清零</button>
       </div>
-      <div class="hint">变换顺序：发表/重建基准 → 局部 30° 校正（仅勾选极）→ 自定义板块旋转（<b>全部极</b>）。板块旋转对误差圈、前后对比点同样生效。</div>
+      <div class="hint">变换顺序：发表 / 重建基准 → ② 各组局部旋转（按 R1→R2… 顺序，仅各组勾选极）→ 自定义板块旋转（<b>全部极</b>）。板块旋转对误差圈、前后对比点同样生效。</div>
       <h3 style="margin-top:14px">④ 下载球面上显示的内容</h3>
       <div class="row">
         <button class="btn dl" id="dlSVG">下载 SVG（矢量图）</button>
@@ -230,18 +234,19 @@ a{color:#1d4ed8}
       <div class="stat">
         <div><b id="sCount">60</b><span>极总数</span></div>
         <div><b id="sShown">60</b><span>当前显示</span></div>
+        <div><b id="sGroups">1</b><span>旋转组</span></div>
         <div><b id="sRot">4</b><span>参与局部校正</span></div>
         <div><b id="sMean">—</b><span>平均位移 °</span></div>
         <div><b id="sMax">—</b><span>最大位移 °</span></div>
       </div>
       <div id="detail"><h3>操作说明</h3>
-        <p style="color:#475569;margin:0 0 8px">左侧三组参数可实时改变球面重建结果：<b>②</b> 改局部校正 Euler 极/角度与参与极，<b>③</b> 给板块整体旋转参数，<b>①</b> 控制图上标签与前后对比。<br>
-        <b>红色实心点</b> = 参与当前局部校正的极（② 面板勾选者，默认 __NDEF__ 极；三叠纪之前的 __NPRE__ 个极均可勾选）；其余按系列着色：<b>蓝</b>=本稿表 1、<b>绿</b>=自建 Q-R 表、<b>紫</b>=Huang 2018 表 1 的 O–T 极。<b>灰色空心点＋虚线</b> = 校正前位置；半透明圈为 A95 置信圆或 dp/dm 置信椭圆。三组系列可在 ① 里单独开关。<br>
+        <p style="color:#475569;margin:0 0 8px">左侧三组参数可实时改变球面重建结果：<b>②</b> 可建多个旋转组，各组独立设 Euler 极/角度/参与极，<b>③</b> 给板块整体旋转参数，<b>①</b> 控制图上标签与前后对比。<br>
+        <b>实心点按旋转组着色</b>（默认 R1 红；各组颜色见球面左上角图例），<b>未参与任何组的极</b>按系列着色：<b>蓝</b>=本稿表 1、<b>绿</b>=自建 Q-R 表、<b>紫</b>=Huang 2018 表 1 的 O–T 极。<b>虚线外环</b>=该极被多组叠加旋转；<b>⊕ 十字圈</b>=各组 Euler 轴；<b>灰色空心点＋虚线</b>=校正前位置，多组时分段按各段组色绘制；半透明圈为 A95 置信圆或 dp/dm 置信椭圆。三组系列可在 ① 里单独开关。<br>
         <b style="color:#b45309">极性</b>：寒武纪底界 538.8 Ma 之前的极默认取<b>对跖极</b>，球面位置移到南半球、参考点古纬度为南纬；误差圈与前后对比线随同一极性链条变换。① 可关闭该约定回到原报告极性。</p>
         <div class="note" id="stateNote"></div>
       </div>
       <div class="legend">
-        <span><i style="background:#c0392b"></i>参与局部校正（校正后）</span>
+        <span id="grpLegend" style="display:contents"></span>
         <span><i style="background:#1d4ed8"></i>A 本稿表 1（未参与校正）</span>
         <span><i style="background:#0f766e"></i>B 自建 Q-R 表·华南</span>
         <span><i style="background:#7c3aed"></i>C Huang 2018 表 1（O–T）</span>
@@ -279,7 +284,7 @@ a{color:#1d4ed8}
   <div class="tw"><table id="poleTable"><thead><tr>
     <th data-k="code">编号</th><th data-k="series">系列</th><th data-k="unit">岩石单元</th><th data-k="age">年龄 Ma</th><th data-k="author">作者</th>
     <th>发表 PLAT/PLON（原报告）</th><th>极性</th><th>校正前（当前基准）</th><th data-k="curLat">当前 PLAT/PLON</th>
-    <th data-k="latDeg">古纬度 °</th><th data-k="disp">位移 °</th><th>参与校正</th><th>误差</th><th>文献</th><th>DOI</th>
+    <th data-k="latDeg">古纬度 °</th><th data-k="disp">位移 °</th><th data-k="groups">旋转组</th><th>误差</th><th>文献</th><th>DOI</th>
   </tr></thead><tbody></tbody></table></div>
   <div class="note" id="tableNote"></div>
 </div>
@@ -303,12 +308,37 @@ const LATD = DATA.lat_domain;
 const SERIES_NAMES = {manuscript:'A 本稿表 1', qr:'B 自建 Q-R 表', huang:'C Huang 2018（O–T）'};
 
 const CAMB = DATA.cambrian_base;              // Cambrian base, 538.8 Ma
+
+/* ---- rotation groups ----------------------------------------------------
+   Each group is one INDEPENDENT local rotation: its own Euler pole, angle,
+   colour, name and set of participating poles.  Different poles can therefore
+   undergo different rotations and all of them are drawn at once.  A pole that
+   is ticked in several groups receives the rotations in array order
+   (R1 -> R2 -> ...), i.e. a Rodrigues composition.                          */
+const GROUP_COLORS=['#c0392b','#ea580c','#0891b2','#7c3aed','#059669',
+                    '#db2777','#2563eb','#ca8a04','#4f46e5','#be123c'];
+function makeDefaultGroup(){
+  return {id:'R1',name:'三峡 30°（论文）',color:GROUP_COLORS[0],
+          lat:DEF.lat,lon:DEF.lon,angle:DEF.angle,enabled:true,
+          codes:new Set(DEF.codes)};
+}
+let grpSeq=2;
+function freshGroup(){
+  const i=grpSeq++;
+  return {id:'R'+i,name:'自定义旋转 '+i,color:GROUP_COLORS[(i-1)%GROUP_COLORS.length],
+          lat:0,lon:0,angle:0,enabled:true,codes:new Set()};
+}
+function resetGroups(){state.groups=[makeDefaultGroup()];grpSeq=2;}
+function renumberGroups(){
+  state.groups.forEach((g,i)=>{g.id='R'+(i+1);});
+  grpSeq=state.groups.length+1;
+}
 const state = {
   corr:'rot', base:'reported', coast:'present', maxAge:840,
   southPreC:DATA.polarity_default!==false,   // pre-Cambrian -> antipodal (southern hemisphere)
-  local:{lat:DEF.lat, lon:DEF.lon, angle:DEF.angle, enabled:true},
+  groups:[makeDefaultGroup()],
+  showAxes:true,
   plate:{lat:PDE.lat, lon:PDE.lon, angle:PDE.angle, enabled:PDE.enabled},
-  codes:new Set(DEF.codes),
   labels:{code:true,age:false,author:false,unit:false,err:false,lat:false},
   series:{manuscript:true,qr:true,huang:true},
   site:{lat:REF.lat,lon:REF.lon},
@@ -349,14 +379,27 @@ const reconLL=r=>{
   const ll=[r.recon_lon,r.recon_lat];
   return useFlip(r)?flipLL(ll):ll;
 };
-function opsFor(r,withLocal){
+/* All enabled groups claiming this pole, in application order.  withLocal
+   (state.corr!=='raw') still suppresses local rotations at the call site,
+   exactly like the former single-group implementation. */
+const activeGroups=r=>state.groups.filter(g=>g.enabled&&g.codes.has(r.code));
+const lastGroup=r=>{const gs=activeGroups(r);return gs.length?gs[gs.length-1]:null;};
+const isRot=r=>activeGroups(r).length>0;
+function reconOps(r){
   const ops=[];
   if(state.base==='recon' && r.recon_lat!=null){
     const op=betweenOp(baseLL(r),reconLL(r));
     if(op) ops.push(op);
   }
-  if(withLocal && state.local.enabled && state.codes.has(r.code)) ops.push(eulerOp(state.local));
-  if(state.plate.enabled && Math.abs(state.plate.angle)>1e-9) ops.push(eulerOp(state.plate));
+  return ops;
+}
+function plateOps(){
+  return (state.plate.enabled&&Math.abs(state.plate.angle)>1e-9)?[eulerOp(state.plate)]:[];
+}
+function opsFor(r,withLocal){
+  const ops=reconOps(r);
+  if(withLocal) activeGroups(r).forEach(g=>ops.push(eulerOp(g)));
+  ops.push(...plateOps());
   return ops;
 }
 function applyOps(ll,ops){let v=unitLL(ll);for(const o of ops)v=rodrigues(v,o.axis,o.t);return toLL(v);}
@@ -365,6 +408,22 @@ const rawCoord  =r=>applyOps(baseLL(r),opsFor(r,false));
 function siteCoord(r){
   const s=SITES[r.code];
   return s?applyOps([s.lon,s.lat],opsFor(r,false)):null;
+}
+/* Step-by-step chain for a pole: [before, after R1, after R2, ... after Rn].
+   Reconstruction is applied first and the global plate rotation last in EVERY
+   step, so steps[0] === rawCoord(r) and steps[last] === finalCoord(r).  Each
+   segment is drawn in the colour of the group that produced it. */
+function coordSteps(r){
+  const pre=reconOps(r),po=plateOps(),
+        gs=state.corr==='raw'?[]:activeGroups(r),steps=[];
+  for(let i=0;i<=gs.length;i++){
+    let v=unitLL(baseLL(r));
+    for(const o of pre)v=rodrigues(v,o.axis,o.t);
+    for(let j=0;j<i;j++){const o=eulerOp(gs[j]);v=rodrigues(v,o.axis,o.t);}
+    for(const o of po)v=rodrigues(v,o.axis,o.t);
+    steps.push(toLL(v));
+  }
+  return {steps,groups:gs};
 }
 function angDist(a,b){return Math.acos(clamp(dot(unitLL(a),unitLL(b)),-1,1))*R2D;}
 
@@ -412,8 +471,14 @@ function errText(r){
 }
 const errCell=r=>(r.dp!=null&&r.dm!=null)?`dp${r.dp}/dm${r.dm}`:(r.a95!=null?String(r.a95):'—');
 const seriesOn=r=>state.series[r.series]!==false;
-const colorOf=r=>(state.corr!=='raw'&&state.local.enabled&&state.codes.has(r.code))
-  ?'#c0392b':((SM[r.series]||{}).color||'#1d4ed8');
+const seriesColor=r=>(SM[r.series]||{}).color||'#1d4ed8';
+/* A pole is painted in the colour of the LAST group it belongs to; poles in
+   several groups additionally get a dashed halo (see drawPoles). */
+const colorOf=r=>{
+  if(state.corr==='raw')return seriesColor(r);
+  const g=lastGroup(r);
+  return g?g.color:seriesColor(r);
+};
 const f2=x=>x==null?'—':(Math.round(x*100)/100).toFixed(2);
 const llText=c=>`${f2(c[1])}°N, ${f2(c[0])}°E`;
 const latTxt=x=>`${Math.abs(x).toFixed(1)}°${x>=0?'N':'S'}`;
@@ -438,6 +503,7 @@ function renderLatLegend(){
   d3.select('#latLegend').html(
     Object.keys(SM).map(k=>`<span><i style="background:${SM[k].color}"></i><b>${SERIES_NAMES[k]}</b> · ${POLES.filter(p=>p.series===k).length} 极</span>`).join('')
     +`<span style="color:#64748b">误差棒 = A95（或 dm）｜横轴 832 → 200 Ma｜灰带 = 无数据段</span>`
+    +`<span style="color:#334155">点描边 = 局部旋转组：${groupList().map(g=>`<i style="width:9px;height:9px;border-radius:50%;background:${g.color};margin-right:4px"></i>${g.id}`).join('')||'（无启用组）'}</span>`
     +`<span style="color:#b45309">${state.southPreC?`≥${CAMB} Ma 前寒武极取对跖 → 南纬`:'前寒武保持原报告极性（北纬）'}</span>`);
 }
 const LAT_W=1180,LAT_H=420,LAT_M={top:20,right:26,bottom:54,left:64};
@@ -510,6 +576,8 @@ function renderLatChart(){
     g.append('g').selectAll('circle').data(rows).join('circle')
       .attr('class','lat-pt').attr('cx',d=>latX(d.r.age)).attr('cy',d=>latY(d.lat))
       .attr('r',key==='huang'?3.6:4.6).attr('fill',col)
+      .style('stroke',d=>{const g=state.corr==='raw'?null:lastGroup(d.r);return g?g.color:'#fff';})
+      .style('stroke-width',d=>(state.corr==='raw'||!lastGroup(d.r))?1.1:2.1)
       .on('mouseover',(e,d)=>{
         d3.select('#tip').style('display','block').html(
           `<b>${d.r.code}</b> · ${d.r.unit}<br>${periodOf(d.r.age)} · ${d.r.age} Ma<br>`
@@ -525,7 +593,7 @@ function renderLatChart(){
   d3.select('#latNote').html(
     `参考点 <b>${f2(state.site.lat)}°N / ${f2(state.site.lon)}°E</b>；sin λ = sin <i>plat</i>·sin <i>slat</i> + cos <i>plat</i>·cos <i>slat</i>·cos(<i>plon</i>−<i>slon</i>)。`
     +`当前可见 <b>${all.length}</b> 个极，最年轻 <b>${youngest==null?'—':youngest+' Ma'}</b>；误差棒取 A95（dp/dm 极取 dm）。`
-    +`改 ② 局部校正影响所有勾选的极（三叠纪之前 ${CAND.length} 极可勾选，默认 ${DEF.codes.length} 极），改 ③ 板块旋转三组全部重算；240–200 Ma 无达标极，留空不插值。`
+    +`改 ② 各组局部旋转只影响各自勾选的极（当前 ${state.groups.length} 组、每组可勾三叠纪之前 ${CAND.length} 个候选极），改 ③ 板块旋转全部极重算；240–200 Ma 无达标极，留空不插值。`
     +`<br><b style="color:#b45309">极性：${state.southPreC
         ?`≥${CAMB} Ma 的 ${POLES.filter(p=>p.age>=CAMB&&p.polarity_flip).length} 个前寒武极统一取对跖，古纬度全为南纬；寒武纪及以后保持原报告极性。`
         :'全部按原报告极性，前寒武段为北纬；可在 ① 重新打开南半球约定。'}</b>`);
@@ -541,7 +609,8 @@ const gRoot=svg.append('g');
 gRoot.append('path').datum(sphere).attr('class','sphere');
 gRoot.append('path').datum(graticule).attr('class','graticule');
 const gCoast=gRoot.append('g'), gSC=gRoot.append('g'), gA95=gRoot.append('g'),
-      gCmp=gRoot.append('g'), gPole=gRoot.append('g'), gLabel=gRoot.append('g');
+      gCmp=gRoot.append('g'), gHalo=gRoot.append('g'), gPole=gRoot.append('g'),
+      gAxes=gRoot.append('g'), gLabel=gRoot.append('g'), gLegend=gRoot.append('g');
 const DEFAULT_ROT=[-280,10];   // 280E/10S: antipodal pre-Cambrian poles in view (55/58 visible)
 const MODERN_ROT=[-125,-10];   // 125E/10N: modern South China outline (old default)
 let rot=DEFAULT_ROT.slice();
@@ -576,13 +645,75 @@ function labelText(r){
   if(state.labels.lat)p.push('λ'+latTxt(paleolat(finalCoord(r),state.site)));
   return p.join(' · ');
 }
+const groupList=()=>state.groups.filter(g=>g.enabled&&Math.abs(g.angle)>1e-9);
+function renderGroupLegend(){
+  const gs=groupList();
+  d3.select('#grpLegend').html(gs.length
+    ? gs.map(g=>`<span title="${g.id} ${g.name} · Euler ${f2(g.lat)}°N/${f2(g.lon)}°E ${f2(g.angle)}° · ${g.codes.size} 极"><i style="background:${g.color}"></i>${g.id} ${g.name}</span>`).join('')
+    : '<span><i style="background:#94a3b8"></i>当前无启用的旋转组</span>');
+}
+/* Euler axis of each active group, drawn as a crosshair.  An Euler axis is a
+   line through the globe centre: its two ends are equivalent, so whichever
+   end is on the visible hemisphere is used (labelled "对跖端" when it is the
+   antipode).  These are OPERATION axes, not data points: they are drawn in
+   the current modern-globe frame and are not transformed by plate rotation. */
+function drawAxes(ctr){
+  gAxes.selectAll('*').remove();
+  if(!state.showAxes||state.corr==='raw')return;
+  groupList().forEach(g=>{
+    const ll=[g.lon,g.lat],anti=flipLL(ll);
+    const mainFront=visible(ll,ctr),antiFront=visible(anti,ctr);
+    const p=mainFront?projection(ll):(antiFront?projection(anti):null);
+    if(!p)return;
+    const s=gAxes.append('g');
+    s.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',9)
+      .attr('fill','#fff').attr('fill-opacity',.92)
+      .attr('stroke',g.color).attr('stroke-width',2.3);
+    s.append('path').attr('d',`M${p[0]-5.5},${p[1]}h11 M${p[0]},${p[1]-5.5}v11`)
+      .attr('stroke',g.color).attr('stroke-width',2).attr('fill','none');
+    s.append('text').attr('class','axis-txt').attr('x',p[0]+12).attr('y',p[1]-8)
+      .attr('font-size',10).attr('font-weight',700).attr('fill',g.color)
+      .text(mainFront?`${g.id} 轴`:`${g.id} 轴（对跖端）`);
+    // if the opposite end is also on the limb, show it as a small dashed circle
+    if(mainFront&&antiFront){
+      const q=projection(anti);
+      if(q)s.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',5.5)
+        .attr('fill','#fff').attr('stroke',g.color).attr('stroke-width',1.6)
+        .attr('stroke-dasharray','3 2');
+    }
+  });
+}
+/* In-figure legend, so the exported SVG/PNG also shows every rotation. */
+function drawGlobeLegend(){
+  gLegend.selectAll('*').remove();
+  if(state.corr==='raw')return;
+  // Top-right corner is outside the globe limb for the default views, so the
+  // legend never covers the dense cluster of pole labels near the upper left.
+  const gs=groupList(),w=262,lh=15,top=8,x=W-w-8,h=22+gs.length*lh+6;
+  gLegend.append('rect').attr('x',x).attr('y',top).attr('width',w).attr('height',h)
+    .attr('rx',8).attr('fill','#ffffff').attr('fill-opacity',.94)
+    .attr('stroke','#cbd5e1').attr('stroke-width',1);
+  gLegend.append('text').attr('x',x+10).attr('y',top+15)
+    .attr('font-size',10.5).attr('font-weight',700).attr('fill','#16324f')
+    .text(`局部旋转组（${gs.length}）· Euler 轴 / 极集`);
+  gs.forEach((g,i)=>{
+    const y=top+15+(i+1)*lh;
+    gLegend.append('rect').attr('x',x+10).attr('y',y-8).attr('width',8).attr('height',8)
+      .attr('rx',2).attr('fill',g.color);
+    const txt=`${g.id} · ${f2(g.lat)}N/${f2(g.lon)}E ${g.angle>0?'+':''}${f2(g.angle)}° · ${g.codes.size} 极`;
+    gLegend.append('text').attr('x',x+23).attr('y',y)
+      .attr('font-size',9.5).attr('fill','#334155')
+      .text(txt.length>40?txt.slice(0,39)+'…':txt);
+  });
+}
 function drawPoles(){
   const vis=POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r));
   const ctr=projection.invert([W/2,H/2]);
   const rows=vis.map(r=>{
     const fin=finalCoord(r), raw=rawCoord(r), site=siteCoord(r);
-    return {r,fin,raw,site,ring:ringFor(r,fin,site),disp:angDist(raw,fin),
-            col:colorOf(r),on:state.local.enabled&&state.codes.has(r.code)};
+    return {r,fin,raw,site,gs:activeGroups(r),chain:coordSteps(r),
+            ring:ringFor(r,fin,site),disp:angDist(raw,fin),
+            col:colorOf(r),on:isRot(r)};
   });
   // error rings
   gA95.selectAll('*').remove();
@@ -593,15 +724,39 @@ function drawPoles(){
       .attr('stroke-opacity',.72).attr('stroke-width',1.2)
       .attr('fill',d.col).attr('fill-opacity',.07);
   });
-  // before/after comparison
+  // before/after comparison: one segment per rotation group, each in its own colour
   gCmp.selectAll('*').remove();
   const cmp=(state.corr==='both'||state.showCompare)&&state.corr!=='raw';
   if(cmp) rows.filter(d=>d.on&&d.disp>0.01).forEach(d=>{
-    gCmp.append('path').datum({type:'LineString',coordinates:[d.raw,d.fin]})
-      .attr('class','cmpline').attr('d',path);
+    const {steps,groups}=d.chain;
+    if(groups.length>1){
+      for(let i=1;i<steps.length;i++)
+        gCmp.append('path').datum({type:'LineString',coordinates:[steps[i-1],steps[i]]})
+          .attr('class','cmpline').attr('d',path)
+          .style('stroke',groups[i-1].color).style('stroke-opacity',.95);
+      for(let i=1;i<steps.length-1;i++){
+        const q=projection(steps[i]);
+        if(q&&visible(steps[i],ctr)) gCmp.append('circle')
+          .attr('cx',q[0]).attr('cy',q[1]).attr('r',3.4)
+          .attr('fill','#fff').attr('stroke',groups[i-1].color)
+          .attr('stroke-width',1.9).attr('opacity',.95);
+      }
+    }else{
+      gCmp.append('path').datum({type:'LineString',coordinates:[d.raw,d.fin]})
+        .attr('class','cmpline').attr('d',path)
+        .style('stroke',groups.length?groups[groups.length-1].color:'#334155');
+    }
     const p=projection(d.raw);
     if(p&&visible(d.raw,ctr)) gCmp.append('circle').attr('class','rawpt')
       .attr('cx',p[0]).attr('cy',p[1]).attr('r',5.5).attr('opacity',.95);
+  });
+  // dashed halo marks poles rotated by more than one group
+  gHalo.selectAll('*').remove();
+  rows.filter(d=>d.gs.length>1).forEach(d=>{
+    const p=projection(d.fin);
+    if(p&&visible(d.fin,ctr)) gHalo.append('circle').attr('class','halo')
+      .attr('cx',p[0]).attr('cy',p[1]).attr('r',9.5)
+      .attr('stroke',d.col).attr('opacity',.95);
   });
   // poles
   gPole.selectAll('circle').data(rows,d=>d.r.code).join('circle')
@@ -615,6 +770,9 @@ function drawPoles(){
     .on('mouseover',(e,d)=>showTip(e,d))
     .on('mousemove',e=>moveTip(e))
     .on('mouseout',()=>d3.select('#tip').style('display','none'));
+  // Euler axes + in-figure group legend (these are part of the exported figure)
+  drawAxes(ctr);
+  drawGlobeLegend();
   // labels
   const ltxt=labelText(POLES[0]);
   gLabel.selectAll('text').data(ltxt?rows:[]).join('text')
@@ -640,7 +798,7 @@ function showTip(e,d){
   d3.select('#tip').style('display','block')
     .html(`<b>${d.r.code}</b> · ${d.r.unit}<br>时代：${periodOf(d.r.age)} · ${d.r.age} Ma<br>`
       +`当前：${llText(d.fin)}<br>`
-      +(d.on?`<b style="color:#86efac">参与局部校正</b>，位移 ${f2(d.disp)}°<br>`:'未参与局部校正<br>')
+      +(d.on?`<b style="color:#86efac">${(d.gs||[]).map(g=>g.id).join(' → ')} 旋转</b>，位移 ${f2(d.disp)}°<br>`:'未参与局部旋转<br>')
       +`误差：${errText(d.r)}<br>文献：${d.r.reference}`);
   moveTip(e);
 }
@@ -655,16 +813,18 @@ function focusPole(r){
   rot=[-((c[0]+360)%360),-c[1]];
   projection.rotate(rot);renderGlobe();
   showDetail({r,fin:c,raw:rawCoord(r),site:siteCoord(r),disp:angDist(rawCoord(r),c),
-              ring:ringFor(r,c,siteCoord(r)),col:colorOf(r),on:state.local.enabled&&state.codes.has(r.code)});
+              ring:ringFor(r,c,siteCoord(r)),col:colorOf(r),on:isRot(r),
+              gs:activeGroups(r),chain:coordSteps(r)});
   d3.select('#globeBox').node().scrollIntoView({behavior:'smooth',block:'center'});
 }
 function showDetail(d){
-  const r=d.r;
+  const r=d.r, gs=d.gs||activeGroups(r), chain=d.chain||coordSteps(r);
   d3.select('#detail').html(`
     <h3>${r.code} · ${r.unit}</h3>
     <div style="margin-bottom:7px"><span class="pill">${periodOf(r.age)} · ${r.age} Ma</span>
-      <span class="pill ${d.on?'red':'gray'}">${d.on?'参与局部校正':'未参与局部校正'}</span>
+      <span class="pill ${d.on?'red':'gray'}">${d.on?gs.map(g=>g.id).join('→')+' 旋转':'未参与局部旋转'}</span>
       <span class="pill gray">${r.grade} 组</span></div>
+    ${gs.length?`<div class="src"><b>局部旋转链（按组顺序叠加）</b>：<br>${gs.map((g,i)=>`<b style="color:${g.color}">${g.id}</b> ${g.name} · Euler ${f2(g.lat)}°N/${f2(g.lon)}°E，${f2(g.angle)}°，本段位移 ${f2(angDist(chain.steps[i],chain.steps[i+1]))}°`).join('<br>')}</div>`:''}
     <div class="src">
       <b>发表坐标（原报告）</b>：${llText([r.plon,r.plat])}<br>
       <b>极性</b>：${useFlip(r)?`前寒武对跖 → ${llText(baseLL(r))}，古纬度 ${latTxt(paleolat(d.fin,state.site))}`:'原报告极性'}<br>
@@ -688,12 +848,14 @@ function showDetail(d){
 function renderTable(rows){
   if(!rows)rows=POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
     const fin=finalCoord(r),raw=rawCoord(r);
-    return {r,fin,raw,disp:angDist(raw,fin),on:state.local.enabled&&state.codes.has(r.code)};
+    return {r,fin,raw,gs:activeGroups(r),chain:coordSteps(r),
+            disp:angDist(raw,fin),col:colorOf(r),on:isRot(r)};
   });
   const sorted=rows.slice().sort((a,b)=>{
     let x=a.r[state.sortKey],y=b.r[state.sortKey];
     if(state.sortKey==='curLat'){x=a.fin[1];y=b.fin[1];}
     if(state.sortKey==='disp'){x=a.disp;y=b.disp;}
+    if(state.sortKey==='groups'){x=(a.gs||[]).map(g=>g.id).join('+');y=(b.gs||[]).map(g=>g.id).join('+');}
     if(typeof x==='string')return String(x).localeCompare(String(y))*state.sortDir;
     return ((x==null?-1e9:x)-(y==null?-1e9:y))*state.sortDir;
   });
@@ -705,9 +867,9 @@ function renderTable(rows){
       <td>${f2(r.plat)}, ${f2(r.plon)}</td>
       <td>${useFlip(r)?'<b style="color:#b45309">南·对跖</b>':'<span style="color:#94a3b8">原报告</span>'}</td>
       <td>${llText(d.raw)}</td>
-      <td><b style="color:${d.on?'#c0392b':sc}">${llText(d.fin)}</b></td>
+      <td><b style="color:${d.col||sc}">${llText(d.fin)}</b></td>
       <td><b>${latTxt(paleolat(d.fin,state.site))}</b></td>
-      <td>${f2(d.disp)}</td><td>${d.on?'<b style="color:#c0392b">是</b>':'<span style="color:#94a3b8">否</span>'}</td>
+      <td>${f2(d.disp)}</td><td>${d.gs&&d.gs.length?d.gs.map(g=>`<b style="color:${g.color}">${g.id}</b>`).join(' + '):'<span style="color:#94a3b8">—</span>'}</td>
       <td>${errCell(r)}</td><td>${r.reference}</td>
       <td>${r.doi?`<a href="https://doi.org/${r.doi}" target="_blank">${r.doi}</a>`:'—'}</td>`;
     })
@@ -717,32 +879,41 @@ function updateStats(rows){
   const disp=rows.filter(d=>d.on).map(d=>d.disp);
   d3.select('#sCount').text(POLES.filter(r=>seriesOn(r)).length);
   d3.select('#sShown').text(rows.length);
+  d3.select('#sGroups').text(state.groups.length);
   d3.select('#sRot').text(rows.filter(d=>d.on).length);
   d3.select('#sMean').text(disp.length?f2(disp.reduce((a,b)=>a+b,0)/disp.length):'—');
   d3.select('#sMax').text(disp.length?f2(Math.max(...disp)):'—');
   d3.select('#ageLabel').text(state.maxAge>=840?'全部':'≤ '+state.maxAge+' Ma');
 }
 function updateNotes(){
+  renderGroupLegend();
   d3.select('#frameNote').html(state.base==='recon'
     ?'<b>重建基准：</b>使用 Li, Liu &amp; Ernst (2023) 全板块模型（plate 602）预计算坐标；DSTM3 无预计算快照，保留发表坐标。模型下限 540 Ma，更老的极钳制在 540 Ma 快照。用户自定义板块旋转在此之上叠加。'
-    :'<b>发表坐标基准：</b>极按发表 PLAT/PLON 投影到现代地理球面，这是古地磁极的标准表示；局部校正与自定义板块旋转在此之上叠加。');
+    :'<b>发表坐标基准：</b>极按发表 PLAT/PLON 投影到现代地理球面，这是古地磁极的标准表示；各组局部旋转与自定义板块旋转在此之上叠加。');
+  const g0=state.groups[0], gs=groupList();
+  const groupsTxt=state.groups.length===1
+    ?`单组 ${g0.id}（${g0.name}）：Euler ${f2(g0.lat)}°N / ${f2(g0.lon)}°E，${f2(g0.angle)}°${g0.enabled?'（启用）':'（停用）'}`
+    :`${state.groups.length} 组（${state.groups.map(g=>`${g.id} ${g.enabled?f2(g.angle)+'°':'停用'}`).join(' · ')}），按 R1→R2… 顺序叠加`;
+  const rotSet=new Set();
+  state.groups.forEach(g=>{if(g.enabled)g.codes.forEach(c=>rotSet.add(c));});
   d3.select('#stateNote').html(
-    `当前局部校正：Euler ${f2(state.local.lat)}°N / ${f2(state.local.lon)}°E，角度 ${f2(state.local.angle)}°${state.local.enabled?'（启用）':'（停用）'}；`
-    +`参与极 <b>${state.local.enabled?state.codes.size:0} / ${CAND.length}</b>（三叠纪前候选集）${state.codes.size?` · ${[...state.codes].slice(0,6).join('、')}${state.codes.size>6?' …':''}`:''}；板块旋转 ${state.plate.enabled&&Math.abs(state.plate.angle)>1e-9?`${f2(state.plate.lat)}°N/${f2(state.plate.lon)}°E，${f2(state.plate.angle)}°`:'未启用'}；`
+    `当前局部旋转：<b>${groupsTxt}</b>；`
+    +`参与极 <b>${rotSet.size} / ${CAND.length}</b>（三叠纪前候选集，${gs.length} 个启用组）${rotSet.size?` · ${[...rotSet].slice(0,6).join('、')}${rotSet.size>6?' …':''}`:''}；板块旋转 ${state.plate.enabled&&Math.abs(state.plate.angle)>1e-9?`${f2(state.plate.lat)}°N/${f2(state.plate.lon)}°E，${f2(state.plate.angle)}°`:'未启用'}；`
     +`极性 <b style="color:#b45309">${state.southPreC?'前寒武对跖（南纬）':'原报告（北纬）'}</b>。`);
   const polNote=state.southPreC
     ?`极性：≥${CAMB} Ma 的前寒武极取对跖（「极性」列标「南·对跖」），古纬度为南纬；「发表 PLAT/PLON」列保留原报告坐标。`
     :'极性：全部按原报告坐标，前寒武段为北纬。';
   d3.select('#tableNote').html((state.corr==='raw'
-    ?'「校正前」模式：显示全部极的校正前位置（不含局部校正），参与校正的极仍用红色标注。'
-    :'「当前 PLAT/PLON」为按左侧参数实时重算的结果；「古纬度」按曲线面板的参考点计算；「位移」是校正前→当前的球面大圆角距。默认仅 SC02 / SC08 / SC09 / DSTM3 参与局部校正，SC10（NT）不参与；三叠纪之前的 A / B / C 极均可在 ② 勾选参与，未勾选者保持发表坐标（仍受板块旋转影响）。')
+    ?'「校正前」模式：显示全部极的校正前位置（不含各组局部旋转），参与旋转的极仍按组色标注。'
+    :'「当前 PLAT/PLON」为按左侧各组参数实时重算的结果；「古纬度」按曲线面板的参考点计算；「位移」是校正前→当前的球面大圆角距；「旋转组」列列出该极参与的所有组（多组按 R1→R2… 叠加）。默认仅 R1（论文 30°）的 SC02 / SC08 / SC09 / DSTM3 参与，SC10（NT）不参与；三叠纪之前的 A / B / C 极可在 ② 各组内勾选，未勾选者保持发表坐标（仍受板块旋转影响）。')
     +`<br>${polNote}`);
-  // default-parameter check against CSV reference (only the poles that carry
-  // a published ROT30 baseline, and only while they are actually selected)
-  const near=Math.abs(state.local.lat-DEF.lat)<1e-6&&Math.abs(state.local.lon-DEF.lon)<1e-6
-    &&Math.abs(state.local.angle-DEF.angle)<1e-6&&state.base==='reported'&&!state.plate.enabled;
+  // CSV ROT30 baseline check only makes sense for the single default group.
+  const singleDefault=state.groups.length===1&&g0&&g0.enabled
+    &&Math.abs(g0.lat-DEF.lat)<1e-6&&Math.abs(g0.lon-DEF.lon)<1e-6
+    &&Math.abs(g0.angle-DEF.angle)<1e-6;
+  const near=singleDefault&&state.base==='reported'&&!state.plate.enabled;
   const basePoles=POLES.filter(p=>p.rot_applied);
-  const checkedBase=basePoles.filter(p=>state.local.enabled&&state.codes.has(p.code));
+  const checkedBase=basePoles.filter(p=>activeGroups(p).length>0);
   const dev=checkedBase.map(p=>{
     const c=finalCoord(p);
     const t=useFlip(p)?flipLL([p.rot_plon,p.rot_plat]):[p.rot_plon,p.rot_plat];
@@ -750,30 +921,33 @@ function updateNotes(){
   });
   const pol=state.southPreC?'前寒武对跖（南纬）':'原报告极性';
   const maxDev=dev.length?Math.max(...dev).toFixed(4):null;
-  const ntNote=state.codes.has('SC10')
-    ?'SC10（NT）当前已勾选参与校正，属用户自定义检验。'
-    :'NT（SC10）不在校正集内。';
+  const ntNote=state.groups.some(g=>g.enabled&&g.codes.has('SC10'))
+    ?'SC10（NT）当前已勾选参与旋转，属用户自定义检验。'
+    :'NT（SC10）不在任何旋转组的极集内。';
   d3.select('#locCheck').html(
-    !state.local.enabled||!checkedBase.length
-      ?`局部校正已停用或未勾选任何含 CSV ROT30 基准的极，基准校验不适用；点「恢复默认」回到论文 30° 校正版。`
-      :near
-        ?`✓ 默认参数校验（${pol}）：${checkedBase.length} 个基准极与 CSV 基准最大偏差 <b>${maxDev}°</b>${checkedBase.length<basePoles.length?`（另有 ${basePoles.length-checkedBase.length} 个基准极当前未参与校正）`:''}；${ntNote}`
-        :`当前为自定义参数（${pol}）：${checkedBase.length} 个基准极相对 CSV 基准的最大偏差 <b>${(+maxDev).toFixed(2)}°</b>。点「恢复默认」回到 30° 校正版。`);
+    !gs.length||!checkedBase.length
+      ?`没有启用的旋转组，或未勾选任何含 CSV ROT30 基准的极，基准校验不适用；点「恢复默认（仅 R1）」回到论文 30° 校正版。`
+      :state.groups.length>1
+        ?`当前有 <b>${state.groups.length} 个旋转组</b>，CSV 的 ROT30 基准只适用于单组默认参数；多组 / 叠加属自定义检验，不与该基准比较。各组 Euler 参数与极集见 JSON 导出。`
+        :near
+          ?`✓ 默认参数校验（${pol}）：${checkedBase.length} 个基准极与 CSV 基准最大偏差 <b>${maxDev}°</b>${checkedBase.length<basePoles.length?`（另有 ${basePoles.length-checkedBase.length} 个基准极当前未参与校正）`:''}；${ntNote}`
+          :`当前为自定义参数（${pol}）：${checkedBase.length} 个基准极相对 CSV 基准的最大偏差 <b>${(+maxDev).toFixed(2)}°</b>。点「恢复默认（仅 R1）」回到 30° 校正版。`);
 }
 function refreshPoles(){
   const rows=POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
     const fin=finalCoord(r),raw=rawCoord(r),site=siteCoord(r);
-    return {r,fin,raw,site,ring:ringFor(r,fin,site),disp:angDist(raw,fin),
-            col:colorOf(r),on:state.local.enabled&&state.codes.has(r.code)};
+    return {r,fin,raw,site,gs:activeGroups(r),chain:coordSteps(r),
+            ring:ringFor(r,fin,site),disp:angDist(raw,fin),
+            col:colorOf(r),on:isRot(r)};
   });
   drawPoles();updateStats(rows);renderTable(rows);updateNotes();renderLatChart();
 }
 function updateAll(){setGeometry();renderBase();refreshPoles();}
 
 /* ---------------- controls ---------------- */
-/* Every pre-Triassic pole is a selectable candidate for the local 30° rotation.
-   Grouped by series so the 42 boxes stay readable (A14 / B6 / C22).
-   Triassic (T1 249 Ma, T2 240 Ma) and younger poles are intentionally absent. */
+/* Every pre-Triassic pole is a selectable candidate in EVERY rotation group.
+   Grouped by series inside each card so the 42 boxes stay readable
+   (A14 / B6 / C22). Triassic (T1 249 Ma, T2 240 Ma) poles are absent. */
 const TRI = DATA.triassic_base;
 const CAND = POLES.filter(p=>p.age>=TRI);
 const CODE_GROUPS=[
@@ -781,28 +955,89 @@ const CODE_GROUPS=[
   {key:'qr',         label:()=>`B · 自建 Q-R 表（${CAND.filter(p=>p.series==='qr').length} 极）`, color:SM.qr.color},
   {key:'huang',      label:()=>`C · Huang 2018 · 三叠纪前（${CAND.filter(p=>p.series==='huang').length} 极）`, color:SM.huang.color}
 ];
-function renderCodeBox(){
-  const box=d3.select('#codeBox');box.html('');
-  CODE_GROUPS.forEach(g=>{
-    const list=CAND.filter(p=>p.series===g.key);
-    if(!list.length)return;
-    const grp=box.append('div').attr('class','codegrp');
-    grp.append('div').attr('class','codegrp-t')
-       .html(`<i style="background:${g.color}"></i>${g.label()}`);
-    grp.append('div').attr('class','codes').selectAll('label').data(list).join('label')
-      .attr('title',p=>`${p.code} · ${p.age} Ma · ${p.reference}`)
-      .html(p=>`<input type="checkbox" data-code="${p.code}" ${state.codes.has(p.code)?'checked':''}>${p.code}${p.code==='SC10'?'（NT 不转）':''}${p.code==='DSTM3'?'（新增）':''}`);
+let grpOpen=new Set(['R1']);
+function updateGroupSum(card,g){
+  const on=g.enabled?'，<b>启用</b>':'，<b style="color:#b91c1c">停用</b>';
+  const zero=Math.abs(g.angle)<1e-9?'；角度为 0°，该组不产生位移':'';
+  card.select('.grp-sum').html(
+    `<b style="color:${g.color}">${g.id}</b> Euler ${f2(g.lat)}°N / ${f2(g.lon)}°E · ${g.angle>0?'+':''}${f2(g.angle)}° —— `
+    +`参与 <b>${g.codes.size}</b> / ${CAND.length} 个三叠纪前极${on}${zero}`);
+  const det=card.select('details');
+  if(det.node())det.select('summary').text(`参与极（勾选 ${g.codes.size} / ${CAND.length}）· 三叠纪之前`);
+}
+function syncGroupCodes(card,g){
+  card.selectAll('.grp-codes input').property('checked',function(){return g.codes.has(this.dataset.code);});
+  updateGroupSum(card,g);
+}
+function renderGroups(){
+  const host=d3.select('#grpList');
+  // remember which cards were expanded before the rebuild
+  host.selectAll('.grp-card').each(function(){
+    const badge=this.querySelector('.grp-badge'),det=this.querySelector('details');
+    if(badge&&det){if(det.open)grpOpen.add(badge.textContent);else grpOpen.delete(badge.textContent);}
   });
-  d3.selectAll('#codeBox input').on('change',function(){
-    if(this.checked)state.codes.add(this.dataset.code);else state.codes.delete(this.dataset.code);
-    refreshPoles();
+  host.html('');
+  state.groups.forEach((g,gi)=>{
+    const card=host.append('div').attr('class','grp-card')
+      .style('border-left-color',g.color).attr('data-gi',gi);
+    const head=card.append('div').attr('class','grp-head');
+    head.append('span').attr('class','grp-badge').style('background',g.color).text(g.id);
+    head.append('input').attr('class','grp-name').attr('value',g.name)
+      .on('input',function(){g.name=this.value;refreshPoles();});
+    head.append('label').attr('class','chk').html(`<input type="checkbox" class="grp-on" ${g.enabled?'checked':''}>启用`)
+      .select('input').on('change',function(){g.enabled=this.checked;updateGroupSum(card,g);refreshPoles();});
+    head.append('button').attr('class','btn grp-del').text('删除')
+      .on('click',()=>{
+        if(state.groups.length<=1){alert('至少保留一个旋转组；可用「启用」开关把它关掉。');return;}
+        state.groups.splice(gi,1);renumberGroups();renderGroups();refreshPoles();
+      });
+    const row=card.append('div').attr('class','row');
+    const num=(lab,key,val,step)=>{
+      row.append('label').text(lab);
+      row.append('input').attr('class','num').attr('type','number').attr('step',step).attr('value',val)
+        .on('input',function(){const v=parseFloat(this.value);if(isFinite(v)){g[key]=v;updateGroupSum(card,g);refreshPoles();}});
+    };
+    num('Euler 纬度','lat',g.lat,'0.001');
+    num('经度','lon',g.lon,'0.001');
+    num('角度°','angle',g.angle,'0.1');
+    const det=card.append('details');
+    if(grpOpen.has(g.id))det.attr('open','');
+    det.append('summary').text(`参与极（勾选 ${g.codes.size} / ${CAND.length}）· 三叠纪之前`);
+    const bar=det.append('div').attr('class','codebar');
+    bar.append('button').attr('class','btn').text(`全选 ${CAND.length} 极`)
+      .on('click',()=>{g.codes=new Set(CAND.map(p=>p.code));syncGroupCodes(card,g);refreshPoles();});
+    bar.append('button').attr('class','btn').text('全部取消')
+      .on('click',()=>{g.codes=new Set();syncGroupCodes(card,g);refreshPoles();});
+    bar.append('button').attr('class','btn').text(`默认 ${DEF.codes.length} 极`)
+      .on('click',()=>{g.codes=new Set(DEF.codes);syncGroupCodes(card,g);refreshPoles();});
+    const box=det.append('div').attr('class','grp-codes');
+    CODE_GROUPS.forEach(cg=>{
+      const list=CAND.filter(p=>p.series===cg.key);
+      if(!list.length)return;
+      const grp=box.append('div').attr('class','codegrp');
+      grp.append('div').attr('class','codegrp-t')
+         .html(`<i style="background:${cg.color}"></i>${cg.label()}`);
+      grp.append('div').attr('class','codes').selectAll('label').data(list).join('label')
+        .attr('title',p=>`${p.code} · ${p.age} Ma · ${p.reference}`)
+        .html(p=>`<input type="checkbox" data-code="${p.code}" style="accent-color:${g.color}" ${g.codes.has(p.code)?'checked':''}>${p.code}${gi===0&&p.code==='SC10'?'（NT 不转）':''}${gi===0&&p.code==='DSTM3'?'（新增）':''}`);
+    });
+    box.selectAll('input').on('change',function(){
+      if(this.checked)g.codes.add(this.dataset.code);else g.codes.delete(this.dataset.code);
+      updateGroupSum(card,g);refreshPoles();
+    });
+    card.append('div').attr('class','grp-sum');
+    updateGroupSum(card,g);
   });
 }
-renderCodeBox();
-d3.select('#codeAll').on('click',()=>{state.codes=new Set(CAND.map(p=>p.code));syncCodeBox();refreshPoles();});
-d3.select('#codeNone').on('click',()=>{state.codes=new Set();syncCodeBox();refreshPoles();});
-d3.select('#codeDefault').on('click',()=>{state.codes=new Set(DEF.codes);syncCodeBox();refreshPoles();});
-function syncCodeBox(){d3.selectAll('#codeBox input').property('checked',function(){return state.codes.has(this.dataset.code);});}
+renderGroups();
+d3.select('#grpAdd').on('click',()=>{
+  const g=freshGroup();state.groups.push(g);grpOpen.add(g.id);renderGroups();refreshPoles();
+});
+d3.select('#grpReset').on('click',()=>{
+  d3.select('#grpList').html('');grpOpen=new Set(['R1']);
+  resetGroups();renderGroups();refreshPoles();
+});
+d3.select('#showAxes').on('change',function(){state.showAxes=this.checked;drawPoles();});
 d3.selectAll('[data-lbl]').on('change',function(){state.labels[this.dataset.lbl]=this.checked;drawPoles();});
 d3.selectAll('[data-series]').on('change',function(){
   state.series[this.dataset.series]=this.checked;refreshPoles();
@@ -828,21 +1063,15 @@ d3.selectAll('#baseSeg button').on('click',function(){
 d3.select('#coastSel').on('change',function(){state.coast=this.value;updateAll();});
 d3.select('#ageSlider').on('input',function(){state.maxAge=+this.value;updateAll();});
 
-/* Resolve the state group at event time: locReset/restoreAll REPLACE
-   state.local / state.plate, so capturing the object here would leave the
-   input boxes writing into a stale object after a reset. */
+/* Resolve the state group at event time: plaReset/restoreAll REPLACE
+   state.plate, so capturing the object here would leave the input boxes
+   writing into a stale object after a reset. */
 function bindNum(id,key,group){
   d3.select(id).on('input',function(){const v=parseFloat(this.value);if(isFinite(v)){state[group][key]=v;refreshPoles();}});
 }
-bindNum('#locLat','lat','local');bindNum('#locLon','lon','local');bindNum('#locAng','angle','local');
 bindNum('#plaLat','lat','plate');bindNum('#plaLon','lon','plate');bindNum('#plaAng','angle','plate');
-d3.select('#locOn').on('change',function(){state.local.enabled=this.checked;refreshPoles();});
 d3.select('#plaOn').on('change',function(){state.plate.enabled=this.checked;refreshPoles();});
 function syncInputs(){
-  d3.select('#locLat').property('value',state.local.lat);
-  d3.select('#locLon').property('value',state.local.lon);
-  d3.select('#locAng').property('value',state.local.angle);
-  d3.select('#locOn').property('checked',state.local.enabled);
   d3.select('#plaLat').property('value',state.plate.lat);
   d3.select('#plaLon').property('value',state.plate.lon);
   d3.select('#plaAng').property('value',state.plate.angle);
@@ -852,21 +1081,17 @@ function syncInputs(){
   d3.select('#latShowErr').property('checked',state.latShowErr);
   d3.select('#latShowLine').property('checked',state.latShowLine);
   d3.select('#southPreC').property('checked',state.southPreC);
+  d3.select('#showAxes').property('checked',state.showAxes);
   d3.selectAll('[data-series]').property('checked',function(){return state.series[this.dataset.series]!==false;});
-  d3.selectAll('#codeBox input').property('checked',function(){return state.codes.has(this.dataset.code);});
 }
-d3.select('#locReset').on('click',()=>{
-  state.local={lat:DEF.lat,lon:DEF.lon,angle:DEF.angle,enabled:true};
-  state.codes=new Set(DEF.codes);syncInputs();refreshPoles();
-});
 d3.select('#plaReset').on('click',()=>{
   state.plate={lat:PDE.lat,lon:PDE.lon,angle:PDE.angle,enabled:false};syncInputs();refreshPoles();
 });
 d3.select('#restoreAll').on('click',()=>{
   state.corr='rot';state.base='reported';state.coast='present';state.maxAge=840;
-  state.local={lat:DEF.lat,lon:DEF.lon,angle:DEF.angle,enabled:true};
+  resetGroups();
+  state.showAxes=true;
   state.plate={lat:PDE.lat,lon:PDE.lon,angle:PDE.angle,enabled:false};
-  state.codes=new Set(DEF.codes);
   state.series={manuscript:true,qr:true,huang:true};
   state.site={lat:REF.lat,lon:REF.lon};
   state.southPreC=DATA.polarity_default!==false;
@@ -875,6 +1100,7 @@ d3.select('#restoreAll').on('click',()=>{
   d3.selectAll('#baseSeg button').classed('active',function(){return this.dataset.base==='reported';});
   d3.select('#coastSel').property('value','present');
   d3.select('#ageSlider').property('value',840);
+  d3.select('#grpList').html('');grpOpen=new Set(['R1']);renderGroups();
   rot=DEFAULT_ROT.slice();projection.scale(R);syncInputs();updateAll();
 });
 d3.select('#resetView').on('click',()=>{rot=DEFAULT_ROT.slice();projection.scale(R);renderGlobe();});
@@ -898,6 +1124,8 @@ const EXPORT_CSS = `
 .pole{stroke:#fff;stroke-width:1.1}
 .rawpt{fill:#fff;stroke:#475569;stroke-width:2.2}
 .cmpline{fill:none;stroke:#334155;stroke-width:1.8;stroke-dasharray:5 3;stroke-opacity:.9}
+.halo{fill:none;stroke-width:1.6;stroke-dasharray:3 2}
+.axis-txt{font:10px "PingFang SC","Microsoft YaHei",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round}
 .lbl{font:10px "PingFang SC","Microsoft YaHei",sans-serif;fill:#0f172a;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round}
 `;
 const NS='http://www.w3.org/2000/svg';
@@ -935,9 +1163,15 @@ d3.select('#dlPNG').on('click',()=>{
   img.onerror=()=>{alert('PNG 导出失败，请改用 SVG 导出');URL.revokeObjectURL(url);};
   img.src=url;
 });
+function groupMeta(){
+  return state.groups.map(g=>({id:g.id,name:g.name,color:g.color,
+    euler_lat:g.lat,euler_lon:g.lon,angle_deg:g.angle,enabled:g.enabled,
+    codes:[...g.codes]}));
+}
 function exportRows(){
+  const allGroups=JSON.stringify(groupMeta());
   return POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
-    const fin=finalCoord(r),raw=rawCoord(r);
+    const fin=finalCoord(r),raw=rawCoord(r),gs=activeGroups(r),chain=coordSteps(r);
     return {
       code:r.code,series:SERIES_NAMES[r.series]||r.series,unit:r.unit,age_Ma:r.age,age_min:r.age_min,age_max:r.age_max,
       author:r.author,reference:r.reference,doi:r.doi,
@@ -947,15 +1181,17 @@ function exportRows(){
       PLON_pole_adopted:Math.round(baseLL(r)[0]*1000)/1000,
       PLAT_before:Math.round(raw[1]*1000)/1000,PLON_before:Math.round(raw[0]*1000)/1000,
       PLAT_current:Math.round(fin[1]*1000)/1000,PLON_current:Math.round(fin[0]*1000)/1000,
-      rotation_applied:state.local.enabled&&state.codes.has(r.code),
+      rotation_applied:gs.length>0,
+      rotation_groups:gs.map(g=>g.id).join('+')||'none',
+      rotation_eulers:gs.map(g=>`${g.id} ${g.lat}/${g.lon}/${g.angle}deg`).join(' | '),
+      rotation_steps_deg:chain.groups.map((g,i)=>`${g.id}:${Math.round(angDist(chain.steps[i],chain.steps[i+1])*1000)/1000}deg`).join(' | '),
       displacement_deg:Math.round(angDist(raw,fin)*1000)/1000,
       A95:r.a95,dp:r.dp,dm:r.dm,err_kind:r.err_mode,inc_corr:r.inc_corr,notes:r.notes,
       ref_point_lat:state.site.lat,ref_point_lon:state.site.lon,
       paleolat_deg:Math.round(paleolat(fin,state.site)*1000)/1000,
       paleolat_err_deg:latErr(r),
       base_mode:state.base,corr_mode:state.corr,
-      local_euler_lat:state.local.lat,local_euler_lon:state.local.lon,local_angle_deg:state.local.angle,
-      local_enabled:state.local.enabled,rotated_codes:[...state.codes],
+      all_rotation_groups:allGroups,
       plate_euler_lat:state.plate.lat,plate_euler_lon:state.plate.lon,
       plate_angle_deg:state.plate.angle,plate_enabled:state.plate.enabled
     };
@@ -975,13 +1211,16 @@ d3.select('#dlCSV').on('click',()=>{
 });
 d3.select('#dlJSON').on('click',()=>{
   const payload={
-    title:'华南新元古代古地磁极 · 三峡 30° 旋转校正（当前球面显示内容）',
+    title:'华南新元古代古地磁极 · 多组局部旋转校正（当前球面显示内容）',
     exported_at:new Date().toISOString(),
     parameters:{
       base_mode:state.base,corr_mode:state.corr,coast:state.coast,max_age:state.maxAge,
       south_precambrian:state.southPreC,cambrian_base:CAMB,triassic_base:TRI,
-      local_rotation:{...state.local,codes:[...state.codes],
-        candidate_codes:CAND.map(p=>p.code),candidate_note:`三叠纪之前（≥251.9 Ma）全部极可勾选；默认仅论文 ${DEF.codes.length} 极`},
+      local_rotations:groupMeta(),
+      local_rotation:groupMeta()[0]||null,   // legacy alias for the first group
+      rotation_order:'R1 -> R2 -> ... ; a pole ticked in several groups is rotated sequentially (Rodrigues composition)',
+      rotation_candidate_codes:CAND.map(p=>p.code),
+      show_rotation_axes:state.showAxes,
       plate_rotation:{...state.plate},
       labels:{...state.labels},show_error_rings:state.showErr,
       show_before_after:(state.corr==='both'||state.showCompare),
@@ -1004,10 +1243,11 @@ function latCsvRows(){
     paleolat_deg:Math.round(d.lat*1000)/1000,
     paleolat_err_deg:d.err==null?'':Math.round(d.err*100)/100,
     A95:d.r.a95,dp:d.r.dp,dm:d.r.dm,
-    rotation_applied:state.local.enabled&&state.codes.has(d.r.code),
+    rotation_applied:activeGroups(d.r).length>0,
+    rotation_groups:activeGroups(d.r).map(g=>g.id).join('+')||'none',
     base_mode:state.base,corr_mode:state.corr,
-    local_euler:`${state.local.lat}/${state.local.lon}/${state.local.angle}`,
-    local_enabled:state.local.enabled,
+    local_group_count:state.groups.length,
+    local_eulers:state.groups.map(g=>`${g.id}:${g.lat}/${g.lon}/${g.angle}deg`).join(' | '),
     plate_euler:`${state.plate.lat}/${state.plate.lon}/${state.plate.angle}`,
     plate_enabled:state.plate.enabled,
     reference:d.r.reference,doi:d.r.doi
