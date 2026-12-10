@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Build a standalone, self-contained interactive globe page.
+
+Data source of truth: data/south_china_poles_rot30.csv (already updated:
+DSTM3 added and rotated, SC10/Nantuo NOT rotated).  All rotations are computed
+live in the browser, so the Euler parameters can be changed by the user.
+
+The generated HTML embeds d3, coastlines and the pole table: no network or
+external file is needed to open it.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import math
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+A = ROOT / "assets"
+DATA_DIR = ROOT / "data"
+PAGES = ROOT / "pages"
+
+SRC_CSV = DATA_DIR / "south_china_poles_rot30.csv"
+EXTRA_JSON = A / "extra_poles.json"          # built by build_extra_poles.py
+TEMPLATE = HERE / "template_interactive.html"
+OUT = PAGES / "south_china_poles_globe_interactive.html"
+
+# Sampling sites used to orient dp/dm confidence ellipses.  DSTM3 is sampled at
+# Jiulongwan (Yichang, Huangling anticline); SC06/SC24 as in build_assets.py.
+SITES = {
+    "SC06": {"lat": 29.019, "lon": 102.712,
+             "note": "四川甘洛县城近似坐标（原文精确 site 在补充材料）"},
+    "SC24": {"lat": 29.970, "lon": 110.732,
+             "note": "Tonti-Filippini et al. (2024) Table 1 实测 site（湖南张家坪）"},
+    "DSTM3": {"lat": 30.8, "lon": 111.2,
+              "note": "九龙湾剖面（宜昌，黄陵背斜），与图 1 误差椭圆取向一致"},
+}
+
+SOURCES_HTML = """
+<p><b>三组数据（全部来自本机，不读图、不上网）</b>：</p>
+<ul style="margin:4px 0 10px 18px;padding:0">
+<li><b>系列 A · 本稿表 1（14 极，831.5–510 Ma）</b>：<code>data/south_china_poles_rot30.csv</code>。
+已按原始出处逐条核查，含发表坐标、年龄区间、A95 / dp–dm、文献与 DOI。<b>DSTM3 已加入并参与 30° 校正</b>；
+<b>南沱组 NT（SC10）不旋转</b>（采样在黄陵背斜旋转域之外）。默认参与校正的是 SC02 / SC08 / SC09 / DSTM3。</li>
+<li><b>系列 B · 自建 Q-R 筛选表（6 极，580–385 Ma，已去重）</b>：本机
+<code>全球板块古地磁极数据表_1300-200Ma_Q-R筛选.xlsx</code> 的「1300-541Ma_前寒武」与
+「541-200Ma_显生宙」两个 sheet 中全部 South China / Yangtze 行（Q≥4 或 R≥4），
+<b>删去与本稿表 1 的 SC 编号重复的 6 条</b>后剩余部分。编号保留原表顺序（现为 Q07–Q12），便于溯源。
+前寒武源为 Evans et al. (2021) Table 19.1，显生宙源为 Torsvik et al. (2012) Table 1。</li>
+<li><b>系列 C · Huang et al. (2018) 表 1 华南段（38 极，505–240 Ma，已去重）</b>：本机 Zotero 全文 PDF
+（<i>Earth-Science Reviews</i> 186: 8–36）中的古地磁极表，用于补自建 Q-R 表在 385 Ma 之后的空档，
+覆盖奥陶—三叠纪；已删去与 SC19 完全重复的 H060，以及与自建 Q-R 表完全重叠的 H056、H054（见下去重清单）。
+该表用时代代码，横轴年龄按 ICS 2023 阶段界线取近似中值（<b>非直接定年</b>）；
+A95 原文为 dp/dm 时取较大值；原文带 * 标记的极仍列出、未做二次剔除，正式 APWP 请按原文 Q 值自行筛选。</li>
+</ul>
+<p><b>去重（两轮，按用户要求）</b>：共删除 <b>9 条</b>，避免古纬度曲线上重复计数。
+第一轮 7 条与本稿表 1 的 SC 编号是同一研究的同一（或同一 A95 圈内的）极，保留 SC 编号为权威；
+第二轮清理 <b>B/C 之间完全重叠的 2 条</b>（H056→Q09、H054→Q10），保留自建 Q-R 表侧 ——
+它有 Q/R 评级、采样点、完整出处与更精确年龄，而 Huang 表只给时代代码中值年龄。清单如下：</p>
+<ul style="margin:4px 0 10px 18px;padding:0">__DUPLICATE_ROWS__</ul>
+<p>另有 <b>Q07</b>（Zhang et al. 2015，陡山沱三段，580 Ma，25.9°N/185.5°E）与 <b>DSTM3</b>
+（Jing et al. 2018，595 Ma，31.3°N/169.8°E）虽同为陡山沱三段，但属不同研究的不同结果：角距 14.8°、
+默认参数下古纬度相差 15.4°（21.5°N vs 36.9°N），<b>不判为重复、予以保留</b>。
+B/C 之间其余 3–15° 的近邻（Q09↔H059、Q11/Q12↔H050–H052、Q07↔H053/H026、Q08↔H055），
+以及系列 C 内部若干 &lt;3° 的近邻（如 H030↔H042 坐标完全相同，但分属不同 GPMDB 编号与不同研究，
+是 Huang 原文中彼此独立的行），均为同期的独立结果或一手汇编的独立条目，<b>不判为重复、按原样保留</b>，
+不擅自改动别人的汇编表。</p>
+<p><b>极性与南半球约定（本轮按用户要求）</b>：<b>寒武纪底界 538.8 Ma 之前的 14 个极统一取对跖极</b>
+（antipode：plat → −plat，plon → plon+180°）。古地磁极有正/反双极性，对跖极是同一组方向数据的等效表示；
+由于 cos <i>p</i> 整体变号，古纬度 <b>λ 精确变号</b>。这 14 个极在原报告极性下算出的参考点古纬度
+全部为北纬（21.5°–80.1°N），按「寒武纪之前华南位于南半球」的解释统一改选相反极性，
+于是前寒武段全部落到<b>南纬</b>；寒武纪及以后（含 SC19、Q08–Q12、全部 C 系列）<b>保持原报告极性不变</b>。
+① 面板的「寒武纪前统一南半球」开关可关闭，回到原报告极性对照。</p>
+<p><b>极性与旋转的相容性</b>：对跖变换 v → −v 与任何罗德里格刚体旋转可交换（R(−v) = −R(v)），
+因此局部 30° 校正、自定义板块旋转、Li 2023 重建基准、A95 圆 / dp–dm 椭圆、前后对比连线
+全部按同一极性链条实时重算；默认参数下与 CSV 的 ROT30 坐标（同样取对跖）仍吻合到 0.001° 以内。
+表中「发表 PLAT/PLON」列始终保留原报告坐标，「极性」列标明当前采用的是对跖还是原报告。
+极性开关按默认参考点确定，改变参考点不会自动切换极性。</p>
+<p><b>古纬度算法</b>：古地磁极与参考点的角距 <i>p</i> 满足
+cos <i>p</i> = sin <i>plat</i>·sin <i>slat</i> + cos <i>plat</i>·cos <i>slat</i>·cos(<i>plon</i>−<i>slon</i>)，
+古纬度 λ = 90° − <i>p</i>，即 <b>sin λ = cos <i>p</i></b>。参考点默认
+<b>29.58°N / 106.56°E</b>（自建 Q-R 表与 poles.xlsx Table S4 的克拉通中心参考点），可在曲线面板里改。
+误差棒取该极的 A95（或 dm）：极沿「参考点→极」大圆方向移动 A95 时，λ 一阶变化 ±A95，垂直方向不改变 λ。
+曲线按<b>当前参数与当前极性下的极坐标</b>实时重算 —— 改局部 30° 校正只影响系列 A 的 4 个极，改板块旋转则三组全部跟着变。</p>
+<p><b>数据覆盖与空档</b>：两轮去重后共 <b>58 个极</b>（A 14 + B 6 + C 38），覆盖 <b>831.5–240 Ma</b>；横轴画到 200 Ma，
+其中 <b>240–200 Ma 没有达标极</b>（自建 Q-R 表华南最年轻极 385 Ma，Huang 2018 表 1 最年轻极 ~240 Ma 中三叠世），
+该段图上留空并标注，不插值、不补造数据。前寒武段（≥538.8 Ma）共 14 极，全部按上述约定置于南半球。</p>
+<p><b>旋转方法</b>：垂轴旋转只改磁偏角、不改倾角，VGP 绕采样点旋转相同角度、到采样点的角距守恒。
+采用罗德里格（Rodrigues）球面刚体旋转，正角 = 从球外看逆时针；默认欧拉极
+30.854°N / 111.564°E（Yang et al. in prep. Fig. 1c），角度 +30°。
+用该公式重算 4 个极的校正后坐标，与 CSV 中 ROT30_PLAT/PLONG 逐点吻合到 0.001° 以内。</p>
+<p><b>误差范围</b>：有 A95 者画 95% 置信<b>圆</b>（d3.geoCircle 球面真圆）；
+同时给出 dp/dm 的极（SC06、SC24、DSTM3）画<b>一个</b> 95% 置信<b>椭圆</b>，
+dp 沿 site→pole 大圆、dm 垂直该大圆（Butler 1998, ch.7 eq.7.8–7.9）。误差圈随极一起做同样的旋转变换。</p>
+<p><b>板块重建</b>：「坐标基准」可切到 Li, Liu &amp; Ernst (2023) <i>Earth-Science Reviews</i> 238:104336
+全板块模型（90E 情景，plate 602）的预计算重建坐标（模型下限 540 Ma，更老的极钳制在 540 Ma 快照）；
+DSTM3 与 B/C 系列无预计算快照，切到该基准时保留报告坐标。
+「自定义板块旋转」是用户给的 Euler 极与角度，叠加在局部校正之后，作用于<b>全部极</b>。</p>
+<p><b>变换顺序</b>：发表/重建基准坐标 → 局部 30° 校正（仅勾选的极）→ 用户自定义板块旋转（全部极）。
+「校正前」位置用同一链条但跳过局部校正，前后对比连线为球面大圆。</p>
+<p><b>底图</b>：现代海岸线与华南板块轮廓来自 Li et al. (2023) 模型；按年龄快照的海岸线仅作背景参考。</p>
+"""
+
+
+def num(s):
+    s = (s or "").strip()
+    if not s or s == "-":
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def paleolat_deg(plat, plon, site=(29.58, 106.56)):
+    """Reference-point palaeolatitude from a VGP (Butler 1998, eq. 7.8)."""
+    p, l = math.radians(plat), math.radians(plon)
+    s, o = math.radians(site[0]), math.radians(site[1])
+    v = math.sin(p) * math.sin(s) + math.cos(p) * math.cos(s) * math.cos(l - o)
+    return math.degrees(math.asin(max(-1.0, min(1.0, v))))
+
+
+def author_year(ref):
+    """Short author label for map labels: 'Jing et al., 2018'."""
+    m = re.match(
+        r"^([A-Z][A-Za-z\-]+(?:\s*(?:&|and)\s*[A-Z][A-Za-z\-]+)?"
+        r"(?:\s+et\s+al\.)?)\s*\((\d{4}[a-z]?)\)", ref or "")
+    if m:
+        return f"{m.group(1)}, {m.group(2)}"
+    return (ref or "").split("[")[0].strip()[:56]
+
+
+def load(name):
+    return json.loads((A / name).read_text(encoding="utf-8"))
+
+
+def main():
+    old = load("poles_rot30.json")
+    recon = {p["code"]: (p.get("recon_lat"), p.get("recon_lon"), p.get("recon_age"))
+             for p in old["poles"]}
+
+    poles = []
+    with SRC_CSV.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            code = r["Code"].strip()
+            a95, dp, dm = num(r["A95"]), num(r["dp"]), num(r["dm"])
+            rr = recon.get(code)
+            poles.append({
+                "code": code,
+                "series": "manuscript",
+                "unit": r["Unit"].strip(),
+                "age": num(r["Age_Ma"]),
+                "age_min": num(r["Age_min"]),
+                "age_max": num(r["Age_max"]),
+                "plat": num(r["PLAT"]),
+                "plon": num(r["PLONG"]),
+                "a95": a95, "dp": dp, "dm": dm,
+                "err_mode": "dpdm" if (dp is not None and dm is not None)
+                            else ("circle" if a95 is not None else "none"),
+                "grade": r["Grade"].strip(),
+                "reference": r["Source"].strip(),
+                "author": author_year(r["Source"]),
+                "doi": r["DOI"].strip(),
+                "table": r["Source_table"].strip(),
+                "notes": r["Notes"].strip(),
+                "inc_corr": r["IncCorr"].strip(),
+                "rot_applied": r["ROT30_applied"].strip().lower() == "yes",
+                "rot_plat": num(r["ROT30_PLAT"]),
+                "rot_plon": num(r["ROT30_PLONG"]),
+                "recon_lat": rr[0] if rr else None,
+                "recon_lon": rr[1] if rr else None,
+                "recon_age": rr[2] if rr else None,
+            })
+
+    # B / C series: from local self-built Q-R table + Huang et al. (2018) Table 1.
+    extra = load("extra_poles.json")
+    for p in poles:
+        p.setdefault("slat", None)
+        p.setdefault("slon", None)
+        p.setdefault("clat", None)
+        p.setdefault("clon", None)
+        p.setdefault("q", "")
+        p.setdefault("r", "")
+    poles = poles + extra["qr"] + extra["huang"]
+
+    # ---------- polarity convention: pre-Cambrian -> southern hemisphere ----------
+    # A VGP and its antipode are equivalent representations of the same directions.
+    # For every pole older than the Cambrian base whose reported-polarity
+    # palaeolatitude is NORTH, choose the antipodal polarity so that the
+    # reference site sits in the SOUTH (lambda -> -lambda).
+    CAMBRIAN_BASE = 538.8
+    ref_site = (extra["meta"]["reference_point"]["lat"],
+                extra["meta"]["reference_point"]["lon"])
+    for p in poles:
+        plat = p["rot_plat"] if (p["rot_applied"] and p["rot_plat"] is not None) else p["plat"]
+        plon = p["rot_plon"] if (p["rot_applied"] and p["rot_plon"] is not None) else p["plon"]
+        lam = paleolat_deg(plat, plon, ref_site)
+        p["paleolat_as_reported"] = round(lam, 3)
+        p["polarity_flip"] = bool(p["age"] >= CAMBRIAN_BASE and lam > 0)
+
+    dup_rows = "".join(
+        f"<li><code>{r['code']}</code>（{r['age']:.0f} Ma，{r['plat']}/{r['plon']}）"
+        f" → 保留 <b>{r['keep']}</b>：{r['why']}</li>"
+        for r in extra["meta"]["removed_duplicates"])
+    sources_html = SOURCES_HTML.replace("__DUPLICATE_ROWS__", dup_rows)
+
+    default_codes = [p["code"] for p in poles if p["rot_applied"]]
+    payload = {
+        "poles": poles,
+        "sites": SITES,
+        "series_meta": {
+            "manuscript": {"name": "本稿表 1", "color": "#1d4ed8", "shape": "circle"},
+            "qr": {"name": "自建 Q-R 表·华南", "color": "#0f766e", "shape": "square"},
+            "huang": {"name": "Huang 2018 表 1（O–T）", "color": "#7c3aed", "shape": "diamond"},
+        },
+        "reference_point": extra["meta"]["reference_point"],
+        "lat_domain": {"age_min": 200, "age_max": 832, "lat_min": -90, "lat_max": 90},
+        "formula": extra["meta"]["formula"],
+        "cambrian_base": CAMBRIAN_BASE,
+        "polarity_default": True,
+        "duplicates_removed": extra["meta"]["removed_duplicates"],
+        "kept_but_similar": extra["meta"]["kept_but_similar"],
+        "rotation_default": {
+            "lat": 30.854, "lon": 111.564, "angle": 30.0,
+            "codes": default_codes,
+            "reference": "Yang, Xiao, Yang, Hu & Jing (in prep.), Fig. 1c / Table S6; "
+                         "Zenodo doi:10.5281/zenodo.23415663",
+        },
+        "plate_default": {"lat": 0.0, "lon": 0.0, "angle": 0.0, "enabled": False},
+        "coast_present": load("coastlines_present.json")["fc"],
+        "sc_present": load("south_china_present.json")["fc"],
+        "coast_recon": load("coastlines_recon.json")["ages"],
+        "sc_recon": load("south_china_recon.json")["ages"],
+        "sources_html": sources_html,
+    }
+
+    tpl = TEMPLATE.read_text(encoding="utf-8")
+    js = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    # Guard against </script> inside data strings breaking the inline script.
+    js = js.replace("</", "<\\/")
+    html = tpl.replace("__DATA__", js)
+
+    d3_path = ROOT / "vendor" / "d3.v7.min.js"
+    if not d3_path.exists():
+        raise FileNotFoundError(f"missing local d3: {d3_path}")
+    html = html.replace('<script src="__D3__"></script>',
+                        "<script>" + d3_path.read_text(encoding="utf-8") + "</script>")
+
+    PAGES.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(html, encoding="utf-8")
+    print(f"wrote {OUT} ({len(html):,} bytes)")
+    by = {}
+    for p in poles:
+        by[p["series"]] = by.get(p["series"], 0) + 1
+    print(f"poles: {len(poles)} {by}, default rotated: {default_codes}")
+    ages = [p["age"] for p in poles]
+    print(f"age span: {min(ages):.1f}–{max(ages):.1f} Ma")
+    flipped = [p["code"] for p in poles if p["polarity_flip"]]
+    print(f"antipodal (pre-{CAMBRIAN_BASE} Ma, southern hemisphere): {len(flipped)}")
+    print(f"  {flipped}")
+    print(f"duplicates removed: {[r['code'] for r in extra['meta']['removed_duplicates']]}")
+
+
+if __name__ == "__main__":
+    main()

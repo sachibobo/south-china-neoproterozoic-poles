@@ -1,0 +1,7 @@
+# local backups / caches — not published
+backup/
+scripts/__pycache__/
+*.pyc
+data/_bak_*
+.DS_Store
+*.tmp

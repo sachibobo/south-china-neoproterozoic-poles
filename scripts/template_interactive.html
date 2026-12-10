@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>华南新元古代古地磁极 · 三峡 30° 旋转校正（可编辑重建版）</title>
+<script src="__D3__"></script>
+<style>
+:root{--navy:#16324f;--red:#c0392b;--blue:#1d4ed8;--line:#e2e8f0;--muted:#64748b;--bg:#f4f6fa;--ok:#15803d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#0f172a;font:14px/1.55 "PingFang SC","Microsoft YaHei","Segoe UI",sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:0 22px 60px}
+header{background:linear-gradient(125deg,#16324f,#2b5b86);color:#fff;padding:26px 0 22px;margin-bottom:18px}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:#c9dced;font-size:13px;max-width:1200px}
+header b{color:#fff}
+.card{background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.06);padding:18px 20px;margin:16px 0}
+.card h2{font-size:17px;margin:0 0 12px;color:var(--navy)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:18px}
+.panel{border:1px solid var(--line);border-radius:11px;padding:13px 14px;background:#fbfcfe}
+.panel h3{margin:0 0 9px;font-size:13px;color:var(--navy);letter-spacing:.02em}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:7px 0;font-size:12px}
+.row>label{color:#334155;font-weight:600;min-width:74px}
+.chk{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:4px 8px;font-size:12px;color:#334155;cursor:pointer;user-select:none}
+.chk input{margin:0;accent-color:#1d4ed8}
+.num{width:82px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;border-right:1px solid #cbd5e1;background:#fff;padding:6px 10px;font-size:12px;cursor:pointer;color:#334155}
+.seg button:last-child{border-right:0}
+.seg button.active{background:#1d4ed8;color:#fff}
+.btn{padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font-size:12px;cursor:pointer}
+.btn:hover{background:#eef4ff;border-color:#93b4f5}
+.btn.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.btn.primary:hover{background:#1740b0}
+.btn.dl{background:#f0fdf4;border-color:#86efac;color:#14532d;font-weight:600}
+.btn.dl:hover{background:#dcfce7}
+select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:12px}
+input[type=range]{width:150px;accent-color:#1d4ed8}
+.hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
+details{margin-top:9px;border-top:1px dashed #cbd5e1;padding-top:8px}
+summary{cursor:pointer;font-size:12px;color:#1d4ed8;font-weight:600}
+.codes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.codes label{font-size:11px;color:#334155;display:flex;gap:4px;align-items:center}
+.codes input{accent-color:#c0392b;margin:0}
+#globeBox{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+#globe{flex:0 0 auto;cursor:grab;background:#fff;border-radius:12px}
+#globe:active{cursor:grabbing}
+#side{flex:1;min-width:300px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin-bottom:12px}
+.stat div{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.stat b{display:block;font-size:19px;color:var(--navy)}
+.stat span{font-size:11px;color:var(--muted)}
+#detail{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:13px;min-height:190px;font-size:12px}
+#detail h3{margin:0 0 8px;font-size:15px;color:var(--navy)}
+#detail .kv{display:grid;grid-template-columns:92px 1fr;gap:3px 8px;margin:6px 0}
+#detail .kv span:nth-child(odd){color:var(--muted);font-weight:600}
+#detail .src{background:#fff;border:1px dashed #cbd5e1;border-radius:8px;padding:8px 10px;margin:6px 0;word-break:break-word}
+.pill{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;margin-right:5px}
+.pill.red{background:#fee2e2;color:#991b1b}
+.pill.gray{background:#f1f5f9;color:#334155}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:11px;color:#334155}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:11px;color:var(--muted);line-height:1.65;margin-top:9px}
+.warn{border-left:4px solid #f59e0b;background:#fffbeb;padding:10px 13px;border-radius:8px;font-size:12px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+th{background:#eef3fa;text-align:left;padding:8px 7px;position:sticky;top:0;white-space:nowrap;cursor:pointer;color:var(--navy)}
+td{padding:7px;border-top:1px solid var(--line);vertical-align:top}
+tr:hover{background:#f8fbff}
+tbody tr{cursor:pointer}
+.tw{overflow:auto;max-height:460px;border:1px solid var(--line);border-radius:9px}
+a{color:#1d4ed8}
+#tip{position:fixed;pointer-events:none;z-index:30;display:none;background:rgba(15,23,42,.95);color:#f8fafc;border-radius:9px;padding:9px 11px;font-size:11.5px;line-height:1.6;box-shadow:0 8px 24px rgba(15,23,42,.28);max-width:330px}
+#tip b{color:#fecaca}
+/* ---- svg element styles (mirrored in EXPORT_CSS for downloads) ---- */
+.sphere{fill:#f2f7fc;stroke:#94a3b8;stroke-width:1}
+.graticule{fill:none;stroke:#94a3b8;stroke-width:.5;stroke-opacity:.4}
+.coast{fill:none;stroke:#64748b;stroke-width:.55;stroke-opacity:.6}
+.sc-fill{fill:#c0392b;fill-opacity:.16;stroke:#b91c1c;stroke-width:1.3}
+.a95{stroke-linejoin:round;pointer-events:none}
+.pole{stroke:#fff;stroke-width:1.1;cursor:pointer}
+.rawpt{fill:#fff;stroke:#475569;stroke-width:2.2}
+.cmpline{fill:none;stroke:#334155;stroke-width:1.8;stroke-dasharray:5 3;stroke-opacity:.9}
+.lbl{font:10px "PingFang SC","Microsoft YaHei",sans-serif;fill:#0f172a;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round;pointer-events:none}
+/* ---- palaeolatitude chart ---- */
+#latChart{width:100%;height:auto;display:block;background:#fff;border-radius:9px}
+.lat-grid{stroke:#e8edf4;stroke-width:1}
+.lat-zero{stroke:#94a3b8;stroke-width:1.4;stroke-dasharray:6 4}
+.lat-axis{stroke:#475569;stroke-width:1.2}
+.lat-tick{font:10.5px "PingFang SC","Microsoft YaHei",sans-serif;fill:#64748b}
+.lat-label{font:12px "PingFang SC","Microsoft YaHei",sans-serif;fill:#334155;font-weight:600}
+.lat-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-opacity:.85}
+.lat-pt{stroke:#fff;stroke-width:1.1;cursor:pointer}
+.lat-err{stroke-width:1.1;opacity:.6}
+.lat-band{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1;stroke-dasharray:4 3}
+.lat-note{font:11px "PingFang SC","Microsoft YaHei",sans-serif;fill:#94a3b8}
+.lat-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#334155;margin:4px 0 8px;align-items:center}
+.lat-legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.lat-legend b{font-weight:600;color:var(--navy)}
+</style></head>
+<body>
+<div id="tip"></div>
+<header><div class="wrap">
+  <h1>华南古地磁极与古纬度演化（832–200 Ma）· 三峡 30° 旋转校正（可编辑重建）</h1>
+  <p><b>58 个极 / 三组数据（两轮去重）</b>：本稿表 1（14）、自建 Q-R 筛选表·华南（6，580–385 Ma）、Huang et al. (2018) 表 1 华南奥陶–三叠纪段（38，505–240 Ma）。
+  <b>共删除 9 条重复</b>（与 SC 编号重复 7 条 + B/C 完全重叠 2 条）；<b>寒武纪底界（538.8 Ma）之前的 14 个极统一取对跖极性、全部置于南半球（古纬度为南纬）</b>，可在 ① 关闭该约定对照。
+  <b>DSTM3 已加入并参与 30° 校正</b>；<b>南沱组 NT（SC10）不旋转</b>。球面极、误差圈、前后对比连线与
+  <b>古纬度曲线</b>全部按下方 Euler 参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。</p>
+</div></header>
+<div class="wrap">
+
+<div class="card">
+  <div class="controls">
+    <!-- 显示 -->
+    <div class="panel">
+      <h3>① 显示内容</h3>
+      <div class="row"><label>图上标签</label>
+        <label class="chk"><input type="checkbox" data-lbl="code" checked>编号</label>
+        <label class="chk"><input type="checkbox" data-lbl="age">年龄</label>
+        <label class="chk"><input type="checkbox" data-lbl="author">作者</label>
+        <label class="chk"><input type="checkbox" data-lbl="unit">岩石单元</label>
+        <label class="chk"><input type="checkbox" data-lbl="err">误差</label>
+        <label class="chk"><input type="checkbox" data-lbl="lat">古纬度</label>
+      </div>
+      <div class="row"><label>数据系列</label>
+        <label class="chk"><input type="checkbox" data-series="manuscript" checked>A 本稿表 1</label>
+        <label class="chk"><input type="checkbox" data-series="qr" checked>B 自建 Q-R 表</label>
+        <label class="chk"><input type="checkbox" data-series="huang" checked>C Huang 2018（O–T）</label>
+      </div>
+      <div class="row"><label>极性约定</label>
+        <label class="chk"><input type="checkbox" id="southPreC" checked>寒武纪前（≥538.8 Ma）统一南半球 · 对跖极性</label>
+        <span style="font-size:11.5px;color:#64748b">关闭则回到原报告极性（前寒武段为北纬）</span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="showErr" checked>A95 / dp–dm 误差圈</label>
+        <label class="chk"><input type="checkbox" id="showCompare">前后对比（灰点＋虚线）</label>
+      </div>
+      <div class="row"><label>校正显示</label>
+        <div class="seg" id="corrSeg">
+          <button data-corr="rot" class="active">校正后</button>
+          <button data-corr="both">前后对比</button>
+          <button data-corr="raw">校正前</button>
+        </div>
+      </div>
+      <div class="row"><label>坐标基准</label>
+        <div class="seg" id="baseSeg">
+          <button data-base="reported" class="active">发表坐标</button>
+          <button data-base="recon">Li 2023 重建</button>
+        </div>
+      </div>
+      <div class="row"><label>海岸线</label>
+        <select id="coastSel"><option value="present">现代海岸线</option><option value="recon">按年龄快照（背景）</option></select>
+        <label>年龄 ≤ <b id="ageLabel">全部</b></label><input type="range" id="ageSlider" min="200" max="840" value="840" step="1">
+      </div>
+      <div class="row">
+        <button class="btn" id="resetView">复位视角</button>
+        <button class="btn" id="viewModern">现代华南视角</button>
+        <button class="btn" id="focusDSTM3">定位 DSTM3</button>
+        <button class="btn" id="focusNT">定位 NT</button>
+        <button class="btn" id="spinBtn">自动旋转</button>
+      </div>
+      <div class="hint">拖动球体旋转视角，滚轮缩放；悬停看摘要，点击看完整信息；点击表格行把极转到球面正中。正角 = 从球外看逆时针。
+      <b>默认视角 280°E/10°S</b>：寒武纪前的对跖极位于正面（55/58 个极可见）；点「现代华南视角」回到 125°E/10°N 看华南轮廓。</div>
+    </div>
+
+    <!-- 局部校正旋转 -->
+    <div class="panel">
+      <h3>② 局部旋转校正参数（三峡 30°）</h3>
+      <div class="row">
+        <label>Euler 纬度</label><input class="num" id="locLat" type="number" step="0.001" value="30.854">
+        <label>经度</label><input class="num" id="locLon" type="number" step="0.001" value="111.564">
+      </div>
+      <div class="row">
+        <label>角度（°）</label><input class="num" id="locAng" type="number" step="0.1" value="30">
+        <label class="chk"><input type="checkbox" id="locOn" checked>启用</label>
+        <button class="btn" id="locReset">恢复默认</button>
+      </div>
+      <details open>
+        <summary>参与局部校正的极（默认 SC02 / SC08 / SC09 / DSTM3；NT 不参与）</summary>
+        <div class="codes" id="codeBox"></div>
+        <div class="hint">勾选即参与上方 Euler 旋转；取消勾选则该极保持基准坐标。改动立即生效。SC10（南沱组）默认不勾选。</div>
+      </details>
+      <div class="hint" id="locCheck"></div>
+      <div class="hint">默认参数下重算的 4 个极坐标与 <code>south_china_poles_rot30.csv</code> 中 ROT30_PLAT/PLONG 吻合到 0.001° 以内；改参数后「校验」会显示与 CSV 基准的偏差。</div>
+    </div>
+
+    <!-- 板块旋转 + 下载 -->
+    <div class="panel">
+      <h3>③ 板块旋转参数（重建可改）</h3>
+      <div class="row">
+        <label>Euler 纬度</label><input class="num" id="plaLat" type="number" step="0.1" value="0">
+        <label>经度</label><input class="num" id="plaLon" type="number" step="0.1" value="0">
+      </div>
+      <div class="row">
+        <label>角度（°）</label><input class="num" id="plaAng" type="number" step="0.1" value="0">
+        <label class="chk"><input type="checkbox" id="plaOn">启用</label>
+        <button class="btn" id="plaReset">清零</button>
+      </div>
+      <div class="hint">变换顺序：发表/重建基准 → 局部 30° 校正（仅勾选极）→ 自定义板块旋转（<b>全部极</b>）。板块旋转对误差圈、前后对比点同样生效。</div>
+      <h3 style="margin-top:14px">④ 下载球面上显示的内容</h3>
+      <div class="row">
+        <button class="btn dl" id="dlSVG">下载 SVG（矢量图）</button>
+        <button class="btn dl" id="dlPNG">下载 PNG（2× 位图）</button>
+      </div>
+      <div class="row">
+        <button class="btn dl" id="dlCSV">下载 CSV（当前极数据）</button>
+        <button class="btn dl" id="dlJSON">下载 JSON（含参数）</button>
+      </div>
+      <div class="hint">导出的是<b>当前视角、当前参数、当前标签开关</b>下球面显示的内容：SVG/PNG 为图件，CSV/JSON 为当前可见极的坐标与所选参数，可直接复现。</div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="restoreAll">全部参数恢复默认</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div id="globeBox">
+    <svg id="globe" width="640" height="640" viewBox="0 0 640 640"></svg>
+    <div id="side">
+      <div class="stat">
+        <div><b id="sCount">60</b><span>极总数</span></div>
+        <div><b id="sShown">60</b><span>当前显示</span></div>
+        <div><b id="sRot">4</b><span>参与局部校正</span></div>
+        <div><b id="sMean">—</b><span>平均位移 °</span></div>
+        <div><b id="sMax">—</b><span>最大位移 °</span></div>
+      </div>
+      <div id="detail"><h3>操作说明</h3>
+        <p style="color:#475569;margin:0 0 8px">左侧三组参数可实时改变球面重建结果：<b>②</b> 改局部校正 Euler 极/角度与参与极，<b>③</b> 给板块整体旋转参数，<b>①</b> 控制图上标签与前后对比。<br>
+        <b>红色实心点</b> = 参与当前局部校正的极（系列 A 的 4 极）；其余按系列着色：<b>蓝</b>=本稿表 1、<b>绿</b>=自建 Q-R 表、<b>紫</b>=Huang 2018 表 1 的 O–T 极。<b>灰色空心点＋虚线</b> = 校正前位置；半透明圈为 A95 置信圆或 dp/dm 置信椭圆。三组系列可在 ① 里单独开关。<br>
+        <b style="color:#b45309">极性</b>：寒武纪底界 538.8 Ma 之前的极默认取<b>对跖极</b>，球面位置移到南半球、参考点古纬度为南纬；误差圈与前后对比线随同一极性链条变换。① 可关闭该约定回到原报告极性。</p>
+        <div class="note" id="stateNote"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#c0392b"></i>参与局部校正（校正后）</span>
+        <span><i style="background:#1d4ed8"></i>A 本稿表 1（未参与校正）</span>
+        <span><i style="background:#0f766e"></i>B 自建 Q-R 表·华南</span>
+        <span><i style="background:#7c3aed"></i>C Huang 2018 表 1（O–T）</span>
+        <span><i style="background:#fff;border:2px solid #475569"></i>校正前位置</span>
+        <span><i style="background:#c0392b;opacity:.35"></i>华南板块轮廓 (602)</span>
+        <span><i style="background:#94a3b8;opacity:.5"></i>A95 圆 / dp–dm 椭圆</span>
+        <span><i style="background:#b45309"></i>寒武纪前极：对跖极性（南半球 / 南纬）</span>
+      </div>
+      <div class="warn" id="frameNote"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>华南古纬度演化 · 832–200 Ma <span style="font-size:12px;font-weight:400;color:#64748b">（按当前 Euler 参数、参考点与极性实时重算；误差棒 = 该极 A95；≥538.8 Ma 统一南纬）</span></h2>
+  <div class="row">
+    <label>参考点纬度</label><input class="num" id="siteLat" type="number" step="0.01" value="29.58">
+    <label>经度</label><input class="num" id="siteLon" type="number" step="0.01" value="106.56">
+    <button class="btn" id="siteReset">恢复默认</button>
+    <label class="chk"><input type="checkbox" id="latShowErr" checked>误差棒</label>
+    <label class="chk"><input type="checkbox" id="latShowLine" checked>连线（按年龄）</label>
+  </div>
+  <div class="lat-legend" id="latLegend"></div>
+  <svg id="latChart" width="1180" height="420" viewBox="0 0 1180 420"></svg>
+  <div class="row" style="margin-top:10px">
+    <button class="btn dl" id="dlLatSVG">下载古纬度图 SVG</button>
+    <button class="btn dl" id="dlLatPNG">下载古纬度图 PNG</button>
+    <button class="btn dl" id="dlLatCSV">下载古纬度数据 CSV</button>
+  </div>
+  <div class="note" id="latNote"></div>
+</div>
+
+<div class="card">
+  <h2>当前参数下的古地磁极数据 <span style="font-size:12px;font-weight:400;color:#64748b">（点击表头排序，点击行定位）</span></h2>
+  <div class="tw"><table id="poleTable"><thead><tr>
+    <th data-k="code">编号</th><th data-k="series">系列</th><th data-k="unit">岩石单元</th><th data-k="age">年龄 Ma</th><th data-k="author">作者</th>
+    <th>发表 PLAT/PLON（原报告）</th><th>极性</th><th>校正前（当前基准）</th><th data-k="curLat">当前 PLAT/PLON</th>
+    <th data-k="latDeg">古纬度 °</th><th data-k="disp">位移 °</th><th>参与校正</th><th>误差</th><th>文献</th><th>DOI</th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="note" id="tableNote"></div>
+</div>
+
+<div class="card">
+  <h2>来源与数据处理</h2>
+  <div id="sources" style="font-size:12.5px;line-height:1.8"></div>
+</div>
+</div>
+
+<script>
+"use strict";
+const DATA = __DATA__;
+const POLES = DATA.poles;
+const SITES = DATA.sites;
+const DEF = DATA.rotation_default;
+const PDE = DATA.plate_default;
+const SM = DATA.series_meta;
+const REF = {lat:DATA.reference_point.lat, lon:DATA.reference_point.lon};
+const LATD = DATA.lat_domain;
+const SERIES_NAMES = {manuscript:'A 本稿表 1', qr:'B 自建 Q-R 表', huang:'C Huang 2018（O–T）'};
+
+const CAMB = DATA.cambrian_base;              // Cambrian base, 538.8 Ma
+const state = {
+  corr:'rot', base:'reported', coast:'present', maxAge:840,
+  southPreC:DATA.polarity_default!==false,   // pre-Cambrian -> antipodal (southern hemisphere)
+  local:{lat:DEF.lat, lon:DEF.lon, angle:DEF.angle, enabled:true},
+  plate:{lat:PDE.lat, lon:PDE.lon, angle:PDE.angle, enabled:PDE.enabled},
+  codes:new Set(DEF.codes),
+  labels:{code:true,age:false,author:false,unit:false,err:false,lat:false},
+  series:{manuscript:true,qr:true,huang:true},
+  site:{lat:REF.lat,lon:REF.lon},
+  latShowErr:true, latShowLine:true,
+  showErr:true, showCompare:false,
+  sortKey:'age', sortDir:-1, spin:false
+};
+
+/* ---------------- spherical rotation (Rodrigues) ---------------- */
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const scale=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+function unit(a){const n=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/n,a[1]/n,a[2]/n];}
+function unitLL(ll){const la=ll[1]*D2R,lo=ll[0]*D2R;return [Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)];}
+function toLL(v){return [Math.atan2(v[1],v[0])*R2D, Math.asin(clamp(v[2],-1,1))*R2D];}
+function rodrigues(v,ax,t){
+  const c=Math.cos(t),s=Math.sin(t),d=dot(ax,v);
+  return add(add(scale(v,c),scale(cross(ax,v),s)),scale(ax,d*(1-c)));
+}
+function eulerOp(p){return {axis:unitLL([p.lon,p.lat]), t:p.angle*D2R};}
+function betweenOp(from,to){
+  const a=unitLL(from),b=unitLL(to),c=cross(a,b),n=Math.hypot(c[0],c[1],c[2]);
+  if(n<1e-12) return null;
+  return {axis:scale(c,1/n), t:Math.acos(clamp(dot(a,b),-1,1))};
+}
+/* ---------- antipodal polarity (pre-Cambrian -> southern hemisphere) ----------
+   v -> -v.  R(-v) = -R(v), so it commutes with every Rodrigues rotation:
+   local correction, plate rotation, Li-2023 reconstruction, A95 rings and
+   before/after links all follow the SAME polarity chain.                     */
+const flipLL=ll=>[((ll[0]+180)%360+360)%360, -ll[1]];
+const useFlip=r=>state.southPreC && r.age>=CAMB && r.polarity_flip===true;
+const baseLL=r=>useFlip(r)?flipLL([r.plon,r.plat]):[r.plon,r.plat];
+const reconLL=r=>{
+  const ll=[r.recon_lon,r.recon_lat];
+  return useFlip(r)?flipLL(ll):ll;
+};
+function opsFor(r,withLocal){
+  const ops=[];
+  if(state.base==='recon' && r.recon_lat!=null){
+    const op=betweenOp(baseLL(r),reconLL(r));
+    if(op) ops.push(op);
+  }
+  if(withLocal && state.local.enabled && state.codes.has(r.code)) ops.push(eulerOp(state.local));
+  if(state.plate.enabled && Math.abs(state.plate.angle)>1e-9) ops.push(eulerOp(state.plate));
+  return ops;
+}
+function applyOps(ll,ops){let v=unitLL(ll);for(const o of ops)v=rodrigues(v,o.axis,o.t);return toLL(v);}
+const finalCoord=r=>applyOps(baseLL(r),opsFor(r,state.corr!=='raw'));
+const rawCoord  =r=>applyOps(baseLL(r),opsFor(r,false));
+function siteCoord(r){
+  const s=SITES[r.code];
+  return s?applyOps([s.lon,s.lat],opsFor(r,false)):null;
+}
+function angDist(a,b){return Math.acos(clamp(dot(unitLL(a),unitLL(b)),-1,1))*R2D;}
+
+/* A95 circle or one dp/dm confidence ellipse, generated at the CURRENT pole position */
+function ringFor(r,final,site){
+  if(r.err_mode==='circle'){
+    return d3.geoCircle().center(final).radius(r.a95).precision(0.5)().coordinates[0];
+  }
+  if(r.err_mode==='dpdm' && site){
+    const C=unitLL(final),S=unitLL(site);
+    let t1=sub(S,scale(C,dot(S,C)));
+    if(Math.hypot(t1[0],t1[1],t1[2])<1e-9) t1=[1,0,0];
+    t1=unit(t1);
+    const t2=unit(cross(C,t1));
+    const a=r.dp*D2R,b=r.dm*D2R,ring=[];
+    for(let i=0;i<180;i++){
+      const th=2*Math.PI*i/180, x=a*Math.cos(th), y=b*Math.sin(th), rr=Math.hypot(x,y);
+      const P = rr<1e-12 ? C : unit(add(scale(C,Math.cos(rr)),scale(add(scale(t1,x),scale(t2,y)),Math.sin(rr)/rr)));
+      ring.push(toLL(P));
+    }
+    ring.push(ring[0]);
+    return ring;
+  }
+  return null;
+}
+
+/* ---------------- formatting helpers ---------------- */
+function periodOf(a){
+  if(a>=720)return '拉伸纪 Tonian';
+  if(a>=635)return '成冰纪 Cryogenian';
+  if(a>=538.8)return '埃迪卡拉纪 Ediacaran';
+  if(a>=486.9)return '寒武纪 Cambrian';
+  if(a>=443.1)return '奥陶纪 Ordovician';
+  if(a>=419.2)return '志留纪 Silurian';
+  if(a>=358.9)return '泥盆纪 Devonian';
+  if(a>=298.9)return '石炭纪 Carboniferous';
+  if(a>=251.9)return '二叠纪 Permian';
+  if(a>=201.4)return '三叠纪 Triassic';
+  return '侏罗纪及更年轻';
+}
+function errText(r){
+  if(r.dp!=null&&r.dm!=null)return `dp ${r.dp}° / dm ${r.dm}°（一个 95% 置信椭圆）`;
+  if(r.a95!=null)return `${r.a95}°（A95 置信圆）`;
+  return '原文未提供';
+}
+const errCell=r=>(r.dp!=null&&r.dm!=null)?`dp${r.dp}/dm${r.dm}`:(r.a95!=null?String(r.a95):'—');
+const seriesOn=r=>state.series[r.series]!==false;
+const colorOf=r=>(state.corr!=='raw'&&state.local.enabled&&state.codes.has(r.code))
+  ?'#c0392b':((SM[r.series]||{}).color||'#1d4ed8');
+const f2=x=>x==null?'—':(Math.round(x*100)/100).toFixed(2);
+const llText=c=>`${f2(c[1])}°N, ${f2(c[0])}°E`;
+const latTxt=x=>`${Math.abs(x).toFixed(1)}°${x>=0?'N':'S'}`;
+
+/* ---------------- palaeolatitude ---------------- */
+/* sin(lambda) = sin(plat)sin(slat) + cos(plat)cos(slat)cos(plon-slon)
+   lambda = 90deg - angular distance(reference point, pole)                */
+function paleolat(coord,site){
+  const plat=coord[1]*D2R, plon=coord[0]*D2R;
+  const slat=site.lat*D2R, slon=site.lon*D2R;
+  const s=Math.sin(plat)*Math.sin(slat)+Math.cos(plat)*Math.cos(slat)*Math.cos(plon-slon);
+  return Math.asin(clamp(s,-1,1))*R2D;
+}
+function latErr(r){return r.a95!=null?r.a95:(r.dm!=null?r.dm:(r.dp!=null?r.dp:null));}
+function latRows(){
+  return POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
+    const fin=finalCoord(r);
+    return {r,fin,lat:paleolat(fin,state.site),err:latErr(r)};
+  });
+}
+function renderLatLegend(){
+  d3.select('#latLegend').html(
+    Object.keys(SM).map(k=>`<span><i style="background:${SM[k].color}"></i><b>${SERIES_NAMES[k]}</b> · ${POLES.filter(p=>p.series===k).length} 极</span>`).join('')
+    +`<span style="color:#64748b">误差棒 = A95（或 dm）｜横轴 832 → 200 Ma｜灰带 = 无数据段</span>`
+    +`<span style="color:#b45309">${state.southPreC?`≥${CAMB} Ma 前寒武极取对跖 → 南纬`:'前寒武保持原报告极性（北纬）'}</span>`);
+}
+const LAT_W=1180,LAT_H=420,LAT_M={top:20,right:26,bottom:54,left:64};
+const latX=d3.scaleLinear().domain([LATD.age_max,LATD.age_min]).range([LAT_M.left,LAT_W-LAT_M.right]);
+const latY=d3.scaleLinear().domain([LATD.lat_min,LATD.lat_max]).range([LAT_H-LAT_M.bottom,LAT_M.top]);
+const LAT_CSS=`
+.lat-grid{stroke:#e8edf4;stroke-width:1}.lat-zero{stroke:#94a3b8;stroke-width:1.4;stroke-dasharray:6 4}
+.lat-axis{stroke:#475569;stroke-width:1.2}.lat-tick{font:10.5px sans-serif;fill:#64748b}
+.lat-label{font:12px sans-serif;fill:#334155;font-weight:600}
+.lat-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-opacity:.85}
+.lat-pt{stroke:#fff;stroke-width:1.1}.lat-err{stroke-width:1.1;opacity:.6}
+.lat-band{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1;stroke-dasharray:4 3}
+.lat-note{font:11px sans-serif;fill:#94a3b8}`;
+function renderLatChart(){
+  renderLatLegend();
+  const c=d3.select('#latChart');c.selectAll('*').remove();
+  c.append('rect').attr('x',0).attr('y',0).attr('width',LAT_W).attr('height',LAT_H).attr('fill','#ffffff');
+  // 240-200 Ma: no qualifying pole in any of the three local tables
+  const gx=latX(240),gw=latX(LATD.age_min)-gx;
+  c.append('rect').attr('class','lat-band').attr('x',gx).attr('y',LAT_M.top)
+    .attr('width',Math.max(0,gw)).attr('height',LAT_H-LAT_M.top-LAT_M.bottom);
+  c.append('text').attr('class','lat-note').attr('x',gx+Math.max(0,gw)/2)
+    .attr('y',LAT_M.top+18).attr('text-anchor','middle').text('240–200 Ma 无达标极');
+  for(let v=-90;v<=90;v+=30){
+    c.append('line').attr('class',v===0?'lat-zero':'lat-grid')
+      .attr('x1',LAT_M.left).attr('x2',LAT_W-LAT_M.right).attr('y1',latY(v)).attr('y2',latY(v));
+    c.append('text').attr('class','lat-tick').attr('x',LAT_M.left-8).attr('y',latY(v)+4)
+      .attr('text-anchor','end').text(v+'°');
+  }
+  for(let a=200;a<=800;a+=100){
+    c.append('line').attr('class','lat-grid').attr('x1',latX(a)).attr('x2',latX(a))
+      .attr('y1',LAT_M.top).attr('y2',LAT_H-LAT_M.bottom);
+    c.append('text').attr('class','lat-tick').attr('x',latX(a)).attr('y',LAT_H-LAT_M.bottom+17)
+      .attr('text-anchor','middle').text(a);
+  }
+  // Cambrian base = boundary of the antipodal (southern-hemisphere) convention
+  const cx=latX(CAMB);
+  c.append('line').attr('x1',cx).attr('x2',cx).attr('y1',LAT_M.top)
+    .attr('y2',LAT_H-LAT_M.bottom).attr('stroke','#d97706')
+    .attr('stroke-width',1.2).attr('stroke-dasharray','5 4').attr('opacity',.8);
+  c.append('text').attr('class','lat-note').attr('x',cx+6).attr('y',LAT_M.top+33)
+    .style('fill','#b45309').text(`寒武纪底界 ${CAMB} Ma${state.southPreC?'｜左侧统一南纬（对跖）':''}`);
+  c.append('line').attr('class','lat-axis').attr('x1',LAT_M.left).attr('x2',LAT_W-LAT_M.right)
+    .attr('y1',LAT_H-LAT_M.bottom).attr('y2',LAT_H-LAT_M.bottom);
+  c.append('line').attr('class','lat-axis').attr('x1',LAT_M.left).attr('x2',LAT_M.left)
+    .attr('y1',LAT_M.top).attr('y2',LAT_H-LAT_M.bottom);
+  c.append('text').attr('class','lat-label').attr('x',(LAT_M.left+LAT_W-LAT_M.right)/2)
+    .attr('y',LAT_H-8).attr('text-anchor','middle').text('年龄 / Ma（老 → 新）');
+  c.append('text').attr('class','lat-label')
+    .attr('transform',`translate(16,${(LAT_M.top+LAT_H-LAT_M.bottom)/2}) rotate(-90)`)
+    .attr('text-anchor','middle').text('古纬度 / °（正 = 北纬，负 = 南纬）');
+  c.append('text').attr('class','lat-note').attr('x',latX(LATD.age_max)+3)
+    .attr('y',LAT_H-LAT_M.bottom+32).text(String(LATD.age_max));
+  const all=latRows(),g=c.append('g');
+  Object.keys(SM).forEach(key=>{
+    if(!state.series[key])return;
+    const rows=all.filter(d=>d.r.series===key).sort((a,b)=>b.r.age-a.r.age);
+    if(!rows.length)return;
+    const col=SM[key].color;
+    if(state.latShowLine&&rows.length>1)
+      g.append('path').datum(rows).attr('class','lat-line').attr('stroke',col)
+        .attr('d',d3.line().x(d=>latX(d.r.age)).y(d=>latY(d.lat)));
+    if(state.latShowErr)rows.forEach(d=>{
+      if(d.err==null)return;
+      g.append('line').attr('class','lat-err').attr('stroke',col)
+        .attr('x1',latX(d.r.age)).attr('x2',latX(d.r.age))
+        .attr('y1',latY(clamp(d.lat-d.err,LATD.lat_min,LATD.lat_max)))
+        .attr('y2',latY(clamp(d.lat+d.err,LATD.lat_min,LATD.lat_max)));
+    });
+    g.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('class','lat-pt').attr('cx',d=>latX(d.r.age)).attr('cy',d=>latY(d.lat))
+      .attr('r',key==='huang'?3.6:4.6).attr('fill',col)
+      .on('mouseover',(e,d)=>{
+        d3.select('#tip').style('display','block').html(
+          `<b>${d.r.code}</b> · ${d.r.unit}<br>${periodOf(d.r.age)} · ${d.r.age} Ma<br>`
+          +`古纬度 <b>${latTxt(d.lat)}</b> ± ${d.err==null?'—':f2(d.err)+'°'}<br>`
+          +`当前极 ${llText(d.fin)}<br>参考点 ${f2(state.site.lat)}°N / ${f2(state.site.lon)}°E<br>`
+          +`系列 ${SERIES_NAMES[d.r.series]}<br>文献 ${d.r.reference}`);
+        moveTip(e);})
+      .on('mousemove',e=>moveTip(e))
+      .on('mouseout',()=>d3.select('#tip').style('display','none'))
+      .on('click',(e,d)=>focusPole(d.r));
+  });
+  const youngest=all.length?Math.min(...all.map(d=>d.r.age)):null;
+  d3.select('#latNote').html(
+    `参考点 <b>${f2(state.site.lat)}°N / ${f2(state.site.lon)}°E</b>；sin λ = sin <i>plat</i>·sin <i>slat</i> + cos <i>plat</i>·cos <i>slat</i>·cos(<i>plon</i>−<i>slon</i>)。`
+    +`当前可见 <b>${all.length}</b> 个极，最年轻 <b>${youngest==null?'—':youngest+' Ma'}</b>；误差棒取 A95（dp/dm 极取 dm）。`
+    +`改 ② 局部校正只影响系列 A 的 4 个极，改 ③ 板块旋转三组全部重算；240–200 Ma 无达标极，留空不插值。`
+    +`<br><b style="color:#b45309">极性：${state.southPreC
+        ?`≥${CAMB} Ma 的 ${POLES.filter(p=>p.age>=CAMB&&p.polarity_flip).length} 个前寒武极统一取对跖，古纬度全为南纬；寒武纪及以后保持原报告极性。`
+        :'全部按原报告极性，前寒武段为北纬；可在 ① 重新打开南半球约定。'}</b>`);
+}
+
+/* ---------------- globe ---------------- */
+const svg=d3.select('#globe');
+const W=640,H=640,R=288;
+const projection=d3.geoOrthographic().translate([W/2,H/2]).scale(R).clipAngle(90).precision(.6);
+const path=d3.geoPath(projection);
+const graticule=d3.geoGraticule10(), sphere={type:'Sphere'};
+const gRoot=svg.append('g');
+gRoot.append('path').datum(sphere).attr('class','sphere');
+gRoot.append('path').datum(graticule).attr('class','graticule');
+const gCoast=gRoot.append('g'), gSC=gRoot.append('g'), gA95=gRoot.append('g'),
+      gCmp=gRoot.append('g'), gPole=gRoot.append('g'), gLabel=gRoot.append('g');
+const DEFAULT_ROT=[-280,10];   // 280E/10S: antipodal pre-Cambrian poles in view (55/58 visible)
+const MODERN_ROT=[-125,-10];   // 125E/10N: modern South China outline (old default)
+let rot=DEFAULT_ROT.slice();
+let coastFC=DATA.coast_present, scFC=DATA.sc_present;
+
+function setGeometry(){
+  if(state.coast==='present'){coastFC=DATA.coast_present;scFC=DATA.sc_present;return;}
+  const keys=Object.keys(DATA.coast_recon||{}).map(Number).sort((a,b)=>b-a);
+  let k=keys.find(a=>a<=state.maxAge); if(k==null)k=keys[keys.length-1];
+  const key=String(k);
+  coastFC=(DATA.coast_recon||{})[key]||DATA.coast_present;
+  scFC=(DATA.sc_recon||{})[key]||DATA.sc_present;
+}
+function renderBase(){
+  projection.rotate(rot);
+  gRoot.select('.sphere').attr('d',path);
+  gRoot.select('.graticule').attr('d',path);
+  gCoast.selectAll('path').data(coastFC.features).join('path').attr('class','coast').attr('d',path);
+  gSC.selectAll('path').data(scFC.features).join('path').attr('class','sc-fill').attr('d',path);
+}
+function visible(coord,ctr){
+  const l1=coord[0]*D2R,p1=coord[1]*D2R,l0=ctr[0]*D2R,p0=ctr[1]*D2R;
+  return Math.sin(p0)*Math.sin(p1)+Math.cos(p0)*Math.cos(p1)*Math.cos(l1-l0)>0;
+}
+function labelText(r){
+  const p=[];
+  if(state.labels.code)p.push(r.code);
+  if(state.labels.age)p.push(r.age+' Ma');
+  if(state.labels.author)p.push(r.author);
+  if(state.labels.unit)p.push(r.unit);
+  if(state.labels.err)p.push(errCell(r));
+  if(state.labels.lat)p.push('λ'+latTxt(paleolat(finalCoord(r),state.site)));
+  return p.join(' · ');
+}
+function drawPoles(){
+  const vis=POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r));
+  const ctr=projection.invert([W/2,H/2]);
+  const rows=vis.map(r=>{
+    const fin=finalCoord(r), raw=rawCoord(r), site=siteCoord(r);
+    return {r,fin,raw,site,ring:ringFor(r,fin,site),disp:angDist(raw,fin),
+            col:colorOf(r),on:state.local.enabled&&state.codes.has(r.code)};
+  });
+  // error rings
+  gA95.selectAll('*').remove();
+  if(state.showErr) rows.forEach(d=>{
+    if(!d.ring)return;
+    gA95.append('path').datum({type:'LineString',coordinates:d.ring})
+      .attr('class','a95').attr('d',path).attr('stroke',d.col)
+      .attr('stroke-opacity',.72).attr('stroke-width',1.2)
+      .attr('fill',d.col).attr('fill-opacity',.07);
+  });
+  // before/after comparison
+  gCmp.selectAll('*').remove();
+  const cmp=(state.corr==='both'||state.showCompare)&&state.corr!=='raw';
+  if(cmp) rows.filter(d=>d.on&&d.disp>0.01).forEach(d=>{
+    gCmp.append('path').datum({type:'LineString',coordinates:[d.raw,d.fin]})
+      .attr('class','cmpline').attr('d',path);
+    const p=projection(d.raw);
+    if(p&&visible(d.raw,ctr)) gCmp.append('circle').attr('class','rawpt')
+      .attr('cx',p[0]).attr('cy',p[1]).attr('r',5.5).attr('opacity',.95);
+  });
+  // poles
+  gPole.selectAll('circle').data(rows,d=>d.r.code).join('circle')
+    .attr('class','pole')
+    .attr('cx',d=>{const p=projection(d.fin);return p?p[0]:-100;})
+    .attr('cy',d=>{const p=projection(d.fin);return p?p[1]:-100;})
+    .attr('r',d=>cmp&&d.on?5.8:5.5)
+    .attr('fill',d=>d.col)
+    .attr('opacity',d=>visible(d.fin,ctr)?1:0)
+    .on('click',(e,d)=>{e.stopPropagation();showDetail(d);d3.select('#tip').style('display','none');})
+    .on('mouseover',(e,d)=>showTip(e,d))
+    .on('mousemove',e=>moveTip(e))
+    .on('mouseout',()=>d3.select('#tip').style('display','none'));
+  // labels
+  const ltxt=labelText(POLES[0]);
+  gLabel.selectAll('text').data(ltxt?rows:[]).join('text')
+    .attr('class','lbl')
+    .attr('x',d=>{const p=projection(d.fin);return p?p[0]+9:-100;})
+    .attr('y',d=>{const p=projection(d.fin);return p?p[1]-8:-100;})
+    .attr('opacity',d=>visible(d.fin,ctr)?1:0)
+    .text(d=>labelText(d.r));
+  return rows;
+}
+function renderGlobe(){renderBase();drawPoles();}
+
+/* ---------------- interaction ---------------- */
+const drag=d3.drag().on('drag',e=>{
+  rot[0]+=e.dx*.45; rot[1]-=e.dy*.45; rot[1]=clamp(rot[1],-85,85);
+  projection.rotate(rot);renderGlobe();
+});
+svg.call(drag);
+svg.on('wheel',e=>{e.preventDefault();const k=e.deltaY>0?.92:1.08;
+  let s=projection.scale()*k;s=clamp(s,180,900);projection.scale(s);renderGlobe();},{passive:false});
+
+function showTip(e,d){
+  d3.select('#tip').style('display','block')
+    .html(`<b>${d.r.code}</b> · ${d.r.unit}<br>时代：${periodOf(d.r.age)} · ${d.r.age} Ma<br>`
+      +`当前：${llText(d.fin)}<br>`
+      +(d.on?`<b style="color:#86efac">参与局部校正</b>，位移 ${f2(d.disp)}°<br>`:'未参与局部校正<br>')
+      +`误差：${errText(d.r)}<br>文献：${d.r.reference}`);
+  moveTip(e);
+}
+function moveTip(e){
+  d3.select('#tip').style('left',clamp(e.clientX+16,6,window.innerWidth-340)+'px')
+    .style('top',clamp(e.clientY+14,6,window.innerHeight-125)+'px');
+}
+function focusPole(r){
+  if(!r)return;
+  if(r.age>state.maxAge){state.maxAge=Math.ceil(r.age);d3.select('#ageSlider').property('value',state.maxAge);updateAll();}
+  const c=finalCoord(r);
+  rot=[-((c[0]+360)%360),-c[1]];
+  projection.rotate(rot);renderGlobe();
+  showDetail({r,fin:c,raw:rawCoord(r),site:siteCoord(r),disp:angDist(rawCoord(r),c),
+              ring:ringFor(r,c,siteCoord(r)),col:colorOf(r),on:state.local.enabled&&state.codes.has(r.code)});
+  d3.select('#globeBox').node().scrollIntoView({behavior:'smooth',block:'center'});
+}
+function showDetail(d){
+  const r=d.r;
+  d3.select('#detail').html(`
+    <h3>${r.code} · ${r.unit}</h3>
+    <div style="margin-bottom:7px"><span class="pill">${periodOf(r.age)} · ${r.age} Ma</span>
+      <span class="pill ${d.on?'red':'gray'}">${d.on?'参与局部校正':'未参与局部校正'}</span>
+      <span class="pill gray">${r.grade} 组</span></div>
+    <div class="src">
+      <b>发表坐标（原报告）</b>：${llText([r.plon,r.plat])}<br>
+      <b>极性</b>：${useFlip(r)?`前寒武对跖 → ${llText(baseLL(r))}，古纬度 ${latTxt(paleolat(d.fin,state.site))}`:'原报告极性'}<br>
+      <b>校正前（当前基准）</b>：${llText(d.raw)}<br>
+      <b>当前显示坐标</b>：<b style="color:#15803d">${llText(d.fin)}</b>
+      ${d.disp>0.01?`<br><b>位移</b>：${f2(d.disp)}°（球面大圆）`:''}
+      ${r.recon_lat!=null&&state.base==='recon'?`<br><b>Li 2023 重建快照</b>：t=${r.recon_age} Ma`:''}
+    </div>
+    <div class="src">
+      <b>文献出处</b>：${r.reference}${r.doi?`<br><b>DOI</b>：<a href="https://doi.org/${r.doi}" target="_blank">${r.doi}</a>`:''}
+      <br><b>年龄限定</b>：${r.age_min!=null?r.age_min+'–'+r.age_max+' Ma':'原文未给区间'}
+      <br><b>倾角矫正状态</b>：${r.inc_corr}
+    </div>
+    <div class="kv">
+      <span>误差范围</span><span>${errText(r)}</span>
+      <span>来源表</span><span>${r.table||'—'}</span>
+      <span>作者</span><span>${r.author}</span>
+    </div>
+    <div class="note">${r.notes}</div>`);
+}
+function renderTable(rows){
+  if(!rows)rows=POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
+    const fin=finalCoord(r),raw=rawCoord(r);
+    return {r,fin,raw,disp:angDist(raw,fin),on:state.local.enabled&&state.codes.has(r.code)};
+  });
+  const sorted=rows.slice().sort((a,b)=>{
+    let x=a.r[state.sortKey],y=b.r[state.sortKey];
+    if(state.sortKey==='curLat'){x=a.fin[1];y=b.fin[1];}
+    if(state.sortKey==='disp'){x=a.disp;y=b.disp;}
+    if(typeof x==='string')return String(x).localeCompare(String(y))*state.sortDir;
+    return ((x==null?-1e9:x)-(y==null?-1e9:y))*state.sortDir;
+  });
+  d3.select('#poleTable tbody').selectAll('tr').data(sorted,d=>d.r.code).join('tr')
+    .html(d=>{
+      const r=d.r;
+      const sc=(SM[r.series]||{}).color||'#334155';
+      return `<td><b>${r.code}</b></td><td style="color:${sc}">${SERIES_NAMES[r.series]||r.series}</td><td>${r.unit}</td><td>${r.age}</td><td>${r.author}</td>
+      <td>${f2(r.plat)}, ${f2(r.plon)}</td>
+      <td>${useFlip(r)?'<b style="color:#b45309">南·对跖</b>':'<span style="color:#94a3b8">原报告</span>'}</td>
+      <td>${llText(d.raw)}</td>
+      <td><b style="color:${d.on?'#c0392b':sc}">${llText(d.fin)}</b></td>
+      <td><b>${latTxt(paleolat(d.fin,state.site))}</b></td>
+      <td>${f2(d.disp)}</td><td>${d.on?'<b style="color:#c0392b">是</b>':'<span style="color:#94a3b8">否</span>'}</td>
+      <td>${errCell(r)}</td><td>${r.reference}</td>
+      <td>${r.doi?`<a href="https://doi.org/${r.doi}" target="_blank">${r.doi}</a>`:'—'}</td>`;
+    })
+    .on('click',(e,d)=>{if(e.target.closest('a'))return;focusPole(d.r);});
+}
+function updateStats(rows){
+  const disp=rows.filter(d=>d.on).map(d=>d.disp);
+  d3.select('#sCount').text(POLES.filter(r=>seriesOn(r)).length);
+  d3.select('#sShown').text(rows.length);
+  d3.select('#sRot').text(rows.filter(d=>d.on).length);
+  d3.select('#sMean').text(disp.length?f2(disp.reduce((a,b)=>a+b,0)/disp.length):'—');
+  d3.select('#sMax').text(disp.length?f2(Math.max(...disp)):'—');
+  d3.select('#ageLabel').text(state.maxAge>=840?'全部':'≤ '+state.maxAge+' Ma');
+}
+function updateNotes(){
+  d3.select('#frameNote').html(state.base==='recon'
+    ?'<b>重建基准：</b>使用 Li, Liu &amp; Ernst (2023) 全板块模型（plate 602）预计算坐标；DSTM3 无预计算快照，保留发表坐标。模型下限 540 Ma，更老的极钳制在 540 Ma 快照。用户自定义板块旋转在此之上叠加。'
+    :'<b>发表坐标基准：</b>极按发表 PLAT/PLON 投影到现代地理球面，这是古地磁极的标准表示；局部校正与自定义板块旋转在此之上叠加。');
+  d3.select('#stateNote').html(
+    `当前局部校正：Euler ${f2(state.local.lat)}°N / ${f2(state.local.lon)}°E，角度 ${f2(state.local.angle)}°${state.local.enabled?'（启用）':'（停用）'}；`
+    +`参与极 ${[...state.codes].join('、')||'无'}；板块旋转 ${state.plate.enabled&&Math.abs(state.plate.angle)>1e-9?`${f2(state.plate.lat)}°N/${f2(state.plate.lon)}°E，${f2(state.plate.angle)}°`:'未启用'}；`
+    +`极性 <b style="color:#b45309">${state.southPreC?'前寒武对跖（南纬）':'原报告（北纬）'}</b>。`);
+  const polNote=state.southPreC
+    ?`极性：≥${CAMB} Ma 的前寒武极取对跖（「极性」列标「南·对跖」），古纬度为南纬；「发表 PLAT/PLON」列保留原报告坐标。`
+    :'极性：全部按原报告坐标，前寒武段为北纬。';
+  d3.select('#tableNote').html((state.corr==='raw'
+    ?'「校正前」模式：显示全部极的校正前位置（不含局部校正），参与校正的极仍用红色标注。'
+    :'「当前 PLAT/PLON」为按左侧参数实时重算的结果；「古纬度」按曲线面板的参考点计算；「位移」是校正前→当前的球面大圆角距。DSTM3 参与校正、SC10（NT）不参与；B/C 系列默认不参与局部校正，但受板块旋转影响。')
+    +`<br>${polNote}`);
+  // default-parameter check against CSV reference
+  const near=Math.abs(state.local.lat-DEF.lat)<1e-6&&Math.abs(state.local.lon-DEF.lon)<1e-6
+    &&Math.abs(state.local.angle-DEF.angle)<1e-6&&state.base==='reported'&&!state.plate.enabled;
+  const chk=POLES.filter(p=>p.rot_applied);
+  const dev=chk.map(p=>{
+    const c=finalCoord(p);
+    const t=useFlip(p)?flipLL([p.rot_plon,p.rot_plat]):[p.rot_plon,p.rot_plat];
+    return angDist(c,t);                 // great-circle deviation, wraparound-safe
+  });
+  const pol=state.southPreC?'前寒武对跖（南纬）':'原报告极性';
+  d3.select('#locCheck').html(near
+    ?`✓ 默认参数校验（${pol}）：4 个极与 CSV 基准最大偏差 <b>${Math.max(...dev).toFixed(4)}°</b>（DSTM3 ${llText(finalCoord(POLES.find(p=>p.code==='DSTM3')))}；NT 未旋转）。`
+    :`当前为自定义参数（${pol}）：4 个默认校正极相对 CSV 基准的最大偏差 <b>${Math.max(...dev).toFixed(2)}°</b>。点「恢复默认」回到 30° 校正版。`);
+}
+function refreshPoles(){
+  const rows=POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
+    const fin=finalCoord(r),raw=rawCoord(r),site=siteCoord(r);
+    return {r,fin,raw,site,ring:ringFor(r,fin,site),disp:angDist(raw,fin),
+            col:colorOf(r),on:state.local.enabled&&state.codes.has(r.code)};
+  });
+  drawPoles();updateStats(rows);renderTable(rows);updateNotes();renderLatChart();
+}
+function updateAll(){setGeometry();renderBase();refreshPoles();}
+
+/* ---------------- controls ---------------- */
+d3.select('#codeBox').selectAll('label').data(POLES.filter(p=>p.series==='manuscript')).join('label')
+  .html(p=>`<input type="checkbox" data-code="${p.code}" ${state.codes.has(p.code)?'checked':''}>${p.code}${p.code==='SC10'?'（NT 不转）':''}${p.code==='DSTM3'?'（新增）':''}`);
+d3.selectAll('#codeBox input').on('change',function(){
+  if(this.checked)state.codes.add(this.dataset.code);else state.codes.delete(this.dataset.code);
+  refreshPoles();
+});
+d3.selectAll('[data-lbl]').on('change',function(){state.labels[this.dataset.lbl]=this.checked;drawPoles();});
+d3.selectAll('[data-series]').on('change',function(){
+  state.series[this.dataset.series]=this.checked;refreshPoles();
+});
+d3.select('#southPreC').on('change',function(){state.southPreC=this.checked;refreshPoles();});
+function bindSite(id,key){
+  d3.select(id).on('input',function(){const v=parseFloat(this.value);if(isFinite(v)){state.site[key]=v;refreshPoles();}});
+}
+bindSite('#siteLat','lat');bindSite('#siteLon','lon');
+d3.select('#siteReset').on('click',()=>{state.site={lat:REF.lat,lon:REF.lon};syncInputs();refreshPoles();});
+d3.select('#latShowErr').on('change',function(){state.latShowErr=this.checked;renderLatChart();});
+d3.select('#latShowLine').on('change',function(){state.latShowLine=this.checked;renderLatChart();});
+d3.select('#showErr').on('change',function(){state.showErr=this.checked;drawPoles();});
+d3.select('#showCompare').on('change',function(){state.showCompare=this.checked;drawPoles();});
+d3.selectAll('#corrSeg button').on('click',function(){
+  d3.selectAll('#corrSeg button').classed('active',false);d3.select(this).classed('active',true);
+  state.corr=this.dataset.corr;refreshPoles();
+});
+d3.selectAll('#baseSeg button').on('click',function(){
+  d3.selectAll('#baseSeg button').classed('active',false);d3.select(this).classed('active',true);
+  state.base=this.dataset.base;updateAll();
+});
+d3.select('#coastSel').on('change',function(){state.coast=this.value;updateAll();});
+d3.select('#ageSlider').on('input',function(){state.maxAge=+this.value;updateAll();});
+
+/* Resolve the state group at event time: locReset/restoreAll REPLACE
+   state.local / state.plate, so capturing the object here would leave the
+   input boxes writing into a stale object after a reset. */
+function bindNum(id,key,group){
+  d3.select(id).on('input',function(){const v=parseFloat(this.value);if(isFinite(v)){state[group][key]=v;refreshPoles();}});
+}
+bindNum('#locLat','lat','local');bindNum('#locLon','lon','local');bindNum('#locAng','angle','local');
+bindNum('#plaLat','lat','plate');bindNum('#plaLon','lon','plate');bindNum('#plaAng','angle','plate');
+d3.select('#locOn').on('change',function(){state.local.enabled=this.checked;refreshPoles();});
+d3.select('#plaOn').on('change',function(){state.plate.enabled=this.checked;refreshPoles();});
+function syncInputs(){
+  d3.select('#locLat').property('value',state.local.lat);
+  d3.select('#locLon').property('value',state.local.lon);
+  d3.select('#locAng').property('value',state.local.angle);
+  d3.select('#locOn').property('checked',state.local.enabled);
+  d3.select('#plaLat').property('value',state.plate.lat);
+  d3.select('#plaLon').property('value',state.plate.lon);
+  d3.select('#plaAng').property('value',state.plate.angle);
+  d3.select('#plaOn').property('checked',state.plate.enabled);
+  d3.select('#siteLat').property('value',state.site.lat);
+  d3.select('#siteLon').property('value',state.site.lon);
+  d3.select('#latShowErr').property('checked',state.latShowErr);
+  d3.select('#latShowLine').property('checked',state.latShowLine);
+  d3.select('#southPreC').property('checked',state.southPreC);
+  d3.selectAll('[data-series]').property('checked',function(){return state.series[this.dataset.series]!==false;});
+  d3.selectAll('#codeBox input').property('checked',function(){return state.codes.has(this.dataset.code);});
+}
+d3.select('#locReset').on('click',()=>{
+  state.local={lat:DEF.lat,lon:DEF.lon,angle:DEF.angle,enabled:true};
+  state.codes=new Set(DEF.codes);syncInputs();refreshPoles();
+});
+d3.select('#plaReset').on('click',()=>{
+  state.plate={lat:PDE.lat,lon:PDE.lon,angle:PDE.angle,enabled:false};syncInputs();refreshPoles();
+});
+d3.select('#restoreAll').on('click',()=>{
+  state.corr='rot';state.base='reported';state.coast='present';state.maxAge=840;
+  state.local={lat:DEF.lat,lon:DEF.lon,angle:DEF.angle,enabled:true};
+  state.plate={lat:PDE.lat,lon:PDE.lon,angle:PDE.angle,enabled:false};
+  state.codes=new Set(DEF.codes);
+  state.series={manuscript:true,qr:true,huang:true};
+  state.site={lat:REF.lat,lon:REF.lon};
+  state.southPreC=DATA.polarity_default!==false;
+  state.latShowErr=true;state.latShowLine=true;
+  d3.selectAll('#corrSeg button').classed('active',function(){return this.dataset.corr==='rot';});
+  d3.selectAll('#baseSeg button').classed('active',function(){return this.dataset.base==='reported';});
+  d3.select('#coastSel').property('value','present');
+  d3.select('#ageSlider').property('value',840);
+  rot=DEFAULT_ROT.slice();projection.scale(R);syncInputs();updateAll();
+});
+d3.select('#resetView').on('click',()=>{rot=DEFAULT_ROT.slice();projection.scale(R);renderGlobe();});
+d3.select('#viewModern').on('click',()=>{rot=MODERN_ROT.slice();projection.rotate(rot);renderGlobe();});
+d3.select('#focusDSTM3').on('click',()=>focusPole(POLES.find(p=>p.code==='DSTM3')));
+d3.select('#focusNT').on('click',()=>focusPole(POLES.find(p=>p.code==='SC10')));
+d3.select('#spinBtn').on('click',function(){state.spin=!state.spin;d3.select(this).classed('active',state.spin);
+  if(state.spin){const t=d3.timer(el=>{if(!state.spin){t.stop();return;}rot[0]+=el*.005;projection.rotate(rot);renderGlobe();});}});
+d3.selectAll('#poleTable th').on('click',function(){
+  const k=this.dataset.k;if(state.sortKey===k)state.sortDir*=-1;else{state.sortKey=k;state.sortDir=1;}
+  refreshPoles();
+});
+
+/* ---------------- downloads ---------------- */
+const EXPORT_CSS = `
+.sphere{fill:#f2f7fc;stroke:#94a3b8;stroke-width:1}
+.graticule{fill:none;stroke:#94a3b8;stroke-width:.5;stroke-opacity:.4}
+.coast{fill:none;stroke:#64748b;stroke-width:.55;stroke-opacity:.6}
+.sc-fill{fill:#c0392b;fill-opacity:.16;stroke:#b91c1c;stroke-width:1.3}
+.a95{stroke-linejoin:round}
+.pole{stroke:#fff;stroke-width:1.1}
+.rawpt{fill:#fff;stroke:#475569;stroke-width:2.2}
+.cmpline{fill:none;stroke:#334155;stroke-width:1.8;stroke-dasharray:5 3;stroke-opacity:.9}
+.lbl{font:10px "PingFang SC","Microsoft YaHei",sans-serif;fill:#0f172a;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round}
+`;
+const NS='http://www.w3.org/2000/svg';
+function svgString(){
+  const clone=svg.node().cloneNode(true);
+  clone.setAttribute('xmlns',NS);
+  clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
+  clone.setAttribute('width',W);clone.setAttribute('height',H);
+  clone.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const style=document.createElementNS(NS,'style');style.textContent=EXPORT_CSS;
+  clone.insertBefore(style,clone.firstChild);
+  const bg=document.createElementNS(NS,'rect');
+  bg.setAttribute('x',0);bg.setAttribute('y',0);bg.setAttribute('width',W);bg.setAttribute('height',H);
+  bg.setAttribute('fill','#ffffff');
+  clone.insertBefore(bg,style.nextSibling);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(clone);
+}
+function saveBlob(blob,name){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function stamp(){return new Date().toISOString().slice(0,10);}
+d3.select('#dlSVG').on('click',()=>saveBlob(new Blob([svgString()],{type:'image/svg+xml;charset=utf-8'}),
+  `SC_poles_globe_${stamp()}.svg`));
+d3.select('#dlPNG').on('click',()=>{
+  const s=svgString(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml;charset=utf-8'}));
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=W*2;c.height=H*2;
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>{if(b)saveBlob(b,`SC_poles_globe_${stamp()}.png`);URL.revokeObjectURL(url);},'image/png');
+  };
+  img.onerror=()=>{alert('PNG 导出失败，请改用 SVG 导出');URL.revokeObjectURL(url);};
+  img.src=url;
+});
+function exportRows(){
+  return POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
+    const fin=finalCoord(r),raw=rawCoord(r);
+    return {
+      code:r.code,series:SERIES_NAMES[r.series]||r.series,unit:r.unit,age_Ma:r.age,age_min:r.age_min,age_max:r.age_max,
+      author:r.author,reference:r.reference,doi:r.doi,
+      PLAT_reported:r.plat,PLON_reported:r.plon,
+      polarity:useFlip(r)?'antipode_southern':'as_reported',
+      PLAT_pole_adopted:Math.round(baseLL(r)[1]*1000)/1000,
+      PLON_pole_adopted:Math.round(baseLL(r)[0]*1000)/1000,
+      PLAT_before:Math.round(raw[1]*1000)/1000,PLON_before:Math.round(raw[0]*1000)/1000,
+      PLAT_current:Math.round(fin[1]*1000)/1000,PLON_current:Math.round(fin[0]*1000)/1000,
+      rotation_applied:state.local.enabled&&state.codes.has(r.code),
+      displacement_deg:Math.round(angDist(raw,fin)*1000)/1000,
+      A95:r.a95,dp:r.dp,dm:r.dm,err_kind:r.err_mode,inc_corr:r.inc_corr,notes:r.notes,
+      ref_point_lat:state.site.lat,ref_point_lon:state.site.lon,
+      paleolat_deg:Math.round(paleolat(fin,state.site)*1000)/1000,
+      paleolat_err_deg:latErr(r),
+      base_mode:state.base,corr_mode:state.corr,
+      local_euler_lat:state.local.lat,local_euler_lon:state.local.lon,local_angle_deg:state.local.angle,
+      local_enabled:state.local.enabled,rotated_codes:[...state.codes],
+      plate_euler_lat:state.plate.lat,plate_euler_lon:state.plate.lon,
+      plate_angle_deg:state.plate.angle,plate_enabled:state.plate.enabled
+    };
+  });
+}
+function csvEscape(v){
+  if(v==null)return '';
+  const s=String(v);
+  return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+d3.select('#dlCSV').on('click',()=>{
+  const rows=exportRows();
+  const cols=Object.keys(rows[0]);
+  const lines=[cols.join(',')].concat(rows.map(r=>cols.map(c=>csvEscape(r[c])).join(',')));
+  saveBlob(new Blob(['\ufeff'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),
+    `SC_poles_current_${stamp()}.csv`);
+});
+d3.select('#dlJSON').on('click',()=>{
+  const payload={
+    title:'华南新元古代古地磁极 · 三峡 30° 旋转校正（当前球面显示内容）',
+    exported_at:new Date().toISOString(),
+    parameters:{
+      base_mode:state.base,corr_mode:state.corr,coast:state.coast,max_age:state.maxAge,
+      south_precambrian:state.southPreC,cambrian_base:CAMB,
+      local_rotation:{...state.local,codes:[...state.codes]},
+      plate_rotation:{...state.plate},
+      labels:{...state.labels},show_error_rings:state.showErr,
+      show_before_after:(state.corr==='both'||state.showCompare),
+      view_rotate:rot.slice(),view_scale:projection.scale()
+    },
+    poles:exportRows()
+  };
+  saveBlob(new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'}),
+    `SC_poles_current_${stamp()}.json`);
+});
+
+/* ---------------- palaeolatitude downloads ---------------- */
+function latCsvRows(){
+  return latRows().sort((a,b)=>b.r.age-a.r.age).map(d=>({
+    code:d.r.code,series:SERIES_NAMES[d.r.series]||d.r.series,unit:d.r.unit,
+    age_Ma:d.r.age,period:periodOf(d.r.age),
+    PLAT_current:Math.round(d.fin[1]*1000)/1000,PLON_current:Math.round(d.fin[0]*1000)/1000,
+    polarity:useFlip(d.r)?'antipode_southern':'as_reported',
+    ref_point_lat:state.site.lat,ref_point_lon:state.site.lon,
+    paleolat_deg:Math.round(d.lat*1000)/1000,
+    paleolat_err_deg:d.err==null?'':Math.round(d.err*100)/100,
+    A95:d.r.a95,dp:d.r.dp,dm:d.r.dm,
+    rotation_applied:state.local.enabled&&state.codes.has(d.r.code),
+    base_mode:state.base,corr_mode:state.corr,
+    local_euler:`${state.local.lat}/${state.local.lon}/${state.local.angle}`,
+    local_enabled:state.local.enabled,
+    plate_euler:`${state.plate.lat}/${state.plate.lon}/${state.plate.angle}`,
+    plate_enabled:state.plate.enabled,
+    reference:d.r.reference,doi:d.r.doi
+  }));
+}
+function latSvgString(){
+  const clone=document.querySelector('#latChart').cloneNode(true);
+  clone.setAttribute('xmlns',NS);
+  clone.setAttribute('width',LAT_W);clone.setAttribute('height',LAT_H);
+  clone.setAttribute('viewBox',`0 0 ${LAT_W} ${LAT_H}`);
+  const style=document.createElementNS(NS,'style');style.textContent=LAT_CSS;
+  clone.insertBefore(style,clone.firstChild);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(clone);
+}
+d3.select('#dlLatSVG').on('click',()=>saveBlob(new Blob([latSvgString()],{type:'image/svg+xml;charset=utf-8'}),
+  `SC_palaeolatitude_832_200Ma_${stamp()}.svg`));
+d3.select('#dlLatPNG').on('click',()=>{
+  const url=URL.createObjectURL(new Blob([latSvgString()],{type:'image/svg+xml;charset=utf-8'}));
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=LAT_W*2;c.height=LAT_H*2;
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>{if(b)saveBlob(b,`SC_palaeolatitude_832_200Ma_${stamp()}.png`);URL.revokeObjectURL(url);},'image/png');
+  };
+  img.onerror=()=>{alert('PNG 导出失败，请改用 SVG 导出');URL.revokeObjectURL(url);};
+  img.src=url;
+});
+d3.select('#dlLatCSV').on('click',()=>{
+  const rows=latCsvRows(),cols=Object.keys(rows[0]||{});
+  const lines=[cols.join(',')].concat(rows.map(r=>cols.map(c=>csvEscape(r[c])).join(',')));
+  saveBlob(new Blob(['\ufeff'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),
+    `SC_palaeolatitude_832_200Ma_${stamp()}.csv`);
+});
+
+/* ---------------- init ---------------- */
+d3.select('#sources').html(DATA.sources_html);
+renderLatLegend();
+updateAll();
+</script>
+</body></html>

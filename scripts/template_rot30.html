@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>华南三峡地区古地磁极 · 30° 逆时针旋转校正投图</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+:root{--navy:#1e3a5f;--red:#dc2626;--amber:#d97706;--blue:#2563eb;--line:#e2e8f0;--muted:#64748b;--bg:#f6f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#0f172a;font-family:Inter,"Segoe UI","PingFang SC","Helvetica Neue",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1500px;margin:0 auto;padding:0 24px 60px}
+header{background:linear-gradient(135deg,#1e3a5f,#2c5282);color:#fff;padding:30px 0 26px;margin-bottom:24px}
+header .wrap{padding-bottom:0}
+h1{margin:0 0 8px;font-size:30px;letter-spacing:-.02em}
+header p{margin:0;color:#cbd9ea;max-width:1000px;font-size:15px}
+.card{background:#fff;border-radius:16px;box-shadow:0 6px 22px rgba(15,23,42,.07);padding:22px;margin:18px 0}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+.toolbar label{font-weight:700;font-size:13px;color:#334155}
+.toolbar select,.toolbar button{padding:8px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;font-size:13px;cursor:pointer}
+.toolbar button.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.toolbar input[type=range]{width:150px}
+.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button+button{border-left:1px solid #cbd5e1}
+#globeBox{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+#globe{flex:0 0 auto;cursor:grab}
+#globe:active{cursor:grabbing}
+#side{flex:1;min-width:290px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.stat div{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:11px}
+.stat b{display:block;font-size:21px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--muted)}
+#detail{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:15px;min-height:180px;font-size:13px}
+#detail h3{margin:0 0 8px;font-size:16px;color:var(--navy)}
+#detail .kv{display:grid;grid-template-columns:88px 1fr;gap:3px 8px;margin:6px 0}
+#detail .kv span:nth-child(odd){color:var(--muted);font-weight:600}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.b-none{background:#dcfce7;color:#166534}.b-f{background:#fee2e2;color:#991b1b}.b-ei{background:#fef3c7;color:#92400e}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{background:#eef3fa;text-align:left;padding:9px 8px;position:sticky;top:0;white-space:nowrap;cursor:pointer}
+td{padding:8px;border-top:1px solid var(--line);vertical-align:top}
+tr:hover{background:#f8fbff}
+tbody tr{cursor:pointer}
+.tw{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:10px}
+a{color:#1d4ed8}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:10px;font-size:12px;color:#334155}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.warn{border-left:4px solid #f59e0b;background:#fffbeb;padding:12px 15px;border-radius:8px;font-size:13px;margin:12px 0}
+h2{font-size:21px;margin:0 0 14px;color:var(--navy)}
+.graticule{fill:none;stroke:#94a3b8;stroke-width:.5;stroke-opacity:.35}
+.coast{fill:none;stroke:#64748b;stroke-width:.5;stroke-opacity:.55}
+.sphere{fill:#f0f6fc;stroke:#94a3b8;stroke-width:1}
+.sc-fill{fill:#dc2626;fill-opacity:.22;stroke:#b91c1c;stroke-width:1.3}
+.sc-line{fill:none;stroke:#b91c1c;stroke-width:1.5}
+.pole{cursor:pointer;stroke:#fff;stroke-width:1}
+.a95{pointer-events:none;stroke-linejoin:round}
+#tip{position:fixed;pointer-events:none;z-index:30;display:none;background:rgba(15,23,42,.95);color:#f8fafc;border-radius:9px;padding:9px 12px;font-size:12px;line-height:1.6;box-shadow:0 8px 24px rgba(15,23,42,.28);max-width:320px}
+#tip b{color:#fecaca}
+.era-pill{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-right:6px}
+.grade-pill{display:inline-block;background:#f1f5f9;color:#334155;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+#detail .src{background:#fff;border:1px dashed #cbd5e1;border-radius:8px;padding:8px 10px;margin:6px 0;word-break:break-word}
+</style></head>
+<body>
+<div id="tip"></div>
+<header><div class="wrap"><h1>华南新元古代古地磁极 · 三峡地区 30° 逆时针旋转校正版</h1>
+<p>筛选后的 13 个极：寒武纪仅保留 Yang et al. (2004) 的 GS 极，剔除 Zhong et al. 的 3 个 Ediacaran 陡山沱极。黄陵背斜/三峡地区 4 个极（XFD、下莲沱、上莲沱 LTM2、南沱 NT）绕采样点施加 <b style="color:#fff">30° 逆时针</b>垂轴旋转，以恢复早三叠世以来约 30° 顺时针局部旋转之前的原始极位。依据 Yang et al. (in prep.) revised manuscript。</p></div></header>
+<div class="wrap">
+<div class="card">
+  <div class="toolbar">
+    <label>坐标模式</label>
+    <div class="seg" id="modeSeg">
+      <button data-mode="reported" class="active">报告坐标（球面原位）</button>
+      <button data-mode="recon">板块重建坐标</button>
+    </div>
+    <label>30° 旋转校正</label>
+    <div class="seg" id="corrSeg">
+      <button data-corr="rot" class="active">校正后（默认）</button>
+      <button data-corr="both">前后对比</button>
+      <button data-corr="raw">校正前</button>
+    </div>
+    <label>年龄 <span id="ageLabel">全部</span></label>
+    <input type="range" id="ageSlider" min="490" max="840" value="840" step="1">
+    <button id="focusFjs">定位 831 Ma 极</button>
+    <button id="resetView">复位视角</button>
+    <button id="spinBtn">自动旋转</button>
+  </div>
+  <div id="globeBox">
+    <svg id="globe" width="620" height="620"></svg>
+    <div id="side">
+      <div class="stat">
+        <div><b id="sCount">13</b><span>极总数</span></div>
+        <div><b id="sShown">12</b><span>当前显示</span></div>
+        <div><b id="sGrade">—</b><span>A 级极</span></div>
+        <div><b id="sRot">4</b><span>已做 30° 校正</span></div>
+        <div><b>831.5–510</b><span>年龄跨度 Ma</span></div>
+      </div>
+      <div id="detail"><h3>操作说明</h3>
+        <p style="color:#475569">拖动球体旋转视角，滚轮缩放。<b>鼠标悬停</b>看时代与文献，<b>点击</b>看完整信息（含 DOI）。<b>点击表格行</b>把极转到球面正中。<br>
+        <b>红色轮廓</b>为华南板块（plate 602）；彩色半透明圈为 <b>A95 置信圆</b>。<b>灰色空心点 + 虚线</b>表示该极 30° 校正前的位置。</p>
+        <div class="note" id="rotNote"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="warn" id="frameNote"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>古地磁极数据表 <span style="font-size:13px;font-weight:400;color:#64748b">（点击表头排序）</span></h2>
+  <div class="tw"><table id="poleTable">
+    <thead><tr>
+      <th data-k="code">代号</th><th data-k="unit">岩石单元</th><th>地质时代</th><th data-k="age">年龄 Ma</th>
+      <th data-k="plat">原始 PLAT/PLON</th><th data-k="rot_plat">校正后 PLAT/PLON</th>
+      <th data-k="a95">A95 / dp–dm</th><th data-k="inc_corr">倾角矫正状态</th>
+      <th data-k="grade">级</th><th data-k="reference">文献</th><th data-k="doi">DOI</th>
+    </tr></thead><tbody></tbody>
+  </table></div>
+  <div class="note" id="tableNote"></div>
+</div>
+
+<div class="card">
+  <h2>来源与数据处理</h2>
+  <div id="sources" style="font-size:13px"></div>
+</div>
+</div>
+<script>
+const DATA = __DATA__;
+const META = __META__;
+const POLES = DATA.poles;
+const ROT = META.rotation || {};
+let mode='reported', corr='rot', maxAge=840, sortKey='age', sortDir=1, spin=false;
+const isRot = r => !!r.rotated;
+
+// ICS 2023 国际年代地层表界线（纪级）
+function periodOf(age){
+  if(age>=720)  return {en:'Tonian',zh:'拉伸纪',range:'1000–720 Ma'};
+  if(age>=635)  return {en:'Cryogenian',zh:'成冰纪',range:'720–635 Ma'};
+  if(age>=538.8)return {en:'Ediacaran',zh:'埃迪卡拉纪',range:'635–538.8 Ma'};
+  if(age>=485.4)return {en:'Cambrian',zh:'寒武纪',range:'538.8–485.4 Ma'};
+  return {en:'—',zh:'其他',range:'—'};
+}
+const periodLabel = a => {const p=periodOf(a);return `${p.en}（${p.zh}）`;};
+// A95 是 95% 置信圆半径；dp/dm 是 95% 置信椭圆的两条半轴（不是两个圆）
+function errText(r){
+  if(r.a95!=null) return r.a95+'° (A95 置信圆)';
+  if(r.dp!=null&&r.dm!=null) return `dp ${r.dp}° / dm ${r.dm}° (95% 置信椭圆半轴)`;
+  if(r.dm!=null) return `dm ${r.dm}° (椭圆半轴)`;
+  if(r.dp!=null) return `dp ${r.dp}° (椭圆半轴)`;
+  return '原文未提供';
+}
+const errCell = r => r.a95!=null ? String(r.a95) : (r.dp!=null||r.dm!=null ? `dp${r.dp??'—'}/dm${r.dm??'—'}` : '—');
+
+const colorOf = r => {
+  if(r.grade==='A') return '#dc2626';
+  if(r.grade==='B') return '#2563eb';
+  if(r.grade==='C') return '#94a3b8';
+  return '#0f766e';
+};
+const corrClass = c => c.startsWith('f0.6')?'b-f':(c.startsWith('EI')?'b-ei':'b-none');
+const corrText = c => c.startsWith('f0.6')?'f=0.6 → 已反算未矫正':(c.startsWith('EI')?'E–I f=0.78（仅矫正版）':'未做倾角浅化矫正');
+
+const svg=d3.select('#globe');
+const W=620,H=620,R=285;
+const projection=d3.geoOrthographic().translate([W/2,H/2]).scale(R).clipAngle(90).precision(.6);
+const path=d3.geoPath(projection);
+const graticule=d3.geoGraticule10();
+const sphere={type:'Sphere'};
+
+const gRoot=svg.append('g');
+gRoot.append('path').datum(sphere).attr('class','sphere');
+gRoot.append('path').datum(graticule).attr('class','graticule');
+const gCoast=gRoot.append('g');
+const gSC=gRoot.append('g');
+const gA95=gRoot.append('g');
+const gPole=gRoot.append('g');
+const gRaw=gRoot.append('g');   // 校正前位置（前后对比），置于极点之上以便看清
+
+// drag / zoom
+const DEFAULT_ROT=[-120,-5]; // 中心 120°E/5°N：最老 FJS 极离中心约 30°，完整落在可见半球
+let rot=DEFAULT_ROT.slice(); // [lambda, phi]
+projection.rotate(rot);
+function renderGlobe(){
+  projection.rotate(rot);
+  gRoot.select('.sphere').datum(sphere).attr('d',path);
+  gRoot.select('.graticule').datum(graticule).attr('d',path);
+  gCoast.selectAll('path').data(coastFC.features).join('path').attr('class','coast').attr('d',path);
+  gSC.selectAll('path').data(scFC.features).join('path').attr('class','sc-fill').attr('d',path);
+  drawPoles();
+}
+const drag=d3.drag().on('drag',(e)=>{
+  rot[0]+=e.dx*0.45; rot[1]-=e.dy*0.45;
+  rot[1]=Math.max(-85,Math.min(85,rot[1]));
+  projection.rotate(rot);renderGlobe();
+});
+svg.call(drag);
+svg.on('wheel',(e)=>{e.preventDefault(); const k=e.deltaY>0?0.92:1.08;
+  let s=projection.scale()*k; if(s<180)s=180;if(s>900)s=900;projection.scale(s);renderGlobe();},{passive:false});
+
+let coastFC,scFC;
+function setGeometry(){
+  if(mode==='reported'){
+    coastFC=META.coast_present; scFC=META.sc_present;
+  }else{
+    // pick the nearest available reconstruction snapshot at or older than maxAge
+    const keys=Object.keys(META.coast_recon||{}).map(Number).sort((a,b)=>b-a);
+    let k=keys.find(a=>a<=maxAge);
+    if(k==null) k=keys[keys.length-1];
+    const key=String(k);
+    coastFC=META.coast_recon[key]||META.coast_present;
+    scFC=META.sc_recon[key]||META.sc_present;
+  }
+}
+// 主显示坐标：'rot' 与 'both' 都用 30° 校正后坐标；'raw' 用原始发表坐标。
+// 关键：'both' 必须也用校正后坐标，否则彩色实心点与灰色空心点（校正前）重合，
+// 连线的长度为 0，看起来就像「前后对比没效果」。
+function useRotCoords(){return (corr==='rot'||corr==='both');}
+function getCoords(r){
+  const useRot = useRotCoords() && isRot(r);
+  return mode==='reported'
+    ? (useRot?[r.rot_plon,r.rot_plat]:[r.plon,r.plat])
+    : (useRot?[r.recon_rot_lon,r.recon_rot_lat]:[r.recon_lon,r.recon_lat]);
+}
+// 置信椭圆同样要跟随极：报告/重建 × 校正前/校正后 共四套环
+function ellipseRing(r){
+  if(!r.err_ellipse) return null;
+  const useRot = useRotCoords() && isRot(r);
+  if(mode==='reported') return useRot?(r.err_ellipse_rot||r.err_ellipse):r.err_ellipse;
+  return useRot?(r.err_ellipse_rot_recon||r.err_ellipse_recon):r.err_ellipse_recon;
+}
+// 校正前坐标（用于前后对比的灰色空心点 / 连线）
+function getRawCoords(r){
+  return mode==='reported'
+    ? [r.plon,r.plat]
+    : [r.recon_lon,r.recon_lat];
+}
+// A95 用 d3.geoCircle 生成球面真实圆后投影：球体边缘不发生平面圆变形，背面自动裁剪
+// 注意 precision 是球面面积（steradians），不是度数：0.5 → 约 721 个采样点；
+// 之前误用 72 只生成 6 个点，圆被画成五/六边形。
+function a95Path(g,coord,a95,color,dashed,fillOp){
+  if(a95==null||!isFinite(a95)||a95<=0||a95>=180)return;
+  const geo=d3.geoCircle().center(coord).radius(a95).precision(0.5)();
+  g.append('path').datum(geo).attr('class','a95').attr('d',path)
+    .attr('stroke',color).attr('stroke-opacity',dashed?.9:.62)
+    .attr('stroke-width',dashed?1.5:1.1)
+    .attr('stroke-dasharray',dashed?'4 3':null)
+    .attr('fill',color).attr('fill-opacity',fillOp==null?.07:fillOp);
+}
+function drawPoles(){
+  const vis=POLES.filter(r=>r.age<=maxAge);
+  const ctr=projection.invert([W/2,H/2]);
+  gA95.selectAll('*').remove();
+  // 有 A95 画 95% 置信圆；仅有 dp/dm 画一个 95% 置信椭圆（两半轴 dp / dm）
+  vis.forEach(r=>{
+    const col=colorOf(r);
+    const ring=ellipseRing(r);
+    if(ring){
+      gA95.append('path').datum({type:'LineString',coordinates:ring})
+        .attr('class','a95').attr('d',path)
+        .attr('stroke',col).attr('stroke-opacity',.78).attr('stroke-width',1.2)
+        .attr('fill',col).attr('fill-opacity',.07);
+    }else if(r.a95!=null){
+      a95Path(gA95,getCoords(r),r.a95,col,false,.07);
+    }
+  });
+  // 前后对比：校正前位置画灰色空心点 + 到校正后位置的大圆虚线（画在上层 gRaw）
+  gRaw.selectAll('*').remove();
+  if(corr==='both'){
+    vis.filter(isRot).forEach(r=>{
+      const raw=getRawCoords(r), cur=getCoords(r);
+      gRaw.append('path').datum({type:'LineString',coordinates:[raw,cur]})
+        .attr('d',path).attr('fill','none').attr('stroke','#334155')
+        .attr('stroke-width',2).attr('stroke-dasharray','5 3').attr('stroke-opacity',.9);
+      const p=projection(raw);
+      if(p&&visible(raw,ctr)) gRaw.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',6)
+        .attr('fill','#fff').attr('stroke','#334155').attr('stroke-width',2.5);
+    });
+  }
+  gPole.selectAll('circle').data(vis,d=>d.code).join('circle')
+    .attr('class','pole')
+    .attr('cx',r=>{const p=projection(getCoords(r));return p?p[0]:-100;})
+    .attr('cy',r=>{const p=projection(getCoords(r));return p?p[1]:-100;})
+    .attr('r',r=>corr==='both'&&isRot(r)?6:5.5)
+    .attr('fill',colorOf)
+    .attr('opacity',r=>visible(getCoords(r),ctr)?1:0)
+    .on('click',(e,r)=>{e.stopPropagation();showDetail(r);d3.select('#tip').style('display','none');})
+    .on('mouseover',(e,r)=>showTip(e,r))
+    .on('mousemove',e=>moveTip(e))
+    .on('mouseout',()=>d3.select('#tip').style('display','none'));
+}
+function showTip(e,r){
+  const pr=periodOf(r.age);
+  d3.select('#tip').style('display','block')
+    .html(`<b>${r.code}</b> · ${r.unit}<br>时代：${pr.en}（${pr.zh}） · ${r.age} Ma<br>`
+      +(isRot(r)?`<b style="color:#86efac">已做 30° 逆时针校正</b>：${r.rot_plat}°N/${r.rot_plon}°E<br>`:'未做旋转校正<br>')
+      +`误差：${errText(r)}<br>文献：${r.reference}`);
+  moveTip(e);
+}
+function moveTip(e){
+  d3.select('#tip').style('left',Math.max(6,Math.min(e.clientX+16,window.innerWidth-330))+'px')
+    .style('top',Math.max(6,Math.min(e.clientY+14,window.innerHeight-115))+'px');
+}
+function visible(coord,center){
+  const λ1=coord[0]*Math.PI/180,φ1=coord[1]*Math.PI/180;
+  const λ0=center[0]*Math.PI/180,φ0=center[1]*Math.PI/180;
+  const c=Math.sin(φ0)*Math.sin(φ1)+Math.cos(φ0)*Math.cos(φ1)*Math.cos(λ1-λ0);
+  return c>0;
+}
+// 把某个极转到球面正中心（报告坐标或重建坐标，随当前模式），并展开其详情
+function focusPole(r){
+  if(!r)return;
+  if(r.age>maxAge){maxAge=Math.ceil(r.age);d3.select('#ageSlider').property('value',maxAge);updateAll();}
+  const c=getCoords(r);
+  rot=[-((c[0]+360)%360),-c[1]];
+  projection.rotate(rot);
+  renderGlobe();
+  showDetail(r);
+  d3.select('#globeBox').node().scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function showDetail(r){
+  const pr=periodOf(r.age);
+  d3.select('#detail').html(`
+    <h3>${r.code} · ${r.unit}</h3>
+    <div style="margin-bottom:8px"><span class="era-pill">${pr.en}（${pr.zh}） · ${r.age} Ma</span><span class="grade-pill">Grade ${r.grade||'—'}</span></div>
+    <div class="src">
+      <b>时代</b>：${pr.en}（${pr.zh}，${pr.range}），样品年龄 ${r.age} Ma${r.age_min?'（'+r.age_min+'–'+r.age_max+'）':''}<br>
+      <b>文献出处</b>：${r.reference}${r.doi?`<br><b>DOI</b>：<a href="https://doi.org/${r.doi}" target="_blank">${r.doi}</a>`:'<br><b>DOI</b>：原文未提供'}
+    </div>
+    ${isRot(r)?`<div class="src" style="border-color:#86efac;background:#f0fdf4">
+      <b>30° 逆时针旋转校正</b>：${r.plat}°N/${r.plon}°E → <b>${r.rot_plat}°N/${r.rot_plon}°E</b><br>
+      <b>欧拉极</b>：${ROT.euler_site?ROT.euler_site.lat+'°N / '+ROT.euler_site.lon+'°E（黄陵背斜采样区）':''}，角度 +30°（pygplates，绕采样点逆时针）<br>
+      <span style="color:#64748b">${r.rot_label||''}。恢复早三叠世以来约 30° 顺时针局部旋转之前的原始极位；极到采样点角距守恒。</span>
+    </div>`:'<div class="note" style="margin:0 0 6px">该极不在三峡局部旋转区，未做 30° 校正。</div>'}
+    <div class="kv">
+      <span>原始 PLAT/PLON</span><span>${r.plat}°N, ${r.plon}°E</span>
+      <span>校正后 PLAT/PLON</span><span>${isRot(r)?r.rot_plat+'°N, '+r.rot_plon+'°E':'—（未校正）'}</span>
+      <span>重建坐标</span><span>${mode==='reported'?'（切到板块重建模式显示）':(isRot(r)?r.recon_rot_lat+'°N, '+r.recon_rot_lon+'°E（校正后，t='+r.recon_age+'）':r.recon_lat+'°N, '+r.recon_lon+'°E（t='+r.recon_age+'）')}</span>
+      ${r.plat_corr!=null?`<span>倾角浅化矫正版</span><span>${r.plat_corr}°N, ${r.plon_corr}°E</span>`:''}
+      <span>误差范围</span><span>${errText(r)}</span>
+      ${r.dp!=null?`<span>dp / dm</span><span>${r.dp}° / ${r.dm}°（95% 置信椭圆半轴：短轴沿 site→pole 大圆，长轴垂直）</span>`:''}
+      ${r.site_note?`<span>椭圆取向</span><span style="color:#64748b">${r.site_note}</span>`:''}
+      <span>倾角矫正</span><span><span class="badge ${corrClass(r.inc_corr)}">${corrText(r.inc_corr)}</span></span>
+      <span>来源表</span><span>${r.table||'—'}</span>
+    </div>
+    <div class="note">${r.notes}</div>`);
+}
+function renderTable(){
+  const rows=POLES.slice().sort((a,b)=>{
+    let x=a[sortKey],y=b[sortKey];
+    if(typeof x==='string')return x.localeCompare(y)*sortDir;
+    return (x-y)*sortDir;
+  });
+  d3.select('#poleTable tbody').selectAll('tr').data(rows,d=>d.code).join('tr')
+    .html(r=>`<tr>
+      <td><b>${r.code}</b></td><td>${r.unit}</td><td>${periodLabel(r.age)}</td><td>${r.age}</td>
+      <td>${r.plat}, ${r.plon}</td>
+      <td>${isRot(r)?`<b style="color:#15803d">${r.rot_plat}, ${r.rot_plon}</b>`:'<span style="color:#94a3b8">—</span>'}</td>
+      <td>${errCell(r)}</td>
+      <td><span class="badge ${corrClass(r.inc_corr)}">${corrText(r.inc_corr)}</span></td>
+      <td>${r.grade||'—'}</td><td>${r.reference}</td>
+      <td>${r.doi?`<a href="https://doi.org/${r.doi}" target="_blank">${r.doi}</a>`:'—'}</td>
+    </tr>`)
+    .on('click',(e,r)=>{if(e.target.closest('a'))return;focusPole(r);});
+}
+function updateStats(){
+  const vis=POLES.filter(r=>r.age<=maxAge);
+  d3.select('#sCount').text(POLES.length);
+  d3.select('#sShown').text(vis.length);
+  d3.select('#sGrade').text(vis.filter(r=>r.grade==='A').length);
+  d3.select('#sRot').text(vis.filter(isRot).length);
+  d3.select('#ageLabel').text(maxAge>=840?'全部':'≤ '+maxAge+' Ma');
+  d3.select('#frameNote').html(mode==='recon'
+    ?'<b>重建模式：</b>每个极随华南板块 (602) 按 Li et al. (2023) 重建至其自身年龄；校正后的极先做 30° 垂轴校正、再做板块重建。海岸线为滑块时刻的参考背景；模型下限 540 Ma，更老的极钳制在 540 Ma 快照。'
+    :'<b>报告坐标模式：</b>极按发表坐标（或 30° 校正后坐标）直接投影到现代地理球面，这是古地磁极的标准表示。');
+}
+function updateAll(){setGeometry();renderGlobe();updateStats();}
+
+d3.selectAll('#modeSeg button').on('click',function(){
+  d3.selectAll('#modeSeg button').classed('active',false);d3.select(this).classed('active',true);
+  mode=this.dataset.mode;updateAll();
+});
+d3.selectAll('#corrSeg button').on('click',function(){
+  d3.selectAll('#corrSeg button').classed('active',false);d3.select(this).classed('active',true);
+  corr=this.dataset.corr;updateAll();updateTableNote();
+});
+function updateTableNote(){
+  d3.select('#tableNote').html(corr==='both'
+    ?'「前后对比」模式：<b>彩色实心点 + 彩色半透明圈</b>为 30° 校正后位置及 A95 置信圈；<b>灰色空心点 + 灰色虚线</b>为校正前的发表位置，连线为球面大圆。未受三峡局部旋转影响的 9 个极两版重合，不画连线。'
+    :corr==='raw'
+    ?'「校正前」模式：所有极按发表坐标显示。三峡 4 个极显示的是未扣除约 30° 顺时针局部旋转的发表位置。'
+    :'「校正后」模式（默认）：三峡 4 个极（XFD、下莲沱、上莲沱 LTM2、南沱 NT）已绕黄陵背斜采样点施加 30° 逆时针垂轴旋转；其余 9 个极保持发表坐标。A95 置信圈随校正后的极移动，半径不变（垂轴旋转不改倾角、不改误差量级）。');
+}
+d3.select('#ageSlider').on('input',function(){maxAge=+this.value;updateAll();});
+d3.select('#resetView').on('click',()=>{rot=DEFAULT_ROT.slice();projection.scale(R);renderGlobe();});
+d3.select('#focusFjs').on('click',()=>focusPole(POLES.find(r=>r.code==='SC23')));
+d3.select('#spinBtn').on('click',function(){spin=!spin;d3.select(this).classed('active',spin);
+  if(spin){const t=d3.timer(el=>{if(!spin){t.stop();return;}rot[0]+=el*0.006;projection.rotate(rot);renderGlobe();});}});
+d3.selectAll('#poleTable th').on('click',function(){
+  const k=this.dataset.k; if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1;}renderTable();
+});
+
+// legend
+const legendData=[{c:'#dc2626',t:'A 级极'},{c:'#2563eb',t:'B 级极'},{c:'#94a3b8',t:'C 级极'},{c:'#fff',t:'校正前位置（前后对比）'},{c:'#b91c1c',t:'华南板块 (602)'},{c:'#94a3b8',t:'A95 圆 / dp–dm 置信椭圆'}];
+d3.select('#legend').selectAll('span').data(legendData).join('span')
+  .html(d=>`<span><i style="background:${d.c}"></i>${d.t}</span>`);
+
+// sources
+d3.select('#sources').html(META.sources_html);
+
+d3.select('#rotNote').html(`<b>旋转校正依据</b>：${ROT.reference||'Yang et al. (in prep.)'}。
+  黄陵背斜南部自早三叠世以来经历约 30° 顺时针垂轴旋转（嘉陵江组给出 25.8±6.8° / 25.0±6.3°；五渡河断层附近 26.1±9.7° / 25.2±9.4°），故将相关极绕采样点（${ROT.euler_site?ROT.euler_site.lat+'°N/'+ROT.euler_site.lon+'°E':''}）施加 +30°（逆时针）恢复原始极位。
+  校正后 LTM2 与 NT 极分离，支持成冰纪存在显著板块运动；与澳洲 750 Ma MDS、635 Ma Nu 及中寒武世极重建后重叠，支持长期 SCB–Australia 连接。`);
+renderTable();
+updateTableNote();
+updateAll();
+</script>
+</body></html>
