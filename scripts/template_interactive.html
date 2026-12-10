@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>华南新元古代古地磁极 · 多组局部旋转校正（可编辑重建版）</title>
 <script src="__D3__"></script>
 <style>
@@ -113,6 +114,29 @@ a{color:#1d4ed8}
 .lat-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#334155;margin:4px 0 8px;align-items:center}
 .lat-legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
 .lat-legend b{font-weight:600;color:var(--navy)}
+/* ---- ⑤ user-supplied poles ---- */
+#customCard{border-left:5px solid #e11d48}
+.cform{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:9px 12px;align-items:end}
+.cform .f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cform .f label{font-size:11px;color:#475569;font-weight:600;white-space:nowrap}
+.cform .f label i{color:#e11d48;font-style:normal}
+.cform input,.cform select,.cform textarea{width:100%;padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;font-family:ui-monospace,Menlo,monospace;background:#fff}
+.cform textarea{font-family:inherit;resize:vertical;min-height:34px}
+.cform .wide{grid-column:span 2}
+.cform .full{grid-column:1/-1}
+.cform .chkline{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:11.5px;color:#334155}
+.cform .chkline label{display:inline-flex;gap:5px;align-items:center;font-weight:500}
+.cform input[type=checkbox]{width:auto;padding:0;border:0;accent-color:#e11d48}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.cbar .btn{padding:6px 11px}
+.cmsg{font-size:12px;margin-top:9px;min-height:18px;line-height:1.6}
+.cmsg.ok{color:#15803d}.cmsg.err{color:#b91c1c}
+#customTable td,#customTable th{white-space:nowrap}
+#customTable td.wrapy{white-space:normal;min-width:180px}
+.chip{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:700;background:#fff1f2;color:#be123c}
+.paste{width:100%;min-height:88px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:11.5px ui-monospace,Menlo,monospace;resize:vertical}
+@media(max-width:1100px){.cform{grid-template-columns:repeat(3,minmax(150px,1fr))}}
+@media(max-width:720px){.cform{grid-template-columns:repeat(2,minmax(140px,1fr))}}
 </style></head>
 <body>
 <div id="tip"></div>
@@ -122,7 +146,8 @@ a{color:#1d4ed8}
   <b>共删除 9 条重复</b>（与 SC 编号重复 7 条 + B/C 完全重叠 2 条）；<b>寒武纪底界（538.8 Ma）之前的 14 个极统一取对跖极性、全部置于南半球（古纬度为南纬）</b>，可在 ① 关闭该约定对照。
   <b>DSTM3 已加入并参与默认 R1（三峡 30°）校正</b>；<b>南沱组 NT（SC10）不旋转</b>。<b>② 面板可建立多个独立旋转组</b>（各有自己的 Euler 极、角度与参与极集），
   三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极在每组里都可勾选（默认仅 R1 的 __NDEF__ 极）：<b>不同的极可以经历不同的旋转，各组结果按组色同时展示在图上</b>；一个极被多组勾选则按 R1→R2… 顺序叠加。
-  球面极、各组 Euler 轴、误差圈、分段前后对比连线与<b>古纬度曲线</b>全部按当前各组参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。</p>
+  球面极、各组 Euler 轴、误差圈、分段前后对比连线与<b>古纬度曲线</b>全部按当前各组参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。
+  <b>⑤ 面板可添加你自己的新古地磁极</b>：自定义极与内置极<b>完全同权</b>——可参与任意旋转组、极性约定、板块旋转、误差圈、古纬度曲线、表格排序与全部下载，数据只保存在本机浏览器。</p>
 </div></header>
 <div class="wrap">
 
@@ -143,6 +168,7 @@ a{color:#1d4ed8}
         <label class="chk"><input type="checkbox" data-series="manuscript" checked>A 本稿表 1</label>
         <label class="chk"><input type="checkbox" data-series="qr" checked>B 自建 Q-R 表</label>
         <label class="chk"><input type="checkbox" data-series="huang" checked>C Huang 2018（O–T）</label>
+        <label class="chk"><input type="checkbox" data-series="custom" checked>D 我的数据 <span id="customSeriesNote" style="color:#94a3b8;font-weight:400">（0）</span></label>
       </div>
       <div class="row"><label>极性约定</label>
         <label class="chk"><input type="checkbox" id="southPreC" checked>寒武纪前（≥538.8 Ma）统一南半球 · 对跖极性</label>
@@ -196,7 +222,8 @@ a{color:#1d4ed8}
       球面左上角列出各组参数、球面上标出各组 Euler 轴。一个极若被多组勾选，按 <b>R1 → R2 → …</b> 顺序<b>依次叠加</b>旋转（罗德里格复合），
       该极用虚线外环标出、前后对比连线按各段组色分步绘制。
       <b>三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极</b>（A __NPRE_A__ + B __NPRE_B__ + C __NPRE_C__）在每组里都可勾选；三叠纪的 __NTRI__ 个极不列入。
-      默认仍是 R1（论文 30°）单组、勾选 SC02 / SC08 / SC09 / DSTM3，SC10（NT）不参与。把 B / C 极勾上属<b>敏感性检验</b>，不代表认为它们确实发生过该旋转。</div>
+      默认仍是 R1（论文 30°）单组、勾选 SC02 / SC08 / SC09 / DSTM3，SC10（NT）不参与。把 B / C 极勾上属<b>敏感性检验</b>，不代表认为它们确实发生过该旋转。
+      <span id="candDyn"></span></div>
     </div>
 
     <!-- 板块旋转 + 下载 -->
@@ -222,9 +249,80 @@ a{color:#1d4ed8}
         <button class="btn dl" id="dlJSON">下载 JSON（含参数）</button>
       </div>
       <div class="hint">导出的是<b>当前视角、当前参数、当前标签开关</b>下球面显示的内容：SVG/PNG 为图件，CSV/JSON 为当前可见极的坐标与所选参数，可直接复现。</div>
-      <div class="row" style="margin-top:10px"><button class="btn primary" id="restoreAll">全部参数恢复默认</button></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="restoreAll">全部参数恢复默认</button>
+        <button class="btn" id="goCustom">＋ 添加我的极数据</button>
+      </div>
+      <div class="hint">「全部参数恢复默认」只重置显示 / 旋转 / 极性 / 参考点等参数，<b>不会删除 ⑤ 面板里你添加的极</b>（但会恢复默认 R1 单组，各组里对自定义极的勾选需重新勾）；自定义极请在 ⑤ 面板单独删除或清空。</div>
     </div>
   </div>
+</div>
+
+<!-- ⑤ user-supplied poles ------------------------------------------------->
+<div class="card" id="customCard">
+  <h2>⑤ 添加我的古地磁极数据 <span style="font-size:12px;font-weight:400;color:#64748b">（与内置极完全同权：旋转组 / 极性 / 板块旋转 / 误差圈 / 古纬度曲线 / 表格 / 全部下载）</span></h2>
+  <details id="cFormWrap" open>
+    <summary style="font-size:13px">添加 / 编辑一个极（点此收起或展开表单）</summary>
+    <div class="cform" style="margin-top:11px">
+      <div class="f"><label>编号 / Code <i>*</i></label><input id="cCode" maxlength="24" placeholder="MY01"></div>
+      <div class="f"><label>岩石单元</label><input id="cUnit" placeholder="如 陡山沱组三段"></div>
+      <div class="f"><label>年龄 Ma <i>*</i></label><input id="cAge" type="number" step="0.1" placeholder="600"></div>
+      <div class="f"><label>年龄下限 Ma</label><input id="cAgeMin" type="number" step="0.1"></div>
+      <div class="f"><label>年龄上限 Ma</label><input id="cAgeMax" type="number" step="0.1"></div>
+
+      <div class="f"><label>PLAT (°) <i>*</i></label><input id="cPlat" type="number" step="0.001" placeholder="-90 ~ 90"></div>
+      <div class="f"><label>PLON (°) <i>*</i></label><input id="cPlon" type="number" step="0.001" placeholder="0 ~ 360"></div>
+      <div class="f"><label>误差类型</label><select id="cErrMode">
+        <option value="circle">A95 置信圆</option><option value="dpdm">dp / dm 置信椭圆</option><option value="none">未给误差</option>
+      </select></div>
+      <div class="f"><label>A95 (°)</label><input id="cA95" type="number" step="0.1" placeholder="如 8.5"></div>
+      <div class="f"><label>dp (°)</label><input id="cDp" type="number" step="0.1"></div>
+
+      <div class="f"><label>dm (°)</label><input id="cDm" type="number" step="0.1"></div>
+      <div class="f"><label>采样点纬度 (°) 可选</label><input id="cSlat" type="number" step="0.001" placeholder="默认 29.58"></div>
+      <div class="f"><label>采样点经度 (°) 可选</label><input id="cSlon" type="number" step="0.001" placeholder="默认 106.56"></div>
+      <div class="f"><label>作者 / 年份</label><input id="cAuthor" placeholder="如 Zhang et al., 2025"></div>
+      <div class="f"><label>文献出处</label><input id="cRef" placeholder="完整引用"></div>
+
+      <div class="f"><label>DOI</label><input id="cDoi" placeholder="10.xxxx/xxxxx"></div>
+      <div class="f"><label>倾角校正状态</label><input id="cInc" placeholder="如 已做倾斜校正"></div>
+      <div class="f"><label>加入旋转组</label><select id="cGroup"></select></div>
+      <div class="f wide"><label>备注（可选）</label><textarea id="cNotes" placeholder="采样位置、Q 值、筛选理由等"></textarea></div>
+
+      <div class="f full">
+        <div class="chkline"><label><input type="checkbox" id="cFlip" checked> ≥538.8 Ma 时并入「前寒武统一南半球」对跖约定（与内置 14 个极同一判定：按默认参考点 29.58°N/106.56°E 下古纬度为北纬则取对跖）</label></div>
+        <div class="cmsg" id="cMsg">填写带 <i style="color:#e11d48">*</i> 的四项即可添加一个极；误差与采样点可选。</div>
+      </div>
+    </div>
+    <div class="cbar">
+      <button class="btn primary" id="cSubmit">＋ 添加这个极</button>
+      <button class="btn" id="cCancelEdit" style="display:none">取消编辑</button>
+      <button class="btn" id="cClearFormBtn">清空表单</button>
+      <button class="btn dl" id="cExportBtn">导出我的极 JSON</button>
+      <button class="btn" id="cImportBtn">导入 JSON</button>
+      <input type="file" id="cImportFile" accept=".json,application/json" style="display:none">
+      <button class="btn" id="cClearAll">清空我的全部极</button>
+      <span id="cCount" style="font-size:12px;color:#64748b"></span>
+    </div>
+    <details style="margin-top:10px">
+      <summary>批量粘贴 CSV（可选）</summary>
+      <div class="hint">表头行必填 <code>code,age,plat,plon</code>，可选 <code>unit,age_min,age_max,a95,dp,dm,slat,slon,author,reference,doi,inc_corr,notes,flip</code>（<code>flip</code> 写 0/1）。一次可粘贴多行，编号冲突的行会跳过并在结果里列出。</div>
+      <textarea class="paste" id="cPaste" placeholder="code,age,plat,plon,a95,unit,author,reference&#10;MY01,600,25.3,188.4,7.2,陡山沱三段,Zhang et al. 2025,..."></textarea>
+      <div class="cbar"><button class="btn" id="cPasteBtn">批量导入粘贴内容</button></div>
+    </details>
+  </details>
+  <div class="hint" style="margin-top:10px">
+    <b>规则</b>：① 年龄需在 <b>200–832 Ma</b>（古纬度横轴绘图域，超出会落在坐标区外）；PLON 自动归一到 0–360°。
+    ② 误差选「A95 圆」填 A95，选「dp/dm 椭圆」填 dp 与 dm（椭圆取向用采样点；未填采样点则用默认参考点）。
+    ③ <b>≥251.9 Ma 的自定义极会自动进入 ② 每个旋转组的 D 分组候选</b>，可勾选参与任意组、多组叠加；三叠纪及更年轻的极只参与板块旋转、极性约定与曲线。
+    ④ 切到「Li 2023 重建」基准时，自定义极没有预计算快照，按 DSTM3 / B / C 的同样规则保留发表坐标。
+    ⑤ 数据<b>只存在本机浏览器 localStorage</b>，不上传、不写入仓库内置数据；「全部参数恢复默认」不会删除它们。
+    ⑥ 导出的 CSV / JSON 中自定义极以 <code>data_origin = user</code> 标记，可与内置极区分。
+  </div>
+  <div class="tw" style="max-height:250px;margin-top:11px"><table id="customTable"><thead><tr>
+    <th>编号</th><th>岩石单元</th><th>年龄 Ma</th><th>PLAT / PLON</th><th>误差</th><th>极性</th><th>当前旋转组</th><th>操作</th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="note" id="customEmpty">当前没有自定义极；在上方表单添加，或导入之前导出的 JSON。</div>
 </div>
 
 <div class="card">
@@ -238,6 +336,7 @@ a{color:#1d4ed8}
         <div><b id="sRot">4</b><span>参与局部校正</span></div>
         <div><b id="sMean">—</b><span>平均位移 °</span></div>
         <div><b id="sMax">—</b><span>最大位移 °</span></div>
+        <div><b id="sCustom">0</b><span>我的极（⑤）</span></div>
       </div>
       <div id="detail"><h3>操作说明</h3>
         <p style="color:#475569;margin:0 0 8px">左侧三组参数可实时改变球面重建结果：<b>②</b> 可建多个旋转组，各组独立设 Euler 极/角度/参与极，<b>③</b> 给板块整体旋转参数，<b>①</b> 控制图上标签与前后对比。<br>
@@ -250,6 +349,7 @@ a{color:#1d4ed8}
         <span><i style="background:#1d4ed8"></i>A 本稿表 1（未参与校正）</span>
         <span><i style="background:#0f766e"></i>B 自建 Q-R 表·华南</span>
         <span><i style="background:#7c3aed"></i>C Huang 2018 表 1（O–T）</span>
+        <span><i style="background:#e11d48"></i>D 我的数据（⑤ 添加，黑描边大点）</span>
         <span><i style="background:#fff;border:2px solid #475569"></i>校正前位置</span>
         <span><i style="background:#c0392b;opacity:.35"></i>华南板块轮廓 (602)</span>
         <span><i style="background:#94a3b8;opacity:.5"></i>A95 圆 / dp–dm 椭圆</span>
@@ -280,7 +380,7 @@ a{color:#1d4ed8}
 </div>
 
 <div class="card">
-  <h2>当前参数下的古地磁极数据 <span style="font-size:12px;font-weight:400;color:#64748b">（点击表头排序，点击行定位）</span></h2>
+  <h2>当前参数下的古地磁极数据 <span style="font-size:12px;font-weight:400;color:#64748b">（点击表头排序，点击行定位；含 ⑤ 自定义极，导出里以 data_origin 区分）</span></h2>
   <div class="tw"><table id="poleTable"><thead><tr>
     <th data-k="code">编号</th><th data-k="series">系列</th><th data-k="unit">岩石单元</th><th data-k="age">年龄 Ma</th><th data-k="author">作者</th>
     <th>发表 PLAT/PLON（原报告）</th><th>极性</th><th>校正前（当前基准）</th><th data-k="curLat">当前 PLAT/PLON</th>
@@ -298,14 +398,25 @@ a{color:#1d4ed8}
 <script>
 "use strict";
 const DATA = __DATA__;
-const POLES = DATA.poles;
-const SITES = DATA.sites;
+/* POLES is a MUTABLE array: ⑤ appends user-supplied poles to it at runtime.
+   Every existing operation (globe, error rings, rotation groups, palaeolatitude
+   curve, table, details, stats, CSV/JSON downloads) reads POLES directly, so a
+   user pole automatically gets the exact same treatment as a built-in one. */
+const POLES = DATA.poles.slice();
+const SITES = DATA.sites;                 // sampling sites; user poles add entries here
 const DEF = DATA.rotation_default;
 const PDE = DATA.plate_default;
 const SM = DATA.series_meta;
+/* ⑤ "my data" is a fourth, dynamically populated series.  It is absent from
+   the published dataset, so with no user poles it contributes 0 points and the
+   default 58-pole baseline is bit-for-bit unchanged. */
+SM.custom = SM.custom || {name:'我的数据', color:'#e11d48', shape:'star'};
 const REF = {lat:DATA.reference_point.lat, lon:DATA.reference_point.lon};
 const LATD = DATA.lat_domain;
-const SERIES_NAMES = {manuscript:'A 本稿表 1', qr:'B 自建 Q-R 表', huang:'C Huang 2018（O–T）'};
+const SERIES_NAMES = {manuscript:'A 本稿表 1', qr:'B 自建 Q-R 表',
+                      huang:'C Huang 2018（O–T）', custom:'D 我的数据'};
+const AGE_MIN_PLOT = LATD.age_min;       // 200 Ma
+const AGE_MAX_PLOT = LATD.age_max;       // 832 Ma (palaeolatitude chart domain)
 
 const CAMB = DATA.cambrian_base;              // Cambrian base, 538.8 Ma
 
@@ -340,7 +451,7 @@ const state = {
   showAxes:true,
   plate:{lat:PDE.lat, lon:PDE.lon, angle:PDE.angle, enabled:PDE.enabled},
   labels:{code:true,age:false,author:false,unit:false,err:false,lat:false},
-  series:{manuscript:true,qr:true,huang:true},
+  series:{manuscript:true,qr:true,huang:true,custom:true},
   site:{lat:REF.lat,lon:REF.lon},
   latShowErr:true, latShowLine:true,
   showErr:true, showCompare:false,
@@ -501,7 +612,10 @@ function latRows(){
 }
 function renderLatLegend(){
   d3.select('#latLegend').html(
-    Object.keys(SM).map(k=>`<span><i style="background:${SM[k].color}"></i><b>${SERIES_NAMES[k]}</b> · ${POLES.filter(p=>p.series===k).length} 极</span>`).join('')
+    Object.keys(SM).map(k=>{
+      const n=POLES.filter(p=>p.series===k).length;
+      return `<span><i style="background:${SM[k].color}"></i><b>${SERIES_NAMES[k]}</b> · ${n} 极${k==='custom'&&n===0?'（在 ⑤ 添加）':''}</span>`;
+    }).join('')
     +`<span style="color:#64748b">误差棒 = A95（或 dm）｜横轴 832 → 200 Ma｜灰带 = 无数据段</span>`
     +`<span style="color:#334155">点描边 = 局部旋转组：${groupList().map(g=>`<i style="width:9px;height:9px;border-radius:50%;background:${g.color};margin-right:4px"></i>${g.id}`).join('')||'（无启用组）'}</span>`
     +`<span style="color:#b45309">${state.southPreC?`≥${CAMB} Ma 前寒武极取对跖 → 南纬`:'前寒武保持原报告极性（北纬）'}</span>`);
@@ -575,9 +689,9 @@ function renderLatChart(){
     });
     g.append('g').selectAll('circle').data(rows).join('circle')
       .attr('class','lat-pt').attr('cx',d=>latX(d.r.age)).attr('cy',d=>latY(d.lat))
-      .attr('r',key==='huang'?3.6:4.6).attr('fill',col)
-      .style('stroke',d=>{const g=state.corr==='raw'?null:lastGroup(d.r);return g?g.color:'#fff';})
-      .style('stroke-width',d=>(state.corr==='raw'||!lastGroup(d.r))?1.1:2.1)
+      .attr('r',key==='huang'?3.6:(key==='custom'?5.6:4.6)).attr('fill',col)
+      .style('stroke',d=>{const g=state.corr==='raw'?null:lastGroup(d.r);return g?g.color:(d.r.__custom?'#0f172a':'#fff');})
+      .style('stroke-width',d=>(state.corr==='raw'||!lastGroup(d.r))?(d.r.__custom?2:1.1):2.1)
       .on('mouseover',(e,d)=>{
         d3.select('#tip').style('display','block').html(
           `<b>${d.r.code}</b> · ${d.r.unit}<br>${periodOf(d.r.age)} · ${d.r.age} Ma<br>`
@@ -637,7 +751,7 @@ function visible(coord,ctr){
 }
 function labelText(r){
   const p=[];
-  if(state.labels.code)p.push(r.code);
+  if(state.labels.code)p.push(r.__custom?'★'+r.code:r.code);
   if(state.labels.age)p.push(r.age+' Ma');
   if(state.labels.author)p.push(r.author);
   if(state.labels.unit)p.push(r.unit);
@@ -763,8 +877,10 @@ function drawPoles(){
     .attr('class','pole')
     .attr('cx',d=>{const p=projection(d.fin);return p?p[0]:-100;})
     .attr('cy',d=>{const p=projection(d.fin);return p?p[1]:-100;})
-    .attr('r',d=>cmp&&d.on?5.8:5.5)
+    .attr('r',d=>d.r.__custom?(cmp&&d.on?7.4:7.0):(cmp&&d.on?5.8:5.5))
     .attr('fill',d=>d.col)
+    .style('stroke',d=>d.r.__custom?'#0f172a':null)
+    .style('stroke-width',d=>d.r.__custom?2:null)
     .attr('opacity',d=>visible(d.fin,ctr)?1:0)
     .on('click',(e,d)=>{e.stopPropagation();showDetail(d);d3.select('#tip').style('display','none');})
     .on('mouseover',(e,d)=>showTip(e,d))
@@ -823,7 +939,7 @@ function showDetail(d){
     <h3>${r.code} · ${r.unit}</h3>
     <div style="margin-bottom:7px"><span class="pill">${periodOf(r.age)} · ${r.age} Ma</span>
       <span class="pill ${d.on?'red':'gray'}">${d.on?gs.map(g=>g.id).join('→')+' 旋转':'未参与局部旋转'}</span>
-      <span class="pill gray">${r.grade} 组</span></div>
+      ${r.__custom?'<span class="pill" style="background:#fff1f2;color:#be123c">★ 用户自定义极</span>':`<span class="pill gray">${r.grade} 组</span>`}</div>
     ${gs.length?`<div class="src"><b>局部旋转链（按组顺序叠加）</b>：<br>${gs.map((g,i)=>`<b style="color:${g.color}">${g.id}</b> ${g.name} · Euler ${f2(g.lat)}°N/${f2(g.lon)}°E，${f2(g.angle)}°，本段位移 ${f2(angDist(chain.steps[i],chain.steps[i+1]))}°`).join('<br>')}</div>`:''}
     <div class="src">
       <b>发表坐标（原报告）</b>：${llText([r.plon,r.plat])}<br>
@@ -840,7 +956,8 @@ function showDetail(d){
     </div>
     <div class="kv">
       <span>误差范围</span><span>${errText(r)}</span>
-      <span>来源表</span><span>${r.table||'—'}</span>
+      <span>来源表</span><span>${r.__custom?'⑤ 用户添加（本机浏览器 localStorage）':(r.table||'—')}</span>
+      <span>采样点</span><span>${SITES[r.code]?`${f2(SITES[r.code].lat)}°N / ${f2(SITES[r.code].lon)}°E`:'—'}</span>
       <span>作者</span><span>${r.author}</span>
     </div>
     <div class="note">${r.notes}</div>`);
@@ -863,7 +980,7 @@ function renderTable(rows){
     .html(d=>{
       const r=d.r;
       const sc=(SM[r.series]||{}).color||'#334155';
-      return `<td><b>${r.code}</b></td><td style="color:${sc}">${SERIES_NAMES[r.series]||r.series}</td><td>${r.unit}</td><td>${r.age}</td><td>${r.author}</td>
+      return `<td><b>${r.__custom?'★ ':''}${r.code}</b>${r.__custom?' <span class="chip">我的</span>':''}</td><td style="color:${sc}">${SERIES_NAMES[r.series]||r.series}</td><td>${r.unit}</td><td>${r.age}</td><td>${r.author}</td>
       <td>${f2(r.plat)}, ${f2(r.plon)}</td>
       <td>${useFlip(r)?'<b style="color:#b45309">南·对跖</b>':'<span style="color:#94a3b8">原报告</span>'}</td>
       <td>${llText(d.raw)}</td>
@@ -878,6 +995,7 @@ function renderTable(rows){
 function updateStats(rows){
   const disp=rows.filter(d=>d.on).map(d=>d.disp);
   d3.select('#sCount').text(POLES.filter(r=>seriesOn(r)).length);
+  d3.select('#sCustom').text(POLES.filter(r=>r.__custom).length);
   d3.select('#sShown').text(rows.length);
   d3.select('#sGroups').text(state.groups.length);
   d3.select('#sRot').text(rows.filter(d=>d.on).length);
@@ -905,7 +1023,7 @@ function updateNotes(){
     :'极性：全部按原报告坐标，前寒武段为北纬。';
   d3.select('#tableNote').html((state.corr==='raw'
     ?'「校正前」模式：显示全部极的校正前位置（不含各组局部旋转），参与旋转的极仍按组色标注。'
-    :'「当前 PLAT/PLON」为按左侧各组参数实时重算的结果；「古纬度」按曲线面板的参考点计算；「位移」是校正前→当前的球面大圆角距；「旋转组」列列出该极参与的所有组（多组按 R1→R2… 叠加）。默认仅 R1（论文 30°）的 SC02 / SC08 / SC09 / DSTM3 参与，SC10（NT）不参与；三叠纪之前的 A / B / C 极可在 ② 各组内勾选，未勾选者保持发表坐标（仍受板块旋转影响）。')
+    :'「当前 PLAT/PLON」为按左侧各组参数实时重算的结果；「古纬度」按曲线面板的参考点计算；「位移」是校正前→当前的球面大圆角距；「旋转组」列列出该极参与的所有组（多组按 R1→R2… 叠加）。默认仅 R1（论文 30°）的 SC02 / SC08 / SC09 / DSTM3 参与，SC10（NT）不参与；三叠纪之前的 A / B / C 极可在 ② 各组内勾选，未勾选者保持发表坐标（仍受板块旋转影响）。⑤ 面板添加的用户自定义极（★ / D 系列）按<b>完全相同</b>的链条处理，导出的 CSV / JSON 以 <code>data_origin = user</code> 标记。')
     +`<br>${polNote}`);
   // CSV ROT30 baseline check only makes sense for the single default group.
   const singleDefault=state.groups.length===1&&g0&&g0.enabled
@@ -941,6 +1059,7 @@ function refreshPoles(){
             col:colorOf(r),on:isRot(r)};
   });
   drawPoles();updateStats(rows);renderTable(rows);updateNotes();renderLatChart();
+  syncCustomUI();   // keep ⑤ panel counts / group dropdown / list in sync
 }
 function updateAll(){setGeometry();renderBase();refreshPoles();}
 
@@ -949,11 +1068,15 @@ function updateAll(){setGeometry();renderBase();refreshPoles();}
    Grouped by series inside each card so the 42 boxes stay readable
    (A14 / B6 / C22). Triassic (T1 249 Ma, T2 240 Ma) poles are absent. */
 const TRI = DATA.triassic_base;
-const CAND = POLES.filter(p=>p.age>=TRI);
+/* Recomputed whenever ⑤ adds / removes a pole, so a user pole older than the
+   Triassic immediately becomes a selectable candidate in EVERY rotation group. */
+let CAND = POLES.filter(p=>p.age>=TRI);
+function recomputeCand(){CAND=POLES.filter(p=>p.age>=TRI);}
 const CODE_GROUPS=[
   {key:'manuscript', label:()=>`A · 本稿表 1（${CAND.filter(p=>p.series==='manuscript').length} 极）`, color:SM.manuscript.color},
   {key:'qr',         label:()=>`B · 自建 Q-R 表（${CAND.filter(p=>p.series==='qr').length} 极）`, color:SM.qr.color},
-  {key:'huang',      label:()=>`C · Huang 2018 · 三叠纪前（${CAND.filter(p=>p.series==='huang').length} 极）`, color:SM.huang.color}
+  {key:'huang',      label:()=>`C · Huang 2018 · 三叠纪前（${CAND.filter(p=>p.series==='huang').length} 极）`, color:SM.huang.color},
+  {key:'custom',     label:()=>`D · 我的数据 · 三叠纪前（${CAND.filter(p=>p.series==='custom').length} 极）`, color:SM.custom.color}
 ];
 let grpOpen=new Set(['R1']);
 function updateGroupSum(card,g){
@@ -1092,7 +1215,7 @@ d3.select('#restoreAll').on('click',()=>{
   resetGroups();
   state.showAxes=true;
   state.plate={lat:PDE.lat,lon:PDE.lon,angle:PDE.angle,enabled:false};
-  state.series={manuscript:true,qr:true,huang:true};
+  state.series={manuscript:true,qr:true,huang:true,custom:true};
   state.site={lat:REF.lat,lon:REF.lon};
   state.southPreC=DATA.polarity_default!==false;
   state.latShowErr=true;state.latShowLine=true;
@@ -1173,7 +1296,8 @@ function exportRows(){
   return POLES.filter(r=>r.age<=state.maxAge&&seriesOn(r)).map(r=>{
     const fin=finalCoord(r),raw=rawCoord(r),gs=activeGroups(r),chain=coordSteps(r);
     return {
-      code:r.code,series:SERIES_NAMES[r.series]||r.series,unit:r.unit,age_Ma:r.age,age_min:r.age_min,age_max:r.age_max,
+      code:r.code,data_origin:r.__custom?'user':'builtin',
+      series:SERIES_NAMES[r.series]||r.series,unit:r.unit,age_Ma:r.age,age_min:r.age_min,age_max:r.age_max,
       author:r.author,reference:r.reference,doi:r.doi,
       PLAT_reported:r.plat,PLON_reported:r.plon,
       polarity:useFlip(r)?'antipode_southern':'as_reported',
@@ -1224,8 +1348,11 @@ d3.select('#dlJSON').on('click',()=>{
       plate_rotation:{...state.plate},
       labels:{...state.labels},show_error_rings:state.showErr,
       show_before_after:(state.corr==='both'||state.showCompare),
+      user_pole_count:CUSTOM_INPUTS.length,
       view_rotate:rot.slice(),view_scale:projection.scale()
     },
+    user_poles:CUSTOM_INPUTS.map(o=>({...o})),   // ⑤ raw user input, re-importable
+    user_poles_note:'data_origin = user marks poles added in panel ⑤; user_poles holds the editable source records (browser localStorage only).',
     poles:exportRows()
   };
   saveBlob(new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'}),
@@ -1235,7 +1362,8 @@ d3.select('#dlJSON').on('click',()=>{
 /* ---------------- palaeolatitude downloads ---------------- */
 function latCsvRows(){
   return latRows().sort((a,b)=>b.r.age-a.r.age).map(d=>({
-    code:d.r.code,series:SERIES_NAMES[d.r.series]||d.r.series,unit:d.r.unit,
+    code:d.r.code,data_origin:d.r.__custom?'user':'builtin',
+    series:SERIES_NAMES[d.r.series]||d.r.series,unit:d.r.unit,
     age_Ma:d.r.age,period:periodOf(d.r.age),
     PLAT_current:Math.round(d.fin[1]*1000)/1000,PLON_current:Math.round(d.fin[0]*1000)/1000,
     polarity:useFlip(d.r)?'antipode_southern':'as_reported',
@@ -1282,6 +1410,438 @@ d3.select('#dlLatCSV').on('click',()=>{
   saveBlob(new Blob(['\ufeff'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),
     `SC_palaeolatitude_832_200Ma_${stamp()}.csv`);
 });
+
+/* ================= ⑤ USER-SUPPLIED POLES ==================================
+   A user pole is stored as an editable "input record" (exactly what was typed
+   in the form / imported from JSON / pasted as CSV).  normalizeUserPole()
+   turns it into the SAME object shape as the built-in poles (plus __custom),
+   so every routine above -- globe, error rings, rotation groups, polarity,
+   palaeolatitude, table, details, stats, CSV/JSON export -- treats it exactly
+   like a published pole, with no special-casing in the geometry code.
+
+   Records live in the browser's localStorage only.  They are never uploaded,
+   never written into the repository dataset, and survive a page reload.
+   ====================================================================== */
+const CUSTOM_KEY = 'sc_user_poles_v1';
+const C = id => document.getElementById(id);
+const clean = s => String(s == null ? '' : s).replace(/[<>"]/g, '').trim();
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+let CUSTOM_INPUTS = [];       // editable source records (persisted)
+let editCode = null;          // non-null => the form is editing an existing pole
+let clearArmed = false, clearTimer = null;
+
+function numOrNull(v){
+  if(v == null) return null;
+  const s = String(v).trim();
+  if(!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+function normLon(v){
+  const n = numOrNull(v);
+  if(n == null) return null;
+  return ((n % 360) + 360) % 360;
+}
+function cMsg(txt, ok){
+  const el = C('cMsg');
+  if(!el) return;
+  el.textContent = txt;
+  el.className = 'cmsg' + (ok === true ? ' ok' : (ok === false ? ' err' : ''));
+}
+function readForm(){
+  return {
+    code: clean(C('cCode').value), unit: clean(C('cUnit').value),
+    age: numOrNull(C('cAge').value),
+    age_min: numOrNull(C('cAgeMin').value), age_max: numOrNull(C('cAgeMax').value),
+    plat: numOrNull(C('cPlat').value), plon: normLon(C('cPlon').value),
+    err_mode: C('cErrMode').value,
+    a95: numOrNull(C('cA95').value), dp: numOrNull(C('cDp').value), dm: numOrNull(C('cDm').value),
+    slat: numOrNull(C('cSlat').value), slon: numOrNull(C('cSlon').value),
+    author: clean(C('cAuthor').value), reference: clean(C('cRef').value),
+    doi: clean(C('cDoi').value), inc_corr: clean(C('cInc').value), notes: clean(C('cNotes').value),
+    flip: C('cFlip').checked, group: C('cGroup').value || ''
+  };
+}
+function canonicalInput(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  const o = {
+    code: clean(raw.code), unit: clean(raw.unit),
+    age: numOrNull(raw.age),
+    age_min: numOrNull(raw.age_min), age_max: numOrNull(raw.age_max),
+    plat: numOrNull(raw.plat), plon: normLon(raw.plon == null ? '' : raw.plon),
+    err_mode: ['circle','dpdm','none'].includes(raw.err_mode) ? raw.err_mode : 'circle',
+    a95: numOrNull(raw.a95), dp: numOrNull(raw.dp), dm: numOrNull(raw.dm),
+    slat: numOrNull(raw.slat), slon: numOrNull(raw.slon),
+    author: clean(raw.author), reference: clean(raw.reference), doi: clean(raw.doi),
+    inc_corr: clean(raw.inc_corr), notes: clean(raw.notes),
+    flip: raw.flip === undefined ? true : !!raw.flip,
+    group: ''                       // group membership is runtime rotation state
+  };
+  // tolerate a single "A95" value being used for a dp/dm ellipse
+  if(o.err_mode === 'dpdm' && (o.dp == null || o.dm == null) && o.a95 != null){
+    o.dp = o.dp == null ? o.a95 : o.dp;
+    o.dm = o.dm == null ? o.a95 : o.dm;
+  }
+  return o;
+}
+function validateInput(o){
+  if(!o.code) return '编号不能为空';
+  if(!/^[A-Za-z0-9_.-]+$/.test(o.code)) return '编号只能用字母、数字、_ - .（避免与 HTML 属性冲突）';
+  if(o.age == null) return '年龄必填';
+  if(o.age < AGE_MIN_PLOT || o.age > AGE_MAX_PLOT)
+    return `年龄需在 ${AGE_MIN_PLOT}–${AGE_MAX_PLOT} Ma（古纬度横轴绘图域）`;
+  if(o.plat == null || o.plat < -90 || o.plat > 90) return 'PLAT 必填且需在 -90 ~ 90°';
+  if(o.plon == null) return 'PLON 必填且需为数字';
+  if(o.age_min != null && o.age_max != null && o.age_min > o.age_max) return '年龄下限不能大于上限';
+  if(o.err_mode === 'circle' && (o.a95 == null || o.a95 <= 0)) return '选「A95 置信圆」时请填正的 A95';
+  if(o.err_mode === 'dpdm' && (o.dp == null || o.dm == null || o.dp <= 0 || o.dm <= 0))
+    return '选「dp/dm 置信椭圆」时请填正的 dp 与 dm';
+  return null;
+}
+function normalizeUserPole(o){
+  const mode = o.err_mode === 'dpdm' ? 'dpdm' : (o.err_mode === 'circle' ? 'circle' : 'none');
+  /* Antipodal convention: EXACTLY the same rule as the 14 built-in
+     pre-Cambrian poles (render_interactive.py), judged at the DEFAULT
+     reference point.  Polarity deliberately does not follow a changed
+     reference point, see the sources panel. */
+  const flip = !!(o.flip && o.age >= CAMB && paleolat([o.plon, o.plat], REF) > 0);
+  return {
+    code:o.code, series:'custom', __custom:true,
+    unit:o.unit || '（未填写岩石单元）',
+    age:o.age, age_min:o.age_min, age_max:o.age_max,
+    plat:o.plat, plon:o.plon,
+    a95: mode === 'circle' ? o.a95 : null,
+    dp:  mode === 'dpdm' ? o.dp : null,
+    dm:  mode === 'dpdm' ? o.dm : null,
+    err_mode:mode,
+    grade:'用户',
+    reference:o.reference || '用户自行添加，未给公开文献（⑤）',
+    author:o.author || '（未填写作者）',
+    doi:o.doi || null,
+    table:'⑤ 用户添加',
+    notes:o.notes || '',
+    inc_corr:o.inc_corr || '未说明',
+    polarity_flip:flip,
+    recon_lat:null, recon_lon:null, recon_age:null,   // no Li-2023 snapshot
+    rot_applied:false, rot_plat:null, rot_plon:null,  // no CSV ROT30 baseline
+    paleolat_as_reported:paleolat([o.plon, o.plat], REF)
+  };
+}
+function setUserSite(o){
+  SITES[o.code] = {
+    lat: o.slat == null ? REF.lat : o.slat,
+    lon: o.slon == null ? REF.lon : o.slon,
+    note: '⑤ 用户添加；未填采样点时用默认参考点（仅用于 dp/dm 椭圆取向）'
+  };
+}
+function persistCustom(){
+  try{ localStorage.setItem(CUSTOM_KEY, JSON.stringify(CUSTOM_INPUTS)); }
+  catch(e){ cMsg('浏览器存储不可用，本次添加的极仅在当前页面有效：' + e.message, false); }
+}
+function loadCustom(){
+  let arr = [];
+  try{ arr = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); }catch(e){ arr = []; }
+  if(!Array.isArray(arr)) arr = [];
+  const seen = new Set(POLES.map(p => p.code));
+  arr.forEach(raw => {
+    const o = canonicalInput(raw);
+    if(!o || !o.code || seen.has(o.code) || validateInput(o)) return;
+    seen.add(o.code);
+    CUSTOM_INPUTS.push(o);
+    POLES.push(normalizeUserPole(o));
+    setUserSite(o);
+  });
+}
+function applyCustomChange(){
+  recomputeCand();       // a pre-Triassic user pole joins every group's candidates
+  renderGroups();        // rebuild ② cards so the D checkbox list is current
+  refreshPoles();        // redraw globe / rings / curve / table / stats
+  persistCustom();
+}
+function fillGroupSelect(){
+  const sel = C('cGroup');
+  if(!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">不加入（稍后在 ② 勾选）</option>' +
+    state.groups.map(g => `<option value="${esc(g.id)}">${esc(g.id)} · ${esc(g.name)}</option>`).join('');
+  if([...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
+function syncErrFields(){
+  const m = C('cErrMode').value;
+  [['cA95', m === 'circle'], ['cDp', m === 'dpdm'], ['cDm', m === 'dpdm']].forEach(([id, on]) => {
+    C(id).disabled = !on;
+    C(id).style.background = on ? '#fff' : '#f1f5f9';
+  });
+}
+function clearForm(){
+  editCode = null;
+  ['cCode','cUnit','cAge','cAgeMin','cAgeMax','cPlat','cPlon','cA95','cDp','cDm',
+   'cSlat','cSlon','cAuthor','cRef','cDoi','cInc','cNotes'].forEach(id => { C(id).value = ''; });
+  C('cErrMode').value = 'circle';
+  C('cFlip').checked = true;
+  C('cCode').readOnly = false;
+  C('cCode').style.background = '#fff';
+  C('cSubmit').textContent = '＋ 添加这个极';
+  C('cCancelEdit').style.display = 'none';
+  syncErrFields();
+  fillGroupSelect();
+  C('cGroup').value = '';
+}
+function setForm(o){
+  C('cCode').value = o.code || '';
+  C('cUnit').value = o.unit || '';
+  C('cAge').value = o.age == null ? '' : o.age;
+  C('cAgeMin').value = o.age_min == null ? '' : o.age_min;
+  C('cAgeMax').value = o.age_max == null ? '' : o.age_max;
+  C('cPlat').value = o.plat == null ? '' : o.plat;
+  C('cPlon').value = o.plon == null ? '' : o.plon;
+  C('cErrMode').value = o.err_mode || 'circle';
+  C('cA95').value = o.a95 == null ? '' : o.a95;
+  C('cDp').value = o.dp == null ? '' : o.dp;
+  C('cDm').value = o.dm == null ? '' : o.dm;
+  C('cSlat').value = o.slat == null ? '' : o.slat;
+  C('cSlon').value = o.slon == null ? '' : o.slon;
+  C('cAuthor').value = o.author || '';
+  C('cRef').value = o.reference || '';
+  C('cDoi').value = o.doi || '';
+  C('cInc').value = o.inc_corr || '';
+  C('cNotes').value = o.notes || '';
+  C('cFlip').checked = o.flip !== false;
+  syncErrFields();
+  fillGroupSelect();
+  C('cGroup').value = '';
+}
+function addOrUpdate(){
+  const o = readForm();
+  if(POLES.some(p => p.code === o.code && p.code !== editCode)){
+    cMsg(`编号 ${o.code} 已存在（内置或自定义），请换一个；或先在列表里点「编辑」。`, false); return;
+  }
+  const err = validateInput(o);
+  if(err){ cMsg(err, false); return; }
+  const target = o.group;
+  const rec = {...o, group:''};                  // group is one-time, not persisted
+  const np = normalizeUserPole(rec);
+  setUserSite(rec);
+  const wasEdit = !!editCode;
+  if(wasEdit){
+    const i = CUSTOM_INPUTS.findIndex(x => x.code === editCode);
+    const j = POLES.findIndex(p => p.code === editCode);
+    if(i >= 0) CUSTOM_INPUTS[i] = rec;
+    if(j >= 0) POLES[j] = np;
+  }else{
+    CUSTOM_INPUTS.push(rec);
+    POLES.push(np);
+  }
+  if(target){
+    const g = state.groups.find(x => x.id === target);
+    if(g) g.codes.add(np.code);
+  }
+  clearForm();
+  applyCustomChange();
+  const tail = np.age >= TRI
+    ? `已自动进入 ② 每个旋转组的 D 候选（当前候选集共 ${CAND.length} 个）`
+    : `年龄 ${np.age} Ma < ${TRI} Ma，不列入局部旋转候选，但仍参与板块旋转 / 极性 / 曲线 / 下载`;
+  cMsg(`${wasEdit ? '已保存修改' : '已添加'} ${np.code}（${np.age} Ma，${f2(np.plat)}°N / ${f2(np.plon)}°E）`
+     + `${target ? '，并已加入 ' + target : ''}；${tail}。`, true);
+}
+function startEdit(code){
+  const o = CUSTOM_INPUTS.find(x => x.code === code);
+  if(!o) return;
+  editCode = code;
+  setForm(o);
+  C('cCode').readOnly = true;
+  C('cCode').style.background = '#f1f5f9';
+  C('cSubmit').textContent = '保存修改';
+  C('cCancelEdit').style.display = 'inline-block';
+  C('cFormWrap').open = true;
+  cMsg(`正在编辑 ${code}；编号不可改，改完点「保存修改」，或点「取消编辑」。`, null);
+  C('customCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function deleteCustom(code){
+  const i = CUSTOM_INPUTS.findIndex(x => x.code === code);
+  const j = POLES.findIndex(p => p.code === code);
+  if(i >= 0) CUSTOM_INPUTS.splice(i, 1);
+  if(j >= 0) POLES.splice(j, 1);
+  state.groups.forEach(g => g.codes.delete(code));
+  delete SITES[code];
+  if(editCode === code) clearForm();
+  applyCustomChange();
+  cMsg(`已删除 ${code}；该极已从所有旋转组的极集移除，内置数据未受影响。`, true);
+}
+function renderCustomTable(){
+  const tbody = d3.select('#customTable tbody');
+  tbody.selectAll('tr').data(CUSTOM_INPUTS, d => d.code).join('tr')
+    .html(o => {
+      const p = POLES.find(x => x.code === o.code) || {a95:o.a95, dp:o.dp, dm:o.dm, code:o.code};
+      const gs = activeGroups(p);
+      return `<td><b>★ ${esc(o.code)}</b></td><td class="wrapy">${esc(o.unit || '—')}</td>`
+        + `<td>${o.age}</td><td>${f2(o.plat)}°, ${f2(o.plon)}°</td>`
+        + `<td>${errCell(p)}</td>`
+        + `<td>${p.polarity_flip ? '<b style="color:#b45309">南·对跖</b>' : '<span style="color:#94a3b8">原报告</span>'}</td>`
+        + `<td>${gs.length ? gs.map(g => `<b style="color:${g.color}">${esc(g.id)}</b>`).join(' + ') : '<span style="color:#94a3b8">—</span>'}</td>`
+        + `<td><button class="btn" data-act="focus" data-code="${esc(o.code)}">定位</button> `
+        + `<button class="btn" data-act="edit" data-code="${esc(o.code)}">编辑</button> `
+        + `<button class="btn" data-act="del" data-code="${esc(o.code)}" style="color:#b91c1c;border-color:#fecaca">删除</button></td>`;
+    });
+  tbody.selectAll('button').on('click', function(e){
+    e.preventDefault();
+    const code = this.dataset.code, act = this.dataset.act;
+    if(act === 'focus'){ focusPole(POLES.find(p => p.code === code)); }
+    else if(act === 'edit'){ startEdit(code); }
+    else { deleteCustom(code); }
+  });
+  d3.select('#customEmpty').style('display', CUSTOM_INPUTS.length ? 'none' : 'block');
+  d3.select('#cCount').text(CUSTOM_INPUTS.length ? `已添加 ${CUSTOM_INPUTS.length} 个自定义极（本机保存）` : '');
+}
+function syncCustomUI(){
+  fillGroupSelect();
+  const n = CUSTOM_INPUTS.length, pre = POLES.filter(p => p.__custom && p.age >= TRI).length;
+  d3.select('#customSeriesNote').text(`（${n}）`);
+  d3.select('#candDyn').html(n
+    ? `<br><b style="color:#be123c">⑤ 已添加 ${n} 个自定义极</b>：其中 <b>${pre}</b> 个 ≥ ${TRI} Ma，已自动并入上面的 D 分组候选；`
+      + `当前候选集共 <b>${CAND.length}</b> 个（内置 ${CAND.filter(p => !p.__custom).length} + 我的 ${pre}）。`
+    : '');
+  renderCustomTable();
+}
+function exportCustomJSON(){
+  if(!CUSTOM_INPUTS.length){ cMsg('当前没有自定义极可导出。', false); return; }
+  const payload = {
+    format:'sc-user-poles-v1', exported_at:new Date().toISOString(),
+    note:'User-supplied palaeomagnetic poles for the South China interactive page; re-import in panel ⑤.',
+    poles:CUSTOM_INPUTS.map(o => ({...o}))
+  };
+  saveBlob(new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'}),
+    `SC_my_poles_${stamp()}.json`);
+  cMsg(`已导出 ${CUSTOM_INPUTS.length} 个自定义极的 JSON（可备份或在别的浏览器导入）。`, true);
+}
+function importRecords(arr, label){
+  const builtin = new Set(DATA.poles.map(p => p.code));
+  const seen = new Set(POLES.map(p => p.code));
+  let ok = 0; const skipped = [];
+  (Array.isArray(arr) ? arr : []).forEach(raw => {
+    const o = canonicalInput(raw);
+    if(!o || !o.code){ skipped.push('空编号'); return; }
+    if(builtin.has(o.code) || seen.has(o.code)){ skipped.push(o.code + '（编号已存在）'); return; }
+    const err = validateInput(o);
+    if(err){ skipped.push(o.code + '（' + err + '）'); return; }
+    seen.add(o.code);
+    CUSTOM_INPUTS.push(o);
+    POLES.push(normalizeUserPole(o));
+    setUserSite(o);
+    ok++;
+  });
+  if(ok) applyCustomChange();
+  const tail = skipped.length
+    ? `；跳过 ${skipped.length} 条：${skipped.slice(0, 6).join('、')}${skipped.length > 6 ? ' …' : ''}` : '';
+  cMsg(`${label}：成功导入 ${ok} 个极${tail}`, ok > 0 ? true : false);
+  return ok;
+}
+function parseCSV(text){
+  const rows = []; let row = [], cell = '', q = false;
+  const s = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  for(let i = 0; i < s.length; i++){
+    const ch = s[i];
+    if(q){
+      if(ch === '"'){ if(s[i+1] === '"'){ cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    }else{
+      if(ch === '"') q = true;
+      else if(ch === ','){ row.push(cell); cell = ''; }
+      else if(ch === '\n'){ row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+  }
+  if(cell.length || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+function pasteImport(){
+  const rows = parseCSV(C('cPaste').value);
+  if(rows.length < 2){ cMsg('粘贴内容至少需要表头行 + 1 行数据。', false); return; }
+  const head = rows[0].map(h => String(h).trim().toLowerCase());
+  const idx = n => head.indexOf(n);
+  if(idx('code') < 0 || idx('age') < 0 || idx('plat') < 0 || idx('plon') < 0){
+    cMsg('表头必须含 code, age, plat, plon 四列。', false); return;
+  }
+  const g = (r, n) => { const i = idx(n); return i < 0 ? '' : r[i]; };
+  const arr = rows.slice(1).map(r => ({
+    code:g(r,'code'), age:g(r,'age'), plat:g(r,'plat'), plon:g(r,'plon'),
+    unit:g(r,'unit'), age_min:g(r,'age_min'), age_max:g(r,'age_max'),
+    a95:g(r,'a95'), dp:g(r,'dp'), dm:g(r,'dm'), slat:g(r,'slat'), slon:g(r,'slon'),
+    author:g(r,'author'), reference:g(r,'reference'), doi:g(r,'doi'),
+    inc_corr:g(r,'inc_corr'), notes:g(r,'notes'),
+    err_mode:(g(r,'dp') || g(r,'dm')) ? 'dpdm' : (g(r,'a95') ? 'circle' : 'none'),
+    flip:g(r,'flip') === '' ? true : !(g(r,'flip') === '0' || String(g(r,'flip')).toLowerCase() === 'false')
+  }));
+  importRecords(arr, '批量粘贴导入');
+}
+function initCustom(){
+  loadCustom();
+  recomputeCand();
+  renderGroups();               // restored poles appear in the D candidates
+  clearForm();
+
+  d3.select('#cSubmit').on('click', addOrUpdate);
+  d3.select('#cCancelEdit').on('click', () => { clearForm(); cMsg('已取消编辑。', null); });
+  d3.select('#cClearFormBtn').on('click', () => { clearForm(); cMsg('表单已清空。', null); });
+  d3.select('#cErrMode').on('change', syncErrFields);
+  d3.select('#cExportBtn').on('click', exportCustomJSON);
+  d3.select('#cPasteBtn').on('click', pasteImport);
+  d3.select('#goCustom').on('click', () => {
+    C('cFormWrap').open = true;
+    C('customCard').scrollIntoView({behavior:'smooth', block:'start'});
+    C('cCode').focus();
+  });
+  d3.select('#cImportBtn').on('click', () => C('cImportFile').click());
+  C('cImportFile').addEventListener('change', function(){
+    const f = this.files && this.files[0];
+    if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try{
+        const j = JSON.parse(String(rd.result));
+        const arr = Array.isArray(j) ? j : (j && Array.isArray(j.poles) ? j.poles : null);
+        if(!arr){ cMsg('JSON 需为数组，或含 poles 数组（与本页导出格式一致）。', false); return; }
+        importRecords(arr, 'JSON 导入');
+      }catch(e){ cMsg('JSON 解析失败：' + e.message, false); }
+    };
+    rd.readAsText(f, 'utf-8');
+    this.value = '';
+  });
+  d3.select('#cClearAll').on('click', () => {
+    if(!CUSTOM_INPUTS.length){ cMsg('当前没有自定义极。', null); return; }
+    if(!clearArmed){
+      clearArmed = true;
+      d3.select('#cClearAll').text('再点一次确认清空');
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => {
+        clearArmed = false; d3.select('#cClearAll').text('清空我的全部极');
+      }, 5000);
+      cMsg('再点一次「再点一次确认清空」将删除全部自定义极（建议先导出 JSON 备份）。', false);
+      return;
+    }
+    clearTimeout(clearTimer); clearArmed = false;
+    d3.select('#cClearAll').text('清空我的全部极');
+    const codes = CUSTOM_INPUTS.map(o => o.code);
+    CUSTOM_INPUTS = [];
+    codes.forEach(c => {
+      const j = POLES.findIndex(p => p.code === c);
+      if(j >= 0) POLES.splice(j, 1);
+      delete SITES[c];
+      state.groups.forEach(g => g.codes.delete(c));
+    });
+    clearForm();
+    applyCustomChange();
+    cMsg(`已清空 ${codes.length} 个自定义极；内置极与默认参数未受影响。`, true);
+  });
+  // Enter inside the form submits it (textarea excluded).
+  d3.selectAll('#cFormWrap input, #cFormWrap select').on('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); addOrUpdate(); }
+  });
+  syncCustomUI();
+  if(CUSTOM_INPUTS.length) cMsg(`已从本机浏览器恢复 ${CUSTOM_INPUTS.length} 个自定义极。`, true);
+}
+initCustom();
 
 /* ---------------- init ---------------- */
 d3.select('#sources').html(DATA.sources_html);

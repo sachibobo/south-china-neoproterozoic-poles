@@ -121,6 +121,15 @@ DSTM3 与 B/C 系列无预计算快照，切到该基准时保留报告坐标。
 <p><b>变换顺序</b>：发表 / 重建基准坐标 → ② 各组局部旋转（R1→R2…，仅各组勾选的极）→ 用户自定义板块旋转（全部极）。
 「校正前」位置用同一链条但跳过所有局部旋转；多组时前后对比连线按各段组色分步绘制，每段为该次旋转前后的球面大圆。</p>
 <p><b>底图</b>：现代海岸线与华南板块轮廓来自 Li et al. (2023) 模型；按年龄快照的海岸线仅作背景参考。</p>
+<p><b>⑤ 用户自定义极（本轮新增）</b>：页面提供「添加我的古地磁极」面板，可逐条填写、批量粘贴 CSV、导入 / 导出 JSON。
+用户极在浏览器内被规范化成与内置极<b>完全相同的对象结构</b>（多一个 <code>__custom</code> 标记与 D 系列颜色），
+因此自动参与<b>全部</b>现有操作：球面投影、A95 圆 / dp–dm 椭圆、任意多个旋转组（≥251.9 Ma 者自动进入每组 D 候选、
+可多组叠加）、寒武纪前对跖极性、板块旋转、误差棒、古纬度曲线、表格排序、悬停与详情、统计计数，
+以及 SVG / PNG / CSV / JSON 全部下载。导出的 CSV / JSON 以 <code>data_origin = user</code> 标记用户极，
+JSON 另附可再次导入的原始记录 <code>user_poles</code>。年龄需在 200–832 Ma（古纬度横轴绘图域），
+PLON 归一到 0–360°；切到 Li 2023 重建基准时，自定义极按 DSTM3 / B / C 的同样规则保留发表坐标（无预计算快照）。
+<b>自定义数据只保存在本机浏览器 localStorage</b>，不上传、不写入本仓库的内置数据集；「全部参数恢复默认」不会删除它们
+（但会恢复默认 R1 单组，各组里对自定义极的勾选需重新勾）。⑤ 面板可编辑、删除、定位、清空，清空需二次确认。</p>
 """
 
 
@@ -258,6 +267,10 @@ def main():
             "manuscript": {"name": "本稿表 1", "color": "#1d4ed8", "shape": "circle"},
             "qr": {"name": "自建 Q-R 表·华南", "color": "#0f766e", "shape": "square"},
             "huang": {"name": "Huang 2018 表 1（O–T）", "color": "#7c3aed", "shape": "diamond"},
+            # Panel ⑤: user-supplied poles.  Empty in the shipped dataset; the
+            # page appends records at runtime (browser localStorage only).  The
+            # template also defends with SM.custom = SM.custom || {...}.
+            "custom": {"name": "我的数据", "color": "#e11d48", "shape": "star"},
         },
         "reference_point": extra["meta"]["reference_point"],
         "lat_domain": {"age_min": 200, "age_max": 832, "lat_min": -90, "lat_max": 90},
