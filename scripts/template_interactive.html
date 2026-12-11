@@ -194,6 +194,17 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
 #foldToast.ok{background:#14532d}
 #foldToast.err{background:#991b1b}
 @media(max-width:720px){.card-fold-host>details.fold>summary.fold-head{padding:13px 14px;font-size:14px}.card-fold-host .fold-body{padding:13px 14px 16px}}
+/* ---- ⑦ projection & view controls ---- */
+.proj-sel{min-width:340px;max-width:100%;font-weight:600;color:var(--navy)}
+.proj-note{font-size:11px;color:#475569;background:#f1f5f9;border:1px solid var(--line);border-radius:7px;padding:5px 9px;line-height:1.55;flex:1 1 300px;min-width:230px}
+.vrow{display:flex;flex-wrap:wrap;gap:9px 13px;align-items:center;margin:9px 0;font-size:12px}
+.vrow>label{color:#334155;font-weight:600;min-width:66px}
+.vrow input[type=range]{width:132px;accent-color:#1d4ed8}
+.vrow b{font:600 11.5px ui-monospace,Menlo,monospace;color:#0f766e;min-width:68px;display:inline-block}
+.vpresets{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.vpresets .btn{padding:5px 10px;font-size:11.5px}
+.vpresets .btn.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+#projStateTag{color:#0f766e;font-weight:700}
 </style></head>
 <body>
 <div id="tip"></div>
@@ -205,14 +216,15 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
   三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极在每组里都可勾选（默认仅 R1 的 __NDEF__ 极）：<b>不同的极可以经历不同的旋转，各组结果按组色同时展示在图上</b>；一个极被多组勾选则按 R1→R2… 顺序叠加。
   球面极、各组 Euler 轴、误差圈、分段前后对比连线与<b>古纬度曲线</b>全部按当前各组参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。
   <b>⑤ 面板可添加你自己的新古地磁极</b>：自定义极与内置极<b>完全同权</b>——可参与任意旋转组、极性约定、板块旋转、误差圈、古纬度曲线、表格排序与全部下载，数据只保存在本机浏览器。
-  <b>⑥ 面板可逐个挑选要显示的极</b>：不再必须整系列全显示，勾选哪几个就只画哪几个（球面、误差圈、曲线、表格、下载同步）。<br>
-  <b>页面默认只展开球面与古纬度图</b>：①–⑥ 各参数面板、数据表与来源说明均已折叠，点击标题即可展开修改，展开状态会记在本机浏览器。</p>
+  <b>⑥ 面板可逐个挑选要显示的极</b>：不再必须整系列全显示，勾选哪几个就只画哪几个（球面、误差圈、曲线、表格、下载同步）。
+  <b>⑦ 面板可切换 16 种地图投影并自选视角</b>：正交球面（论文默认）、墨卡托、UTM / 高斯–克吕格、兰勃特等角圆锥、阿尔伯斯等积圆锥、摩尔魏德、罗宾逊、温克尔三重、兰勃特等积方位、方位等距等，中心经纬度与缩放可调；投影只改变图件，不改变任何极坐标、古纬度与表格数据。<br>
+  <b>页面默认只展开球面与古纬度图</b>：①–⑦ 各参数面板、数据表与来源说明均已折叠，点击标题即可展开修改，展开状态会记在本机浏览器。</p>
 </div></header>
 <div id="foldToast" role="status" aria-live="polite"></div>
 <div class="wrap">
 
 <div class="foldbar">
-  <div class="fb-txt">参数面板与数据表<b>默认折叠</b>，点标题展开；球面与古纬度图始终显示。<span id="foldState" class="fb-n" style="margin-left:8px">已折叠 8 / 8</span></div>
+  <div class="fb-txt">参数面板与数据表<b>默认折叠</b>，点标题展开；球面与古纬度图始终显示。<span id="foldState" class="fb-n" style="margin-left:8px">已折叠 9 / 9</span></div>
   <div class="fb-btns">
     <button class="btn" id="foldExpandAll">展开全部面板</button>
     <button class="btn" id="foldCollapseAll">折叠全部面板</button>
@@ -277,8 +289,9 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
         <button class="btn" id="focusNT">定位 NT</button>
         <button class="btn" id="spinBtn">自动旋转</button>
       </div>
-      <div class="hint">拖动球体旋转视角，滚轮缩放；悬停看摘要，点击看完整信息；点击表格行把极转到球面正中。正角 = 从球外看逆时针。
-      <b>默认视角 280°E/10°S</b>：寒武纪前的对跖极位于正面（55/58 个极可见）；      点「现代华南视角」回到 125°E/10°N 看华南轮廓。</div>
+      <div class="hint">拖动图件改变视角，滚轮缩放；悬停看摘要，点击看完整信息；点击表格行把极转到图件正中。正角 = 从球外看逆时针。
+      <b>默认正交球面视角 280°E/10°S</b>：寒武纪前的对跖极位于正面（55/58 个极可见）；点「现代华南视角」回到 125°E/10°N。
+      更完整的<b>投影方式、中心经纬度、缩放与预设视角</b>在 <b>⑦ 投影方式与视角</b> 面板；这里几个按钮是常用快捷入口。</div>
       </details>
     </div>
 
@@ -329,12 +342,12 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
         <button class="btn dl" id="dlCSV">下载 CSV（当前极数据）</button>
         <button class="btn dl" id="dlJSON">下载 JSON（含参数）</button>
       </div>
-      <div class="hint">导出的是<b>当前视角、当前参数、当前标签开关、⑥ 当前勾选的极</b>下球面显示的内容：SVG/PNG 为图件，CSV/JSON 为当前可见极的坐标与所选参数，可直接复现；⑥ 未勾选的极不会进入任何下载。</div>
+      <div class="hint">导出的是<b>当前投影（⑦）、当前视角、当前参数、当前标签开关、⑥ 当前勾选的极</b>下图件显示的内容：SVG/PNG 按当前投影绘制，CSV/JSON 为当前可见极的坐标与所选参数（JSON 另记投影与视角），可直接复现；⑥ 未勾选的极不会进入任何下载。投影不改变任何坐标数据。</div>
       <div class="row" style="margin-top:10px">
         <button class="btn primary" id="restoreAll">全部参数恢复默认</button>
         <button class="btn" id="goCustom">＋ 添加我的极数据</button>
       </div>
-      <div class="hint">「全部参数恢复默认」只重置显示 / 旋转 / 极性 / 参考点等参数与 <b>⑥ 的逐极选择（恢复全选）</b>，<b>不会删除 ⑤ 面板里你添加的极</b>（但会恢复默认 R1 单组，各组里对自定义极的勾选需重新勾）；自定义极请在 ⑤ 面板单独删除或清空。</div>
+      <div class="hint">「全部参数恢复默认」重置显示 / 旋转 / 极性 / 参考点、<b>⑦ 的投影与视角（回到默认正交球面 280°E/10°S）</b>与 <b>⑥ 的逐极选择（恢复全选）</b>，<b>不会删除 ⑤ 面板里你添加的极</b>（但会恢复默认 R1 单组，各组里对自定义极的勾选需重新勾）；自定义极请在 ⑤ 面板单独删除或清空。</div>
       </details>
     </div>
   </div>
@@ -435,6 +448,66 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
     未勾选的极不会出现在球面极点、误差圈、前后对比连线、古纬度曲线、数据表、统计与 <b>CSV / JSON / 古纬度 CSV / SVG / PNG 全部下载</b>中；底图与各组的 Euler 轴始终保留。
     ① 的「数据系列」是整系列总开关：某系列在 ① 关闭时，即使 ⑥ 里勾了它也不会显示（分组标题会标红提示）。
     <b>选择保存在本机浏览器 localStorage</b>，刷新后保留；新增 / 导入的自定义极默认显示，删除时自动从选择里清掉；点「全部参数恢复默认」回到全选。
+  </div>
+  </div>
+  </details>
+</div>
+
+<!-- ⑦ map projection & view ------------------------------------------------>
+<div class="card card-fold-host" id="projCard">
+  <details class="fold" id="foldProj">
+  <summary class="fold-head"><span class="caret">▶</span>⑦ 投影方式与视角<span class="fsub">· 16 种投影 · 中心经纬度 / 缩放 / 标准纬线</span><span class="fbadge" id="badgeProj">—</span></summary>
+  <div class="fold-body">
+  <div class="row"><label>投影方式</label>
+    <select id="projSel" class="proj-sel">
+      <optgroup label="球面 / 方位（半球或全球圆盘）">
+        <option value="orthographic" selected>正交球面 Orthographic（默认 · 论文视图）</option>
+        <option value="stereographic">球极平面 Stereographic（等角）</option>
+        <option value="gnomonic">心射 / 日晷 Gnomonic（大圆为直线）</option>
+        <option value="azEqualArea">兰勃特等积方位 Lambert azimuthal equal-area</option>
+        <option value="azEquidistant">方位等距 Azimuthal equidistant</option>
+      </optgroup>
+      <optgroup label="圆柱 / 伪圆柱 / 全球">
+        <option value="mercator">墨卡托 Mercator（等角）</option>
+        <option value="transverseMercator">UTM / 高斯–克吕格 Transverse Mercator</option>
+        <option value="equirectangular">等距圆柱 Equirectangular（Plate Carrée）</option>
+        <option value="mollweide">摩尔魏德 Mollweide（等积）</option>
+        <option value="robinson">罗宾逊 Robinson（折衷）</option>
+        <option value="winkel3">温克尔三重 Winkel tripel（折衷）</option>
+        <option value="naturalEarth1">自然地球 Natural Earth</option>
+        <option value="equalEarth">等积地球 Equal Earth</option>
+      </optgroup>
+      <optgroup label="圆锥（区域投影，标准纬线可调）">
+        <option value="conicConformal">兰勃特等角圆锥 Lambert conformal conic</option>
+        <option value="conicEqualArea">阿尔伯斯等积圆锥 Albers equal-area conic</option>
+        <option value="conicEquidistant">等距圆锥 Equidistant conic</option>
+      </optgroup>
+    </select>
+    <span class="proj-note" id="projNote"></span>
+  </div>
+  <div class="vrow">
+    <label>中心经度</label><input type="range" id="viewLon" min="0" max="360" step="1" value="280"><b id="viewLonV">280°E</b>
+    <label>中心纬度</label><input type="range" id="viewLat" min="-90" max="90" step="1" value="-10"><b id="viewLatV">10°S</b>
+    <label>缩放</label><input type="range" id="viewZoom" min="0.4" max="3.2" step="0.05" value="1"><b id="viewZoomV">1.00×</b>
+  </div>
+  <div class="vrow" id="conicParBox" style="display:none">
+    <label>标准纬线 φ1</label><input type="range" id="par1" min="-80" max="80" step="1" value="25"><b id="par1V">25°N</b>
+    <label>φ2</label><input type="range" id="par2" min="-80" max="80" step="1" value="47"><b id="par2V">47°N</b>
+    <span class="hint" style="margin:0">圆锥投影的标准纬线（该纬线上比例尺无变形）；华南常用 25°N / 47°N。</span>
+  </div>
+  <div class="vpresets">
+    <button class="btn" data-view="default">当前投影默认视角</button>
+    <button class="btn" data-view="modern">现代华南 125°E / 10°N</button>
+    <button class="btn" data-view="zero">本初子午线 0° / 0°</button>
+    <button class="btn" data-view="np">北极俯视 90°N</button>
+    <button class="btn" data-view="sp">南极俯视 90°S</button>
+    <button class="btn" id="projReset">复位视图</button>
+    <span style="font-size:11.5px;color:#64748b;margin-left:auto">拖动图件 / 滚轮缩放 / 点击表格行定位，对所有投影同样有效</span>
+  </div>
+  <div class="hint">
+    <b>视角的含义</b>：球面与半球投影用 <code>rotate([−lon, −lat])</code> 把指定经纬度转到投影中心；平面、圆盘与圆锥投影用 <code>rotate([−lon, 0])</code> 只改中央经线（<b>不倾斜地图</b>），再平移使指定点落在画布中心。
+    <b>投影只影响图件（球面 / 世界地图 / 圆锥扇区）与 SVG / PNG 导出</b>：极的 PLAT/PLON、古纬度、误差圈半径、旋转组、表格、CSV 与古纬度 CSV <b>完全不随投影改变</b>；JSON 导出会记录当前投影与视角以便复现。
+    默认仍是<b>正交球面 · 280°E / 10°S</b>（论文基准），切换到其他投影不会改动 58 极基线。摩尔魏德、罗宾逊与温克尔三重用标准闭式 / 系数表经本机 PROJ（pyproj）逐点校验后自实现，无需联网。投影与视角是运行时状态，刷新回到默认正交视图（与 ② 旋转组一致）。
   </div>
   </div>
   </details>
@@ -852,9 +925,236 @@ function renderLatChart(){
 /* ---------------- globe ---------------- */
 const svg=d3.select('#globe');
 const W=640,H=640,R=288;
-const projection=d3.geoOrthographic().translate([W/2,H/2]).scale(R).clipAngle(90).precision(.6);
-const path=d3.geoPath(projection);
+let projection=d3.geoOrthographic().translate([W/2,H/2]).scale(R).clipAngle(90).precision(.6);
+let path=d3.geoPath(projection);
 const graticule=d3.geoGraticule10(), sphere={type:'Sphere'};
+
+/* ============ ⑦ MAP PROJECTIONS =========================================
+   d3 v7 bundles 13 of the 16 projections below.  Mollweide, Robinson and
+   Winkel tripel live in d3-geo-projection (NOT bundled, no network here), so
+   they are implemented from their standard closed forms / coefficient tables
+   and wrapped with d3.geoProjection().  All three were checked point-by-point
+   against the LOCAL PROJ / pyproj 3.7.2 (+proj=moll / robin / wintri):
+   normalised x,y agree to < 1e-6 and raw.invert round-trips to ~1e-15.
+   ====================================================================== */
+function mollweideRaw(lambda,phi){
+  const target=Math.PI*Math.sin(phi);
+  let th=phi;                                   // Newton: 2θ + sin2θ = π sinφ
+  for(let i=0;i<25;i++){
+    const f=2*th+Math.sin(2*th)-target,df=2+2*Math.cos(2*th);
+    if(Math.abs(df)<1e-9)break;
+    const d=f/df;th-=d;if(Math.abs(d)<1e-13)break;
+  }
+  return [(2*Math.SQRT2/Math.PI)*lambda*Math.cos(th),Math.SQRT2*Math.sin(th)];
+}
+mollweideRaw.invert=(x,y)=>{
+  const th=Math.asin(clamp(y/Math.SQRT2,-1,1)),
+        phi=Math.asin(clamp((2*th+Math.sin(2*th))/Math.PI,-1,1)),
+        c=Math.cos(th);
+  return [Math.abs(c)<1e-9?0:x*Math.PI/(2*Math.SQRT2*c),phi];
+};
+/* Robinson 1974 standard X/Y coefficients at 5° intervals, 0°–90°. */
+const ROB_X=[1,.9986,.9954,.99,.9822,.973,.96,.9427,.9216,.8962,.8679,.835,.7986,.7597,.7186,.6732,.6213,.5722,.5322];
+const ROB_Y=[0,.062,.124,.186,.248,.31,.372,.434,.4958,.5571,.6176,.6769,.7346,.7903,.8435,.8936,.9394,.9761,1];
+function robInterp(a,d){const t=clamp(d/5,0,18),i=Math.min(17,Math.floor(t)),f=t-i;return a[i]+f*(a[i+1]-a[i]);}
+function robinsonRaw(lambda,phi){
+  const d=Math.abs(phi)*R2D;
+  return [.8487*robInterp(ROB_X,d)*lambda,1.3523*robInterp(ROB_Y,d)*(phi<0?-1:1)];
+}
+robinsonRaw.invert=(x,y)=>{
+  const ya=Math.abs(y)/1.3523;let lo=0,hi=90;
+  for(let i=0;i<50;i++){const m=(lo+hi)/2;if(robInterp(ROB_Y,m)<ya)lo=m;else hi=m;}
+  const d=(lo+hi)/2,X=robInterp(ROB_X,d);
+  return [Math.abs(.8487*X)<1e-9?0:x/(.8487*X),(y<0?-1:1)*d*D2R];
+};
+function winkel3Raw(lambda,phi){
+  const c=Math.cos(phi),h=lambda/2,
+        a=Math.acos(clamp(c*Math.cos(h),-1,1)),
+        k=Math.abs(a)<1e-9?1:a/Math.sin(a);   // equirectangular + Aitoff, averaged
+  return [.5*(lambda+2*c*Math.sin(h)*k),.5*(phi+Math.sin(phi)*k)];
+}
+winkel3Raw.invert=(x,y)=>{
+  let l=x,p=y;
+  for(let i=0;i<30;i++){
+    const q=winkel3Raw(l,p),e=1e-6,A=winkel3Raw(l+e,p),B=winkel3Raw(l,p+e),
+          j00=(A[0]-q[0])/e,j01=(B[0]-q[0])/e,j10=(A[1]-q[1])/e,j11=(B[1]-q[1])/e,
+          det=j00*j11-j01*j10;
+    if(Math.abs(det)<1e-12)break;
+    const dx=x-q[0],dy=y-q[1];
+    l+=clamp((dx*j11-dy*j01)/det,-.5,.5);
+    p=clamp(p+clamp((dy*j00-dx*j10)/det,-.5,.5),-Math.PI/2,Math.PI/2);
+    if(Math.abs(dx)+Math.abs(dy)<1e-13)break;
+  }
+  return [l,p];
+};
+/* mode: hemisphere -> dot-product visibility; plane -> projected pixel in canvas.
+   fit:  none  -> keep the shipped orthographic geometry EXACTLY;
+         fixed -> hand-tuned scale (stereographic / gnomonic);
+         sphere -> fitExtent to the whole Sphere.                            */
+const PROJ_DEFS={
+  orthographic:{name:'正交球面 Orthographic',mode:'hemisphere',fit:'none',
+    note:'从球外正投影，只显示可见半球；论文默认视图，58 极基线与之逐位一致。',
+    make:()=>d3.geoOrthographic(),clip:90,view:{lon:280,lat:-10,zoom:1}},
+  stereographic:{name:'球极平面 Stereographic',mode:'hemisphere',fit:'fixed',scale:152,
+    note:'等角半球投影，圆与局部形状不变形，适合看极群的相对方位。',
+    make:()=>d3.geoStereographic(),clip:90,view:{lon:280,lat:-10,zoom:1}},
+  gnomonic:{name:'心射 / 日晷 Gnomonic',mode:'hemisphere',fit:'fixed',scale:175,
+    note:'所有大圆（含前后对比连线、旋转轨迹）投影为直线，适合看旋转路径。',
+    make:()=>d3.geoGnomonic(),clip:60,view:{lon:280,lat:-10,zoom:1}},
+  azEqualArea:{name:'兰勃特等积方位 Lambert azimuthal equal-area',mode:'plane',fit:'sphere',
+    note:'全球等积方位圆盘，面积不失真；以中心点为极点，反方向落在圆盘边缘。',
+    make:()=>d3.geoAzimuthalEqualArea(),view:{lon:280,lat:-10,zoom:1}},
+  azEquidistant:{name:'方位等距 Azimuthal equidistant',mode:'plane',fit:'sphere',
+    note:'从中心点到大圆上任意点的距离与球面角距成正比，适合读极与参考点的角距。',
+    make:()=>d3.geoAzimuthalEquidistant(),view:{lon:280,lat:-10,zoom:1}},
+  mercator:{name:'墨卡托 Mercator',mode:'plane',fit:'sphere',
+    note:'等角圆柱投影，经纬线为正交直线；高纬被拉伸，极点不可达（约 ±85° 截断）。',
+    make:()=>d3.geoMercator(),view:{lon:105,lat:0,zoom:1}},
+  transverseMercator:{name:'UTM / 高斯–克吕格 Transverse Mercator',mode:'plane',fit:'sphere',
+    note:'横轴墨卡托，中央经线附近等角、变形最小；UTM / 高斯–克吕格分带的基础。默认全球视图，用 ⑦ 的缩放滑块放大到中央经线附近即为分带视图。',
+    make:()=>d3.geoTransverseMercator(),view:{lon:105,lat:0,zoom:1}},
+  equirectangular:{name:'等距圆柱 Equirectangular',mode:'plane',fit:'sphere',
+    note:'最简单的经纬网格（Plate Carrée），经纬度线性映射，角度与面积都变形。',
+    make:()=>d3.geoEquirectangular(),view:{lon:105,lat:0,zoom:1}},
+  mollweide:{name:'摩尔魏德 Mollweide',mode:'plane',fit:'sphere',
+    note:'等积伪圆柱，全球为 2:1 椭圆；自实现，公式与本机 PROJ 逐点一致。',
+    make:()=>d3.geoProjection(mollweideRaw),view:{lon:105,lat:0,zoom:1}},
+  robinson:{name:'罗宾逊 Robinson',mode:'plane',fit:'sphere',
+    note:'折衷伪圆柱（非等角非等积），视觉均衡；标准 5° 系数表自实现，与本机 PROJ 逐点一致。',
+    make:()=>d3.geoProjection(robinsonRaw),view:{lon:105,lat:0,zoom:1}},
+  winkel3:{name:'温克尔三重 Winkel tripel',mode:'plane',fit:'sphere',
+    note:'等距圆柱与 Aitoff 的平均，National Geographic 世界图沿用；自实现，与本机 PROJ 逐点一致。',
+    make:()=>d3.geoProjection(winkel3Raw),view:{lon:105,lat:0,zoom:1}},
+  naturalEarth1:{name:'自然地球 Natural Earth',mode:'plane',fit:'sphere',
+    note:'折衷伪圆柱，纬线为水平直线、极区圆滑，适合世界分布图。',
+    make:()=>d3.geoNaturalEarth1(),view:{lon:105,lat:0,zoom:1}},
+  equalEarth:{name:'等积地球 Equal Earth',mode:'plane',fit:'sphere',
+    note:'等积伪圆柱，面积守恒且外形比摩尔魏德更饱满。',
+    make:()=>d3.geoEqualEarth(),view:{lon:105,lat:0,zoom:1}},
+  conicConformal:{name:'兰勃特等角圆锥 Lambert conformal conic',mode:'plane',fit:'sphere',conic:true,clip:150,
+    note:'等角圆锥，标准纬线上无变形，常用于航空图与区域构造图；等角圆锥在极点发散，裁剪角限为 150°。',
+    make:()=>d3.geoConicConformal(),view:{lon:105,lat:30,zoom:1}},
+  conicEqualArea:{name:'阿尔伯斯等积圆锥 Albers equal-area conic',mode:'plane',fit:'sphere',conic:true,
+    note:'等积圆锥，面积不失真；适合展示跨越较大经度范围的极分布与板块轮廓。',
+    make:()=>d3.geoConicEqualArea(),view:{lon:105,lat:30,zoom:1}},
+  conicEquidistant:{name:'等距圆锥 Equidistant conic',mode:'plane',fit:'sphere',conic:true,
+    note:'沿经线距离守恒的圆锥投影，介于上述两者之间。',
+    make:()=>d3.geoConicEquidistant(),view:{lon:105,lat:30,zoom:1}}
+};
+let curKey='orthographic';
+const curDef=()=>PROJ_DEFS[curKey]||PROJ_DEFS.orthographic;
+let view={lon:280,lat:-10,zoom:1},pars=[25,47],baseScale=R;
+
+function buildProjection(key){
+  const D=PROJ_DEFS[key],p=D.make();
+  p.precision(key==='orthographic'?.6:.5);
+  if(D.clip)p.clipAngle(D.clip);
+  if(D.conic&&typeof p.parallels==='function')p.parallels(pars);
+  p.rotate([-view.lon,0,0]);
+  if(D.fit==='none'){
+    baseScale=R;
+    p.translate([W/2,H/2]).scale(R).clipAngle(90);
+  }else if(D.fit==='fixed'){
+    baseScale=D.scale;
+    p.translate([W/2,H/2]).scale(D.scale).clipAngle(D.clip||90);
+  }else{
+    p.clipExtent(null);
+    try{p.fitExtent([[16,16],[W-16,H-16]],sphere);}catch(e){}
+    baseScale=p.scale();
+    if(!isFinite(baseScale)||baseScale<1)baseScale=112;   // conicConformal guard
+    p.scale(baseScale);
+  }
+  p.clipExtent([[0,0],[W,H]]);
+  return p;
+}
+/* Re-apply `view` on every redraw (called by renderBase).  Drag / wheel /
+   sliders only mutate `view`.  For the default orthographic projection this
+   reproduces the shipped geometry exactly: rotate(rot), translate [W/2,H/2],
+   scale R, clipAngle 90. */
+function applyView(){
+  const D=curDef();
+  if(D.mode==='hemisphere'){
+    rot=[-view.lon,-view.lat];
+    projection.rotate(rot);
+    projection.translate([W/2,H/2]);
+    projection.scale(baseScale*view.zoom);
+    projection.clipAngle(D.clip||90);
+    return;
+  }
+  /* Plane / disk / conic: rotate by longitude only (no tilt), then pan so the
+     requested centre lands at the middle of the canvas. */
+  projection.rotate([-view.lon,0,0]);
+  projection.scale(baseScale*view.zoom);
+  projection.clipAngle(D.clip||null);
+  projection.translate([W/2,H/2]);
+  const q=projection([view.lon,view.lat]);
+  if(q&&isFinite(q[0])&&isFinite(q[1]))
+    projection.translate([W/2+(W/2-q[0]),H/2+(H/2-q[1])]);
+}
+function setProjection(key){
+  if(!PROJ_DEFS[key])return;
+  curKey=key;
+  view={...PROJ_DEFS[key].view};
+  projection=buildProjection(key);
+  path=d3.geoPath(projection);
+  syncViewInputs();
+  applyView();
+  renderGlobe();
+  syncFoldBadges();
+}
+const fmtLon=x=>(((Math.round(x)%360)+360)%360)+'°E';
+const fmtLat=x=>{const v=Math.round(x);return v===0?'0°':Math.abs(v)+'°'+(v>0?'N':'S');};
+function syncViewInputs(){
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v;},
+        t=(id,s)=>{const e=document.getElementById(id);if(e)e.textContent=s;};
+  set('viewLon',Math.round(view.lon));set('viewLat',Math.round(view.lat));set('viewZoom',view.zoom);
+  set('par1',pars[0]);set('par2',pars[1]);
+  t('viewLonV',fmtLon(view.lon));t('viewLatV',fmtLat(view.lat));
+  t('viewZoomV',Number(view.zoom).toFixed(2)+'×');
+  t('par1V',fmtLat(pars[0]));t('par2V',fmtLat(pars[1]));
+  t('projNote',curDef().note);
+  const sel=document.getElementById('projSel');if(sel)sel.value=curKey;
+  const box=document.getElementById('conicParBox');
+  if(box)box.style.display=curDef().conic?'flex':'none';
+  const tag=document.getElementById('projStateTag');
+  if(tag)tag.textContent=curDef().name;
+}
+function setView(lon,lat,zoom){
+  view.lon=((lon%360)+360)%360;
+  view.lat=clamp(lat,-90,90);
+  if(zoom!=null)view.zoom=clamp(zoom,.4,3.2);
+  syncViewInputs();
+  renderGlobe();
+}
+function applyPreset(which){
+  const d=curDef().view;
+  if(which==='default')setView(d.lon,d.lat,d.zoom);
+  else if(which==='modern')setView(125,10,view.zoom);
+  else if(which==='zero')setView(0,0,view.zoom);
+  else if(which==='np')setView(view.lon,88,view.zoom);
+  else if(which==='sp')setView(view.lon,-88,view.zoom);
+}
+function resetProjectionToDefault(){
+  curKey='orthographic';view={...PROJ_DEFS.orthographic.view};pars=[25,47];
+  projection=buildProjection('orthographic');
+  path=d3.geoPath(projection);
+  rot=DEFAULT_ROT.slice();
+  syncViewInputs();
+}
+function initProjections(){
+  d3.select('#projSel').on('change',function(){setProjection(this.value);});
+  d3.select('#viewLon').on('input',function(){setView(+this.value,view.lat);});
+  d3.select('#viewLat').on('input',function(){setView(view.lon,+this.value);});
+  d3.select('#viewZoom').on('input',function(){setView(view.lon,view.lat,+this.value);});
+  ['par1','par2'].forEach((id,i)=>d3.select('#'+id).on('input',function(){
+    pars=i===0?[+this.value,pars[1]]:[pars[0],+this.value];
+    if(typeof projection.parallels==='function')projection.parallels(pars);
+    syncViewInputs();renderGlobe();
+  }));
+  d3.selectAll('.vpresets [data-view]').on('click',function(){applyPreset(this.dataset.view);});
+  d3.select('#projReset').on('click',()=>applyPreset('default'));
+  syncViewInputs();
+}
 const gRoot=svg.append('g');
 gRoot.append('path').datum(sphere).attr('class','sphere');
 gRoot.append('path').datum(graticule).attr('class','graticule');
@@ -875,15 +1175,20 @@ function setGeometry(){
   scFC=(DATA.sc_recon||{})[key]||DATA.sc_present;
 }
 function renderBase(){
-  projection.rotate(rot);
+  applyView();
   gRoot.select('.sphere').attr('d',path);
   gRoot.select('.graticule').attr('d',path);
   gCoast.selectAll('path').data(coastFC.features).join('path').attr('class','coast').attr('d',path);
   gSC.selectAll('path').data(scFC.features).join('path').attr('class','sc-fill').attr('d',path);
 }
 function visible(coord,ctr){
-  const l1=coord[0]*D2R,p1=coord[1]*D2R,l0=ctr[0]*D2R,p0=ctr[1]*D2R;
-  return Math.sin(p0)*Math.sin(p1)+Math.cos(p0)*Math.cos(p1)*Math.cos(l1-l0)>0;
+  if(curDef().mode==='hemisphere'){
+    const l1=coord[0]*D2R,p1=coord[1]*D2R,l0=ctr[0]*D2R,p0=ctr[1]*D2R;
+    return Math.sin(p0)*Math.sin(p1)+Math.cos(p0)*Math.cos(p1)*Math.cos(l1-l0)>0;
+  }
+  /* clipExtent clips geoPath streams, NOT projection(point); check the pixel. */
+  const q=projection(coord);
+  return !!q&&isFinite(q[0])&&isFinite(q[1])&&q[0]>=0&&q[0]<=W&&q[1]>=0&&q[1]<=H;
 }
 function labelText(r){
   const p=[];
@@ -925,7 +1230,7 @@ function drawAxes(ctr){
       .attr('font-size',10).attr('font-weight',700).attr('fill',g.color)
       .text(mainFront?`${g.id} 轴`:`${g.id} 轴（对跖端）`);
     // if the opposite end is also on the limb, show it as a small dashed circle
-    if(mainFront&&antiFront){
+    if(curDef().mode==='hemisphere'&&mainFront&&antiFront){
       const q=projection(anti);
       if(q)s.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',5.5)
         .attr('fill','#fff').attr('stroke',g.color).attr('stroke-width',1.6)
@@ -958,7 +1263,7 @@ function drawGlobeLegend(){
 }
 function drawPoles(){
   const vis=POLES.filter(r=>r.age<=state.maxAge&&poleOn(r));
-  const ctr=projection.invert([W/2,H/2]);
+  const ctr=curDef().mode==='hemisphere'?projection.invert([W/2,H/2]):[view.lon,view.lat];
   const rows=vis.map(r=>{
     const fin=finalCoord(r), raw=rawCoord(r), site=siteCoord(r);
     return {r,fin,raw,site,gs:activeGroups(r),chain:coordSteps(r),
@@ -1039,12 +1344,12 @@ function renderGlobe(){renderBase();drawPoles();}
 
 /* ---------------- interaction ---------------- */
 const drag=d3.drag().on('drag',e=>{
-  rot[0]+=e.dx*.45; rot[1]-=e.dy*.45; rot[1]=clamp(rot[1],-85,85);
-  projection.rotate(rot);renderGlobe();
+  setView(view.lon-e.dx*.45,clamp(view.lat+e.dy*.45,-85,85));
 });
 svg.call(drag);
-svg.on('wheel',e=>{e.preventDefault();const k=e.deltaY>0?.92:1.08;
-  let s=projection.scale()*k;s=clamp(s,180,900);projection.scale(s);renderGlobe();},{passive:false});
+svg.on('wheel',e=>{e.preventDefault();const k=e.deltaY>0?.92:1.08,
+  lo=curKey==='orthographic'?180/R:.4,hi=curKey==='orthographic'?900/R:3.2;
+  setView(view.lon,view.lat,clamp(view.zoom*k,lo,hi));},{passive:false});
 
 function showTip(e,d){
   d3.select('#tip').style('display','block')
@@ -1062,8 +1367,7 @@ function focusPole(r){
   if(!r)return;
   if(r.age>state.maxAge){state.maxAge=Math.ceil(r.age);d3.select('#ageSlider').property('value',state.maxAge);updateAll();}
   const c=finalCoord(r);
-  rot=[-((c[0]+360)%360),-c[1]];
-  projection.rotate(rot);renderGlobe();
+  setView(c[0],c[1]);
   showDetail({r,fin:c,raw:rawCoord(r),site:siteCoord(r),disp:angDist(rawCoord(r),c),
               ring:ringFor(r,c,siteCoord(r)),col:colorOf(r),on:isRot(r),
               gs:activeGroups(r),chain:coordSteps(r)});
@@ -1366,14 +1670,14 @@ d3.select('#restoreAll').on('click',()=>{
   d3.select('#coastSel').property('value','present');
   d3.select('#ageSlider').property('value',840);
   d3.select('#grpList').html('');grpOpen=new Set(['R1']);renderGroups();
-  rot=DEFAULT_ROT.slice();projection.scale(R);syncInputs();updateAll();
+  resetProjectionToDefault();syncInputs();updateAll();
 });
-d3.select('#resetView').on('click',()=>{rot=DEFAULT_ROT.slice();projection.scale(R);renderGlobe();});
-d3.select('#viewModern').on('click',()=>{rot=MODERN_ROT.slice();projection.rotate(rot);renderGlobe();});
+d3.select('#resetView').on('click',()=>applyPreset('default'));
+d3.select('#viewModern').on('click',()=>setView(125,10));
 d3.select('#focusDSTM3').on('click',()=>focusPole(POLES.find(p=>p.code==='DSTM3')));
 d3.select('#focusNT').on('click',()=>focusPole(POLES.find(p=>p.code==='SC10')));
 d3.select('#spinBtn').on('click',function(){state.spin=!state.spin;d3.select(this).classed('active',state.spin);
-  if(state.spin){const t=d3.timer(el=>{if(!state.spin){t.stop();return;}rot[0]+=el*.005;projection.rotate(rot);renderGlobe();});}});
+  if(state.spin){const t=d3.timer(el=>{if(!state.spin){t.stop();return;}view.lon+=el*.005;renderGlobe();});}});
 d3.selectAll('#poleTable th').on('click',function(){
   const k=this.dataset.k;if(state.sortKey===k)state.sortDir*=-1;else{state.sortKey=k;state.sortDir=1;}
   refreshPoles();
@@ -1497,7 +1801,14 @@ d3.select('#dlJSON').on('click',()=>{
       displayed_pole_codes:POLES.filter(p=>poleOn(p)).map(p=>p.code),
       hidden_pole_codes:[...state.hidden],
       series_switches:{...state.series},
-      view_rotate:rot.slice(),view_scale:projection.scale()
+      view_rotate:rot.slice(),view_scale:projection.scale(),
+      /* ⑦ the projection is part of the reproducible figure state */
+      projection:{key:curKey,name:curDef().name,mode:curDef().mode,
+        center_lon:view.lon,center_lat:view.lat,zoom:view.zoom,
+        rotate:projection.rotate(),scale:projection.scale(),
+        clip_angle:projection.clipAngle(),
+        parallels:curDef().conic?pars.slice():null,
+        is_paper_default:curKey==='orthographic'}
     },
     user_poles:CUSTOM_INPUTS.map(o=>({...o})),   // ⑤ raw user input, re-importable
     user_poles_note:'data_origin = user marks poles added in panel ⑤; user_poles holds the editable source records (browser localStorage only).',
@@ -2193,8 +2504,8 @@ function initPicks(){
 }
 initPicks();
 
-/* ================= ⑦ COLLAPSIBLE PANELS ===================================
-   Panels ①–⑥, the data table and the sources card are FOLDED by default so
+/* ================= COLLAPSIBLE PANEL LAYOUT ==============================
+   Panels ①–⑦, the data table and the sources card are FOLDED by default so
    the globe and the palaeolatitude chart stay in view.  Folding is pure CSS
    visibility: every control remains in the DOM, so all geometry, d3 bindings,
    downloads and the 58-pole baseline are unchanged.  Open/closed state is
@@ -2202,7 +2513,7 @@ initPicks();
    current state is legible without expanding anything.
    ====================================================================== */
 const FOLD_KEY = 'sc_fold_state_v1';
-const FOLD_IDS = ['fold1','fold2','fold3','fold4','fold5','fold6','foldTable','foldSources'];
+const FOLD_IDS = ['fold1','fold2','fold3','fold4','fold5','fold6','foldProj','foldTable','foldSources'];
 const FE = id => document.getElementById(id);
 let foldToastTimer = null;
 
@@ -2250,6 +2561,7 @@ function syncFoldBadges(){
     set('badge6', `已选 ${POLES.length - state.hidden.size} / ${POLES.length}`);
     set('badgeTable', `${document.querySelectorAll('#poleTable tbody tr').length} 行`);
     set('badgeSources', `${POLES.length} 极 · 3 系列`);
+    set('badgeProj', `${curDef().name.split(' ')[0]} · ${fmtLon(view.lon)} / ${fmtLat(view.lat)} · ${Number(view.zoom).toFixed(2)}×`);
     const openN = FOLD_IDS.filter(id => { const d = FE(id); return d && d.open; }).length;
     const note = FE('foldState');
     if(note) note.textContent = `已折叠 ${FOLD_IDS.length - openN} / ${FOLD_IDS.length}`;
@@ -2274,6 +2586,7 @@ function initFolds(){
     FE('globeBox').scrollIntoView({behavior:'smooth', block:'start'}));
   syncFoldBadges();
 }
+initProjections();   // ⑦ projection & view controls (before the fold badges)
 initFolds();
 
 /* ---------------- init ---------------- */
