@@ -210,8 +210,8 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
 <div id="tip"></div>
 <header><div class="wrap">
   <h1>华南古地磁极与古纬度演化（832–200 Ma）· 多组局部旋转校正（可编辑重建）</h1>
-  <p><b>58 个极 / 三组数据（两轮去重）</b>：本稿表 1（14）、自建 Q-R 筛选表·华南（6，580–385 Ma）、Huang et al. (2018) 表 1 华南奥陶–三叠纪段（38，505–240 Ma）。
-  <b>共删除 9 条重复</b>（与 SC 编号重复 7 条 + B/C 完全重叠 2 条）；<b>寒武纪底界（538.8 Ma）之前的 14 个极统一取对跖极性、全部置于南半球（古纬度为南纬）</b>，可在 ① 关闭该约定对照。
+  <p><b>__NTOTAL__ 个极 / 三组数据（两轮去重）</b>：本稿表 1（__NA__）、自建 Q-R 筛选表·华南（__NB__，__BSPAN__）、Huang et al. (2018) 表 1 华南奥陶–三叠纪段（__NC__，505–240 Ma）。
+  <b>共删除 __NDUP__ 条重复</b>（与 SC 编号重复 __NDUP1__ 条 + B/C 完全重叠 __NDUP2__ 条）；<b>寒武纪底界（538.8 Ma）之前的 __NPRECAM__ 个极统一取对跖极性、全部置于南半球（古纬度为南纬）</b>，可在 ① 关闭该约定对照。
   <b>DSTM3 已加入并参与默认 R1（三峡 30°）校正</b>；<b>南沱组 NT（SC10）不旋转</b>。<b>② 面板可建立多个独立旋转组</b>（各有自己的 Euler 极、角度与参与极集），
   三叠纪之前（≥ 251.9 Ma）的 __NPRE__ 个极在每组里都可勾选（默认仅 R1 的 __NDEF__ 极）：<b>不同的极可以经历不同的旋转，各组结果按组色同时展示在图上</b>；一个极被多组勾选则按 R1→R2… 顺序叠加。
   球面极、各组 Euler 轴、误差圈、分段前后对比连线与<b>古纬度曲线</b>全部按当前各组参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。
@@ -290,7 +290,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
         <button class="btn" id="spinBtn">自动旋转</button>
       </div>
       <div class="hint">拖动图件改变视角，滚轮缩放；悬停看摘要，点击看完整信息；点击表格行把极转到图件正中。正角 = 从球外看逆时针。
-      <b>默认正交球面视角 280°E/10°S</b>：寒武纪前的对跖极位于正面（55/58 个极可见）；点「现代华南视角」回到 125°E/10°N。
+      <b>默认正交球面视角 280°E/10°S</b>：寒武纪前的对跖极位于正面（默认视图下多数极可见）；点「现代华南视角」回到 125°E/10°N。
       更完整的<b>投影方式、中心经纬度、缩放与预设视角</b>在 <b>⑦ 投影方式与视角</b> 面板；这里几个按钮是常用快捷入口。</div>
       </details>
     </div>
@@ -387,7 +387,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
       <div class="f wide"><label>备注（可选）</label><textarea id="cNotes" placeholder="采样位置、Q 值、筛选理由等"></textarea></div>
 
       <div class="f full">
-        <div class="chkline"><label><input type="checkbox" id="cFlip" checked> ≥538.8 Ma 时并入「前寒武统一南半球」对跖约定（与内置 14 个极同一判定：按默认参考点 29.58°N/106.56°E 下古纬度为北纬则取对跖）</label></div>
+        <div class="chkline"><label><input type="checkbox" id="cFlip" checked> ≥538.8 Ma 时并入「前寒武统一南半球」对跖约定（与内置 __NPRECAM__ 个前寒武极同一判定：按默认参考点 29.58°N/106.56°E 下古纬度为北纬则取对跖）</label></div>
         <div class="cmsg" id="cMsg">填写带 <i style="color:#e11d48">*</i> 的四项即可添加一个极；误差与采样点可选。</div>
       </div>
     </div>
@@ -438,7 +438,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
     <button class="btn" id="pickOnly">只看选中</button>
     <button class="btn" id="pickSearchOn">选中搜索结果</button>
     <button class="btn" id="pickSearchOff">隐藏搜索结果</button>
-    <button class="btn" id="pickDefault">只看默认 4 极</button>
+    <button class="btn" id="pickDefault">只看默认 __NDEF__ 极</button>
   </div>
   <div id="pickList"></div>
   <div class="hint" id="pickHint"></div>
@@ -507,7 +507,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
   <div class="hint">
     <b>视角的含义</b>：球面与半球投影用 <code>rotate([−lon, −lat])</code> 把指定经纬度转到投影中心；平面、圆盘与圆锥投影用 <code>rotate([−lon, 0])</code> 只改中央经线（<b>不倾斜地图</b>），再平移使指定点落在画布中心。
     <b>投影只影响图件（球面 / 世界地图 / 圆锥扇区）与 SVG / PNG 导出</b>：极的 PLAT/PLON、古纬度、误差圈半径、旋转组、表格、CSV 与古纬度 CSV <b>完全不随投影改变</b>；JSON 导出会记录当前投影与视角以便复现。
-    默认仍是<b>正交球面 · 280°E / 10°S</b>（论文基准），切换到其他投影不会改动 58 极基线。摩尔魏德、罗宾逊与温克尔三重用标准闭式 / 系数表经本机 PROJ（pyproj）逐点校验后自实现，无需联网。投影与视角是运行时状态，刷新回到默认正交视图（与 ② 旋转组一致）。
+    默认仍是<b>正交球面 · 280°E / 10°S</b>（论文基准），切换到其他投影不会改动 __NTOTAL__ 极基线。摩尔魏德、罗宾逊与温克尔三重用标准闭式 / 系数表经本机 PROJ（pyproj）逐点校验后自实现，无需联网。投影与视角是运行时状态，刷新回到默认正交视图（与 ② 旋转组一致）。
   </div>
   </div>
   </details>
@@ -993,7 +993,7 @@ winkel3Raw.invert=(x,y)=>{
          sphere -> fitExtent to the whole Sphere.                            */
 const PROJ_DEFS={
   orthographic:{name:'正交球面 Orthographic',mode:'hemisphere',fit:'none',
-    note:'从球外正投影，只显示可见半球；论文默认视图，58 极基线与之逐位一致。',
+    note:'从球外正投影，只显示可见半球；论文默认视图，__NTOTAL__ 极基线与之逐位一致。',
     make:()=>d3.geoOrthographic(),clip:90,view:{lon:280,lat:-10,zoom:1}},
   stereographic:{name:'球极平面 Stereographic',mode:'hemisphere',fit:'fixed',scale:152,
     note:'等角半球投影，圆与局部形状不变形，适合看极群的相对方位。',
@@ -1161,7 +1161,7 @@ gRoot.append('path').datum(graticule).attr('class','graticule');
 const gCoast=gRoot.append('g'), gSC=gRoot.append('g'), gA95=gRoot.append('g'),
       gCmp=gRoot.append('g'), gHalo=gRoot.append('g'), gPole=gRoot.append('g'),
       gAxes=gRoot.append('g'), gLabel=gRoot.append('g'), gLegend=gRoot.append('g');
-const DEFAULT_ROT=[-280,10];   // 280E/10S: antipodal pre-Cambrian poles in view (55/58 visible)
+const DEFAULT_ROT=[-280,10];   // 280E/10S: antipodal pre-Cambrian poles in view (default baseline view)
 const MODERN_ROT=[-125,-10];   // 125E/10N: modern South China outline (old default)
 let rot=DEFAULT_ROT.slice();
 let coastFC=DATA.coast_present, scFC=DATA.sc_present;

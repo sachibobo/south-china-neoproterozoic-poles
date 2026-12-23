@@ -1,7 +1,40 @@
 {
  "qr": [
   {
-   "code": "Q07",
+   "code": "Q01",
+   "unit": "Madiyi Fm 马底驿组 Member 2 下部 (~820 Ma); 紫红色钙质泥岩; 3剖面/140样品; 倾角校正f=0.63",
+   "series": "qr",
+   "age": 820.0,
+   "age_min": 817.0,
+   "age_max": 823.0,
+   "plat": 7.1,
+   "plon": 83.2,
+   "a95": 4.8,
+   "dp": null,
+   "dm": null,
+   "err_mode": "circle",
+   "grade": "Q=7 / R=7",
+   "reference": "Ding, J., Li, J., Cheng, J., Wang, W., Zhang, S., Evans, D.A.D., Shi, M., Li, H., Wu, H., Zhao, H. & Yang, T. (2026). Locating the Late Tonian (820–780 Ma) Paleogeography of the South China Block: New Paleomagnetic Results From the ∼820 Ma Madiyi Formation. Geophysical Research Letters 53, e2026GL126003. doi:10.1029/2026GL126003 [Gold OA; 极 7.1°N/83.2°E A95=4.8° n=87, SVEI倾角校正f=0.63(0.49-0.78); 正褶皱+组内砾岩检验阳性; 820±3Ma U-Pb]",
+   "author": "Ding et al., 2026",
+   "doi": "10.1029/2026GL126003",
+   "table": "自建 Q-R 表 / 1300-541Ma_前寒武",
+   "notes": "自建 Q-R 表 · 1300–541 Ma 前寒武 sheet；Q=7 / R=7；GPMDB —；采样点 °N/°E。Madiyi Fm 马底驿组 Member 2 下部 (~820 Ma); 紫红色钙质泥岩; 3剖面/140样品; 倾角校正f=0.63",
+   "inc_corr": "见表内备注",
+   "rot_applied": false,
+   "rot_plat": null,
+   "rot_plon": null,
+   "recon_lat": null,
+   "recon_lon": null,
+   "recon_age": null,
+   "slat": null,
+   "slon": null,
+   "clat": null,
+   "clon": null,
+   "q": "7",
+   "r": "7"
+  },
+  {
+   "code": "Q08",
    "unit": "Doushantuo Fm Member 3",
    "series": "qr",
    "age": 580.0,
@@ -34,7 +67,7 @@
    "r": "5"
   },
   {
-   "code": "Q08",
+   "code": "Q09",
    "unit": "滇东 古莲村剖面 Cambrian Stage 3 (~518 Ma) 砂岩; 双极性; 褶皱+倒转检验阳性; SVEI 示倾角浅化极小; N=29 站点",
    "series": "qr",
    "age": 518.0,
@@ -67,7 +100,7 @@
    "r": ""
   },
   {
-   "code": "Q09",
+   "code": "Q10",
    "unit": "川北旺仓 宝塔组 (Pagoda Fm) 灰岩, 中 Sandbian–早 Katian",
    "series": "qr",
    "age": 451.0,
@@ -100,7 +133,7 @@
    "r": ""
   },
   {
-   "code": "Q10",
+   "code": "Q11",
    "unit": "渝秀山 溶溪组 (Rongxi Fm)+回星哨组 (Huixingshao Fm) 红层 S1M 平均极; 28 站点 (本研究+Huang 2019+Opdyke), K=48.4, PSV 充分平均; 褶皱检验 Xi1 99% 阳性; 磁性地层≥4 极性带支持原生; 早 Telychian ~438.5–435 Ma",
    "series": "qr",
    "age": 437.0,
@@ -133,7 +166,7 @@
    "r": ""
   },
   {
-   "code": "Q11",
+   "code": "Q12",
    "unit": "川东南-黔北 云台观组 (Yuntaiguan Fm) 红层, Givetian (~385 Ma)",
    "series": "qr",
    "age": 385.0,
@@ -166,7 +199,7 @@
    "r": ""
   },
   {
-   "code": "Q12",
+   "code": "Q13",
    "unit": "中泥盆统 Givetian (~385 Ma) 独山县灰岩 (7 采点, 贵州) + 湘西云台观组红层 (34 采点) 合并; 正褶皱检验 + B 级倒转检验",
    "series": "qr",
    "age": 385.0,
@@ -1486,7 +1519,7 @@
   },
   "removed_duplicates": [
    {
-    "code": "Q01",
+    "code": "Q02",
     "series": "qr",
     "keep": "SC03",
     "why": "下江群 Xiajiang Group，Park et al. (2021)，同为 813 Ma / A95=8.1，角距 9.2°",
@@ -1497,7 +1530,7 @@
     "reference": "Park, Y., Swanson-Hysell, N.L., Xian, H., Zhang, S., Condon, D.J., Fu, H., Macdonald, F.A. (2021). A Consistently High-Latitude South China From 820 to 780 Ma. JGR Solid Earth 126(6), e2020JB021541. doi:10.1029/2020JB021541"
    },
    {
-    "code": "Q02",
+    "code": "Q03",
     "series": "qr",
     "keep": "SC05",
     "why": "澄江组 Chengjiang Fm，Jing et al. (2020)，角距 5.3°、年龄差 0.5 Ma",
@@ -1508,7 +1541,7 @@
     "reference": "Jing, X., Yang, Z., Evans, D.A.D., Tong, Y., Xu, Y., Wang, H. (2020). A pan-latitudinal Rodinia in the Tonian true polar wander frame. Earth and Planetary Science Letters 530, 115880. doi:10.1016/j.epsl.2019.115880"
    },
    {
-    "code": "Q03",
+    "code": "Q04",
     "series": "qr",
     "keep": "SC06",
     "why": "开建桥组 Kaijianqiao Fm，Jing et al. (2025)，坐标完全相同 −2.7/151.1",
@@ -1519,7 +1552,7 @@
     "reference": "Jing, X., Yang, Z., et al. (2025). Tonian true polar wander events recorded by paleolatitudinal variations of South China... Geology, doi:10.1130/G53710.1"
    },
    {
-    "code": "Q04",
+    "code": "Q05",
     "series": "qr",
     "keep": "SC07",
     "why": "Guzhang–Anjiang 岩床，Chang et al. (2022)，坐标完全相同 25.6/116.8",
@@ -1530,7 +1563,7 @@
     "reference": "Chang, L., Zhang, S., Li, H., Xian, H., Wu, H., Yang, T. (2022). New Paleomagnetic Insights Into the Neoproterozoic Connection Between South China and India and Their Position in Rodinia. Geophysical Research Letters 49(10), e2022GL098348. doi:10.1029/2022GL098348"
    },
    {
-    "code": "Q05",
+    "code": "Q06",
     "series": "qr",
     "keep": "SC08",
     "why": "莲沱组下段 Liantuo Fm，Jing et al. (2021)，报告坐标完全相同 20.0/148.7",
@@ -1541,7 +1574,7 @@
     "reference": "Jing, X., Evans, D.A.D., Yang, Z., Tong, Y., Xu, Y., Wang, H. (2021). Inverted South China: A novel configuration for Rodinia and its breakup. Geology 49(4), 463-467. doi:10.1130/G47807.1"
    },
    {
-    "code": "Q06",
+    "code": "Q07",
     "series": "qr",
     "keep": "SC10",
     "why": "南沱组 Nantuo Fm，同为 Zhang et al. (2013) 系结果，角距 4.6°",
@@ -1565,8 +1598,8 @@
    {
     "code": "H056",
     "series": "huang",
-    "keep": "Q09",
-    "why": "Han et al. (2015) 川北旺仓宝塔组灰岩：坐标 −45.8/191.3、A95=4.2、451 Ma 与 Q09 完全相同，系同一极在 Huang 2018 表 1（6,003,056）中的重复收录；保留自建 Q-R 表 Q09（Q=6、带采样点与 DOI）",
+    "keep": "Q10",
+    "why": "Han et al. (2015) 川北旺仓宝塔组灰岩：坐标 −45.8/191.3、A95=4.2、451 Ma 与 Q10 完全相同，系同一极在 Huang 2018 表 1（6,003,056）中的重复收录；保留自建 Q-R 表 Q10（Q=6、带采样点与 DOI）",
     "age": 451,
     "plat": -45.8,
     "plon": 191.3,
@@ -1576,8 +1609,8 @@
    {
     "code": "H054",
     "series": "huang",
-    "keep": "Q10",
-    "why": "Opdyke et al. (1987) 原始极（Huang 表 6,003,054）是 Jing et al. (2022) 溶溪组+回星哨组 S1M 平均极（28 站点，已含 Opdyke 1987）的组成部分：坐标仅差 0.1°（6.8/195.6 vs 6.8/195.7）；保留平均极 Q10（Q=6、A95=4.0、年龄 437 Ma 更精确），删其来源条目以免重复计数",
+    "keep": "Q11",
+    "why": "Opdyke et al. (1987) 原始极（Huang 表 6,003,054）是 Jing et al. (2022) 溶溪组+回星哨组 S1M 平均极（28 站点，已含 Opdyke 1987）的组成部分：坐标仅差 0.1°（6.8/195.6 vs 6.8/195.7）；保留平均极 Q11（Q=6、A95=4.0、年龄 437 Ma 更精确），删其来源条目以免重复计数",
     "age": 427,
     "plat": 6.8,
     "plon": 195.7,
@@ -1587,14 +1620,14 @@
   ],
   "kept_but_similar": [
    {
-    "code": "Q07",
+    "code": "Q08",
     "compare": "DSTM3",
-    "why": "Zhang et al. (2015) 陡山沱三段 580 Ma / 25.9°N,185.5°E 与 Jing et al. (2018) DSTM3 595 Ma / 31.3°N,169.8°E 是不同研究的不同极；角距 14.8°、古纬度相差 15.4°，不判为重复，故保留。"
+    "why": "Zhang et al. (2015) 陡山沱三段 580 Ma / 25.9°N,185.5°E 与 Jing et al. (2018) DSTM3 595 Ma / 31.3°N,169.8°E 是不同研究的不同极；角距 14.8°、古纬度相差 15.4°，不判为重复，故保留。（2026-12-23 上游新增 820 Ma 极后本极编号由 Q07 顺延为 Q08。）"
    },
    {
     "code": "H030 / H042 等",
     "compare": "系列 C 内部近邻",
-    "why": "Huang et al. (2018) 表 1 内若干条目彼此角距 <3°（如 H030 与 H042 同为 39.8/216.2、角距 0.00°，H033 与 H035 角距 0.25°），但分属不同 GPMDB 编号 / 不同研究、在原文中是彼此独立的行，属一手汇编内容，不在本页去重范围内；同期 3–15° 的近邻（Q11/Q12↔H050–H052、Q07↔H053/H026、Q08↔H055、Q09↔H059）同样是独立结果，均保留。"
+    "why": "Huang et al. (2018) 表 1 内若干条目彼此角距 <3°（如 H030 与 H042 同为 39.8/216.2、角距 0.00°，H033 与 H035 角距 0.25°），但分属不同 GPMDB 编号 / 不同研究、在原文中是彼此独立的行，属一手汇编内容，不在本页去重范围内；同期 3–15° 的近邻（Q12/Q13↔H050–H052、Q08↔H053/H026、Q09↔H055、Q10↔H059）同样是独立结果，均保留。"
    }
   ]
  }

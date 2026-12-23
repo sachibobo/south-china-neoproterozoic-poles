@@ -49,38 +49,40 @@ SITES = {
 SOURCES_HTML = """
 <p><b>三组数据（全部来自本机，不读图、不上网）</b>：</p>
 <ul style="margin:4px 0 10px 18px;padding:0">
-<li><b>系列 A · 本稿表 1（14 极，831.5–510 Ma）</b>：<code>data/south_china_poles_rot30.csv</code>。
+<li><b>系列 A · 本稿表 1（__NA__ 极，831.5–510 Ma）</b>：<code>data/south_china_poles_rot30.csv</code>。
 已按原始出处逐条核查，含发表坐标、年龄区间、A95 / dp–dm、文献与 DOI。<b>DSTM3 已加入并参与默认 R1（三峡 30°）校正</b>；
 <b>南沱组 NT（SC10）不旋转</b>（采样在黄陵背斜旋转域之外）。默认 R1 只勾选 SC02 / SC08 / SC09 / DSTM3，
 其余三叠纪之前的极可在 ② 面板的<b>任意旋转组</b>内勾选参与，见下方「多组局部旋转」。</li>
-<li><b>系列 B · 自建 Q-R 筛选表（6 极，580–385 Ma，已去重）</b>：本机
+<li><b>系列 B · 自建 Q-R 筛选表（__NB__ 极，__BSPAN__，已去重）</b>：本机
 <code>全球板块古地磁极数据表_1300-200Ma_Q-R筛选.xlsx</code> 的「1300-541Ma_前寒武」与
 「541-200Ma_显生宙」两个 sheet 中全部 South China / Yangtze 行（Q≥4 或 R≥4），
-<b>删去与本稿表 1 的 SC 编号重复的 6 条</b>后剩余部分。编号保留原表顺序（现为 Q07–Q12），便于溯源。
-前寒武源为 Evans et al. (2021) Table 19.1，显生宙源为 Torsvik et al. (2012) Table 1。</li>
-<li><b>系列 C · Huang et al. (2018) 表 1 华南段（38 极，505–240 Ma，已去重）</b>：本机 Zotero 全文 PDF
+<b>删去与本稿表 1 的 SC 编号重复的 __NDUP1_QR__ 条</b>后剩余部分。编号保留原表顺序（现为 __QRKEPT__），便于溯源。
+前寒武源为 Evans et al. (2021) Table 19.1，显生宙源为 Torsvik et al. (2012) Table 1；
+本轮新增的 Q01（马底驿组 ~820 Ma）来自 Ding et al. (2026) <i>Geophysical Research Letters</i> 53, e2026GL126003,
+doi:10.1029/2026GL126003，Q=7 / R=7，新增行按年龄降序排在首位，故其后 Q 编号整体顺延一位。</li>
+<li><b>系列 C · Huang et al. (2018) 表 1 华南段（__NC__ 极，505–240 Ma，已去重）</b>：本机 Zotero 全文 PDF
 （<i>Earth-Science Reviews</i> 186: 8–36）中的古地磁极表，用于补自建 Q-R 表在 385 Ma 之后的空档，
 覆盖奥陶—三叠纪；已删去与 SC19 完全重复的 H060，以及与自建 Q-R 表完全重叠的 H056、H054（见下去重清单）。
 该表用时代代码，横轴年龄按 ICS 2023 阶段界线取近似中值（<b>非直接定年</b>）；
 A95 原文为 dp/dm 时取较大值；原文带 * 标记的极仍列出、未做二次剔除，正式 APWP 请按原文 Q 值自行筛选。</li>
 </ul>
-<p><b>去重（两轮，按用户要求）</b>：共删除 <b>9 条</b>，避免古纬度曲线上重复计数。
-第一轮 7 条与本稿表 1 的 SC 编号是同一研究的同一（或同一 A95 圈内的）极，保留 SC 编号为权威；
-第二轮清理 <b>B/C 之间完全重叠的 2 条</b>（H056→Q09、H054→Q10），保留自建 Q-R 表侧 ——
+<p><b>去重（两轮，按用户要求）</b>：共删除 <b>__NDUP__ 条</b>，避免古纬度曲线上重复计数。
+第一轮 __NDUP1__ 条与本稿表 1 的 SC 编号是同一研究的同一（或同一 A95 圈内的）极，保留 SC 编号为权威；
+第二轮清理 <b>B/C 之间完全重叠的 __NDUP2__ 条</b>（H056→Q10、H054→Q11），保留自建 Q-R 表侧 ——
 它有 Q/R 评级、采样点、完整出处与更精确年龄，而 Huang 表只给时代代码中值年龄。清单如下：</p>
 <ul style="margin:4px 0 10px 18px;padding:0">__DUPLICATE_ROWS__</ul>
-<p>另有 <b>Q07</b>（Zhang et al. 2015，陡山沱三段，580 Ma，25.9°N/185.5°E）与 <b>DSTM3</b>
+<p>另有 <b>Q08</b>（Zhang et al. 2015，陡山沱三段，580 Ma，25.9°N/185.5°E；上游新增 820 Ma 极前编号为 Q07）与 <b>DSTM3</b>
 （Jing et al. 2018，595 Ma，31.3°N/169.8°E）虽同为陡山沱三段，但属不同研究的不同结果：角距 14.8°、
 默认参数下古纬度相差 15.4°（21.5°N vs 36.9°N），<b>不判为重复、予以保留</b>。
-B/C 之间其余 3–15° 的近邻（Q09↔H059、Q11/Q12↔H050–H052、Q07↔H053/H026、Q08↔H055），
+B/C 之间其余 3–15° 的近邻（Q10↔H059、Q12/Q13↔H050–H052、Q08↔H053/H026、Q09↔H055），
 以及系列 C 内部若干 &lt;3° 的近邻（如 H030↔H042 坐标完全相同，但分属不同 GPMDB 编号与不同研究，
 是 Huang 原文中彼此独立的行），均为同期的独立结果或一手汇编的独立条目，<b>不判为重复、按原样保留</b>，
 不擅自改动别人的汇编表。</p>
-<p><b>极性与南半球约定（本轮按用户要求）</b>：<b>寒武纪底界 538.8 Ma 之前的 14 个极统一取对跖极</b>
+<p><b>极性与南半球约定（本轮按用户要求）</b>：<b>寒武纪底界 538.8 Ma 之前的 __NPRECAM__ 个极统一取对跖极</b>
 （antipode：plat → −plat，plon → plon+180°）。古地磁极有正/反双极性，对跖极是同一组方向数据的等效表示；
-由于 cos <i>p</i> 整体变号，古纬度 <b>λ 精确变号</b>。这 14 个极在原报告极性下算出的参考点古纬度
-全部为北纬（21.5°–80.1°N），按「寒武纪之前华南位于南半球」的解释统一改选相反极性，
-于是前寒武段全部落到<b>南纬</b>；寒武纪及以后（含 SC19、Q08–Q12、全部 C 系列）<b>保持原报告极性不变</b>。
+由于 cos <i>p</i> 整体变号，古纬度 <b>λ 精确变号</b>。这 __NPRECAM__ 个极在原报告极性下算出的参考点古纬度
+全部为北纬（21.5°–80.1°N，新极 Q01 为 58.6°N），按「寒武纪之前华南位于南半球」的解释统一改选相反极性，
+于是前寒武段全部落到<b>南纬</b>；寒武纪及以后（含 SC19、Q09–Q13、全部 C 系列）<b>保持原报告极性不变</b>。
 ① 面板的「寒武纪前统一南半球」开关可关闭，回到原报告极性对照。</p>
 <p><b>极性与旋转的相容性</b>：对跖变换 v → −v 与任何罗德里格刚体旋转可交换（R(−v) = −R(v)），
 因此各组局部旋转、自定义板块旋转、Li 2023 重建基准、A95 圆 / dp–dm 椭圆、前后对比连线
@@ -103,9 +105,9 @@ cos <i>p</i> = sin <i>plat</i>·sin <i>slat</i> + cos <i>plat</i>·cos <i>slat</
 新增组角度默认为 0、极集为空，不会改变任何坐标，需自行设参数与勾选。
 这只是<b>敏感性检验工具</b>：B / C 系列来自全华南不同剖面，并不都位于三峡旋转域内，把它们纳入某组旋转不代表认为它们确实发生过该旋转，正式 APWP 仍需按各剖面的构造位置逐一判断。
 CSV / JSON 导出含每组完整 Euler 参数与极集，以及每个极的组链和各段位移，可完全复现。</p>
-<p><b>数据覆盖与空档</b>：两轮去重后共 <b>58 个极</b>（A 14 + B 6 + C 38），覆盖 <b>831.5–240 Ma</b>；横轴画到 200 Ma，
+<p><b>数据覆盖与空档</b>：两轮去重后共 <b>__NTOTAL__ 个极</b>（A __NA__ + B __NB__ + C __NC__），覆盖 <b>831.5–240 Ma</b>；横轴画到 200 Ma，
 其中 <b>240–200 Ma 没有达标极</b>（自建 Q-R 表华南最年轻极 385 Ma，Huang 2018 表 1 最年轻极 ~240 Ma 中三叠世），
-该段图上留空并标注，不插值、不补造数据。前寒武段（≥538.8 Ma）共 14 极，全部按上述约定置于南半球。</p>
+该段图上留空并标注，不插值、不补造数据。前寒武段（≥538.8 Ma）共 __NPRECAM__ 极，全部按上述约定置于南半球。</p>
 <p><b>旋转方法</b>：垂轴旋转只改磁偏角、不改倾角，VGP 绕采样点旋转相同角度、到采样点的角距守恒。
 采用罗德里格（Rodrigues）球面刚体旋转，正角 = 从球外看逆时针；默认 R1 的欧拉极
 30.854°N / 111.564°E（Yang et al. in prep. Fig. 1c），角度 +30°。
@@ -137,7 +139,7 @@ PLON 归一到 0–360°；切到 Li 2023 重建基准时，自定义极按 DSTM
 隐藏某个极不会改变其余任何极的坐标。① 系列关闭时该系列即使勾选也不显示（分组标题标红）。选择保存在浏览器 localStorage，刷新保留；新增 / 导入的自定义极默认显示，删除时自动清理；
 「全部参数恢复默认」恢复全选。JSON 导出新增 <code>displayed_pole_codes</code> / <code>hidden_pole_codes</code> / <code>series_switches</code>，可完全复现当前可见集。
 全部极都不勾选时，图件与数据表为空，点击 CSV 类下载会给出提示而不是报错。</p>
-<p><b>面板默认折叠（页面布局）</b>：①–⑦ 七块参数面板、本数据表与「来源与数据处理」<b>默认全部折叠</b>，只保留球面图与古纬度演化图常显，避免参数区把图件挤到屏幕下方。点击面板标题行即可展开修改，再点收起；顶部工具条另有「展开全部面板 / 折叠全部面板 / 跳到球面图」。折叠是<b>纯 CSS 可见性</b>：所有控件、表格行、d3 绑定与导出逻辑仍在 DOM 中照常运行，坐标、古纬度、着色与 58 极基线<b>逐位不受影响</b>。每个折叠标题右侧有实时徽标（显示极数 / 旋转组数 / 板块旋转状态 / 下载数 / 我的极数 / ⑥ 已选数 / 表格行数等），不展开也能读到当前状态；折叠状态存本机浏览器 <code>localStorage</code>（键 <code>sc_fold_state_v1</code>），刷新保留。跨面板按钮（①「去 ⑥ 挑极」、④「＋ 添加我的极数据」）会自动展开目标面板；当 ⑤ / ⑥ 折叠时面板内的反馈消息会同步镜像到页面右上角提示条并自动展开该面板，避免提示被藏起来。</p>
+<p><b>面板默认折叠（页面布局）</b>：①–⑦ 七块参数面板、本数据表与「来源与数据处理」<b>默认全部折叠</b>，只保留球面图与古纬度演化图常显，避免参数区把图件挤到屏幕下方。点击面板标题行即可展开修改，再点收起；顶部工具条另有「展开全部面板 / 折叠全部面板 / 跳到球面图」。折叠是<b>纯 CSS 可见性</b>：所有控件、表格行、d3 绑定与导出逻辑仍在 DOM 中照常运行，坐标、古纬度、着色与 __NTOTAL__ 极基线<b>逐位不受影响</b>。每个折叠标题右侧有实时徽标（显示极数 / 旋转组数 / 板块旋转状态 / 下载数 / 我的极数 / ⑥ 已选数 / 表格行数等），不展开也能读到当前状态；折叠状态存本机浏览器 <code>localStorage</code>（键 <code>sc_fold_state_v1</code>），刷新保留。跨面板按钮（①「去 ⑥ 挑极」、④「＋ 添加我的极数据」）会自动展开目标面板；当 ⑤ / ⑥ 折叠时面板内的反馈消息会同步镜像到页面右上角提示条并自动展开该面板，避免提示被藏起来。</p>
 <p><b>⑦ 投影方式与视角（本轮新增）</b>：页面可在 <b>16 种地图投影</b>间切换，分三组——
 ① 球面 / 方位：正交球面（论文默认）、球极平面、心射 / 日晷、兰勃特等积方位、方位等距；
 ② 圆柱 / 伪圆柱 / 全球：墨卡托、UTM / 高斯–克吕格（横轴墨卡托）、等距圆柱、摩尔魏德、罗宾逊、温克尔三重、自然地球、等积地球；
@@ -150,7 +152,7 @@ PLON 归一到 0–360°；切到 Li 2023 重建基准时，自定义极按 DSTM
 球面与半球投影用 <code>rotate([−lon, −lat])</code> 把指定点转到投影中心；平面、圆盘与圆锥投影用 <code>rotate([−lon, 0])</code> 只改中央经线（<b>不倾斜地图</b>），再平移使指定点位于画布中心。
 <b>投影只改变图件与 SVG / PNG 导出</b>：极的 PLAT/PLON、古纬度、A95 圆 / dp–dm 椭圆的球面半径、② 各组旋转、③ 板块旋转、表格、CSV 与古纬度 CSV 均<b>完全不随投影改变</b>（坐标计算与投影解耦）；
 JSON 导出的 <code>parameters.projection</code> 记录当前投影、视角、rotate / scale / clip / parallels，可完全复现当前图件。
-默认仍是<b>正交球面 · 280°E / 10°S</b>，58 极基线逐位不变；投影与视角为运行时状态，刷新回到默认正交视图（与 ② 旋转组一致），不写入仓库静态数据。</p>
+默认仍是<b>正交球面 · 280°E / 10°S</b>，__NTOTAL__ 极基线逐位不变；投影与视角为运行时状态，刷新回到默认正交视图（与 ② 旋转组一致），不写入仓库静态数据。</p>
 """
 
 
@@ -265,6 +267,29 @@ def main():
               for k in ("manuscript", "qr", "huang")}
     # These counts are injected into the template and the sources panel so the
     # prose never drifts when the Wednesday sync adds/removes a pole.
+    # Compact a sorted list of Q codes into "Q01、Q08–Q13" style prose so the
+    # sources panel never shows stale codes after an upstream row insertion.
+    def compact_codes(codes):
+        ns = sorted(int(c[1:]) for c in codes if c.startswith("Q") and c[1:].isdigit())
+        spans, start, prev = [], None, None
+        for n in ns:
+            if start is None:
+                start = prev = n
+            elif n == prev + 1:
+                prev = n
+            else:
+                spans.append((start, prev))
+                start = prev = n
+        if start is not None:
+            spans.append((start, prev))
+        return "、".join(f"Q{a:02d}" if a == b else f"Q{a:02d}–Q{b:02d}"
+                        for a, b in spans)
+
+    by_series = {k: sum(1 for p in poles if p["series"] == k)
+                 for k in ("manuscript", "qr", "huang")}
+    qr_ages = [p["age"] for p in poles if p["series"] == "qr"]
+    removed = extra["meta"]["removed_duplicates"]
+    ndup2 = sum(1 for x in removed if x["code"] in ("H056", "H054"))
     COUNT_TOKENS = {
         "__NDEF__": str(len(default_codes)),
         "__NPRE__": str(len(pre_tri)),
@@ -272,6 +297,19 @@ def main():
         "__NPRE_B__": str(by_pre["qr"]),
         "__NPRE_C__": str(by_pre["huang"]),
         "__NTRI__": str(n_tri),
+        "__NTOTAL__": str(len(poles)),
+        "__NA__": str(by_series["manuscript"]),
+        "__NB__": str(by_series["qr"]),
+        "__NC__": str(by_series["huang"]),
+        "__NPRECAM__": str(sum(1 for p in poles if p["age"] >= CAMBRIAN_BASE)),
+        "__BSPAN__": (f"{max(qr_ages):.0f}–{min(qr_ages):.0f} Ma"
+                      if qr_ages else "—"),
+        "__QRKEPT__": compact_codes([p["code"] for p in poles
+                                     if p["series"] == "qr"]),
+        "__NDUP__": str(len(removed)),
+        "__NDUP1__": str(len(removed) - ndup2),
+        "__NDUP1_QR__": str(sum(1 for x in removed if x["series"] == "qr")),
+        "__NDUP2__": str(ndup2),
     }
 
     def fill_counts(text):

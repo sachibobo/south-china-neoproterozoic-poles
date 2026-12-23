@@ -65,24 +65,32 @@ STAGE_AGE = {
 #
 # Format: code -> (code kept, reason)
 # ---------------------------------------------------------------------------
+# NOTE (2026-12-23 weekly sync): the upstream Q-R table gained one new row
+# (Madiyi Fm ~820 Ma, Ding et al. 2026 GRL, doi:10.1029/2026GL126003), which
+# sorts FIRST by descending age.  All previous Q codes therefore shift by +1.
+# The deletion list below was RE-COMPUTED against the new 13-row order; do NOT
+# reuse the old Q01-Q06 codes (that would delete the new pole and keep the
+# 645 Ma Zhang et al. 2013 duplicate).  Huang-side codes are GPMDB-based and
+# do not drift, but their "keep" targets must follow the new Q numbering.
 DUPLICATES = {
-    "Q01": ("SC03", "下江群 Xiajiang Group，Park et al. (2021)，同为 813 Ma / A95=8.1，角距 9.2°"),
-    "Q02": ("SC05", "澄江组 Chengjiang Fm，Jing et al. (2020)，角距 5.3°、年龄差 0.5 Ma"),
-    "Q03": ("SC06", "开建桥组 Kaijianqiao Fm，Jing et al. (2025)，坐标完全相同 −2.7/151.1"),
-    "Q04": ("SC07", "Guzhang–Anjiang 岩床，Chang et al. (2022)，坐标完全相同 25.6/116.8"),
-    "Q05": ("SC08", "莲沱组下段 Liantuo Fm，Jing et al. (2021)，报告坐标完全相同 20.0/148.7"),
-    "Q06": ("SC10", "南沱组 Nantuo Fm，同为 Zhang et al. (2013) 系结果，角距 4.6°"),
+    "Q02": ("SC03", "下江群 Xiajiang Group，Park et al. (2021)，同为 813 Ma / A95=8.1，角距 9.2°"),
+    "Q03": ("SC05", "澄江组 Chengjiang Fm，Jing et al. (2020)，角距 5.3°、年龄差 0.5 Ma"),
+    "Q04": ("SC06", "开建桥组 Kaijianqiao Fm，Jing et al. (2025)，坐标完全相同 −2.7/151.1"),
+    "Q05": ("SC07", "Guzhang–Anjiang 岩床，Chang et al. (2022)，坐标完全相同 25.6/116.8"),
+    "Q06": ("SC08", "莲沱组下段 Liantuo Fm，Jing et al. (2021)，报告坐标完全相同 20.0/148.7"),
+    "Q07": ("SC10", "南沱组 Nantuo Fm，同为 Zhang et al. (2013) 系结果，角距 4.6°"),
     "H060": ("SC19", "Yang et al. (2004) 寒武纪第二世泥岩极，坐标完全相同 −51.3/166.0"),
     # --- pass 2: B/C overlap, keep the self-built Q-R table side ---
-    "H056": ("Q09", "Han et al. (2015) 川北旺仓宝塔组灰岩：坐标 −45.8/191.3、A95=4.2、451 Ma 与 Q09 完全相同，"
-                    "系同一极在 Huang 2018 表 1（6,003,056）中的重复收录；保留自建 Q-R 表 Q09（Q=6、带采样点与 DOI）"),
-    "H054": ("Q10", "Opdyke et al. (1987) 原始极（Huang 表 6,003,054）是 Jing et al. (2022) 溶溪组+回星哨组 "
+    "H056": ("Q10", "Han et al. (2015) 川北旺仓宝塔组灰岩：坐标 −45.8/191.3、A95=4.2、451 Ma 与 Q10 完全相同，"
+                    "系同一极在 Huang 2018 表 1（6,003,056）中的重复收录；保留自建 Q-R 表 Q10（Q=6、带采样点与 DOI）"),
+    "H054": ("Q11", "Opdyke et al. (1987) 原始极（Huang 表 6,003,054）是 Jing et al. (2022) 溶溪组+回星哨组 "
                     "S1M 平均极（28 站点，已含 Opdyke 1987）的组成部分：坐标仅差 0.1°（6.8/195.6 vs 6.8/195.7）；"
-                    "保留平均极 Q10（Q=6、A95=4.0、年龄 437 Ma 更精确），删其来源条目以免重复计数"),
+                    "保留平均极 Q11（Q=6、A95=4.0、年龄 437 Ma 更精确），删其来源条目以免重复计数"),
 }
 
-# Deliberately NOT removed: Q07 (Zhang et al. 2015, Doushantuo M3,
-# 580 Ma, 25.9/185.5) vs DSTM3 (Jing et al. 2018, 595 Ma, 31.3/169.8)
+# Deliberately NOT removed: Q08 (Zhang et al. 2015, Doushantuo M3,
+# 580 Ma, 25.9/185.5; formerly Q07 before the 2026-12-23 code shift)
+# vs DSTM3 (Jing et al. 2018, 595 Ma, 31.3/169.8)
 # -- different studies, angular distance 14.8 deg, palaeolatitude differs
 # by 15.4 deg.  Kept and flagged in the page, not silently merged.
 #
@@ -90,8 +98,8 @@ DUPLICATES = {
 # 39.8/216.2, 0.00 deg apart, or H033/H035 at 0.25 deg).  These are separate
 # GPMDB records / separate studies listed as distinct rows in Huang et al.
 # (2018) Table 1; editing the primary compilation is out of scope.  Poles
-# 3-15 deg apart in the same period (Q11/Q12 vs H050-H052, Q07 vs H053/H026,
-# Q08 vs H055, Q09 vs H059) are independent results, not duplicates.
+# 3-15 deg apart in the same period (Q12/Q13 vs H050-H052, Q08 vs H053/H026,
+# Q09 vs H055, Q10 vs H059) are independent results, not duplicates.
 
 
 def num(s):
@@ -338,15 +346,16 @@ def main():
             "stage_ages": STAGE_AGE,
             "removed_duplicates": removed,
             "kept_but_similar": [
-                {"code": "Q07", "compare": "DSTM3",
+                {"code": "Q08", "compare": "DSTM3",
                  "why": "Zhang et al. (2015) 陡山沱三段 580 Ma / 25.9°N,185.5°E 与 "
                         "Jing et al. (2018) DSTM3 595 Ma / 31.3°N,169.8°E 是不同研究的不同极；"
-                        "角距 14.8°、古纬度相差 15.4°，不判为重复，故保留。"},
+                        "角距 14.8°、古纬度相差 15.4°，不判为重复，故保留。"
+                        "（2026-12-23 上游新增 820 Ma 极后本极编号由 Q07 顺延为 Q08。）"},
                 {"code": "H030 / H042 等", "compare": "系列 C 内部近邻",
                  "why": "Huang et al. (2018) 表 1 内若干条目彼此角距 <3°（如 H030 与 H042 同为 39.8/216.2、"
                         "角距 0.00°，H033 与 H035 角距 0.25°），但分属不同 GPMDB 编号 / 不同研究、"
                         "在原文中是彼此独立的行，属一手汇编内容，不在本页去重范围内；"
-                        "同期 3–15° 的近邻（Q11/Q12↔H050–H052、Q07↔H053/H026、Q08↔H055、Q09↔H059）"
+                        "同期 3–15° 的近邻（Q12/Q13↔H050–H052、Q08↔H053/H026、Q09↔H055、Q10↔H059）"
                         "同样是独立结果，均保留。"}
             ],
         },
