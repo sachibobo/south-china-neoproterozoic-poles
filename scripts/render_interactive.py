@@ -58,14 +58,34 @@ SOURCES_HTML = """
 「541-200Ma_显生宙」两个 sheet 中全部 South China / Yangtze 行（Q≥4 或 R≥4），
 <b>删去与本稿表 1 的 SC 编号重复的 __NDUP1_QR__ 条</b>后剩余部分。编号保留原表顺序（现为 __QRKEPT__），便于溯源。
 前寒武源为 Evans et al. (2021) Table 19.1，显生宙源为 Torsvik et al. (2012) Table 1；
-本轮新增的 Q01（马底驿组 ~820 Ma）来自 Ding et al. (2026) <i>Geophysical Research Letters</i> 53, e2026GL126003,
-doi:10.1029/2026GL126003，Q=7 / R=7，新增行按年龄降序排在首位，故其后 Q 编号整体顺延一位。</li>
+上一轮新增的 Q01（马底驿组 ~820 Ma）来自 Ding et al. (2026) <i>Geophysical Research Letters</i> 53, e2026GL126003,
+doi:10.1029/2026GL126003，Q=7 / R=7，新增行按年龄降序排在首位，故其后 Q 编号整体顺延一位；
+本轮补入的 __QRNEW__ 为峨眉山玄武岩极（详见下段），年龄 ~260 Ma 排在编号末尾，未引起原有 Q 编号漂移。</li>
 <li><b>系列 C · Huang et al. (2018) 表 1 华南段（__NC__ 极，505–240 Ma，已去重）</b>：本机 Zotero 全文 PDF
 （<i>Earth-Science Reviews</i> 186: 8–36）中的古地磁极表，用于补自建 Q-R 表在 385 Ma 之后的空档，
 覆盖奥陶—三叠纪；已删去与 SC19 完全重复的 H060，以及与自建 Q-R 表完全重叠的 H056、H054（见下去重清单）。
 该表用时代代码，横轴年龄按 ICS 2023 阶段界线取近似中值（<b>非直接定年</b>）；
 A95 原文为 dp/dm 时取较大值；原文带 * 标记的极仍列出、未做二次剔除，正式 APWP 请按原文 Q 值自行筛选。</li>
 </ul>
+<p><b>本轮补充 · 峨眉山玄武岩（Emeishan basalts）极（__QRNEW__，~260 Ma）</b>：按「先扫本地」顺序核查 IMA 知识库
+<i>Foun&amp;FronofPlanetSci</i> 与本机 Zotero 后，补入 3 条可逐项溯源的一手结果：
+<b>Q14</b> 都格 (Duge) 剖面正极性高温 ChRM 平均极 43.7°N/222.5°E（A95=2.0°，19 站点/122 样品，正褶皱检验 + 双极性，
+Huang &amp; Opdyke 1998 <i>EPSL</i> 163:1-14，doi:10.1016/S0012-821X(98)00169-1，Q=7）；
+<b>Q15</b> ELIP 六有效剖面剔除短时 PSV 后的综合平均极 53.3°N/242.9°E
+（Xu et al. 2018 <i>JGR Solid Earth</i> 123:2597-2617，doi:10.1002/2017JB014757，Q=6；
+<b>原文未给该平均极的 A95，按「核不到不写」留空、页面不画误差圈</b>）；
+<b>Q16</b> 峨边 (Ebian) 剖面区域汇编极 60.2°N/248.8°E（A95=4.4°，
+Ali et al. 2002 <i>JGS</i> 159:21-29，doi:10.1144/0016-764901086；数值取自 Zheng et al. 2010 <i>G3</i> 11,
+doi:10.1029/2010GC003267 表 3，Q=5）。年龄 ~260 Ma 依据 ELIP U-Pb 定年
+（Huang et al. 2022 <i>Geology</i> 50:1083-1087，doi:10.1130/G50183.1）。
+<b>未收录</b>：Huang et al. (2018) 高纬簇平均极 53.8°N/248.1°E（A95=4.3°，系已收录 H043–H048 的二次平均，收录会重复计数）；
+Liu et al. (2021) <i>Front. Earth Sci.</i> 8:590939，doi:10.3389/feart.2020.590939 的 77.1°N/240.0°E（A95=7.4°）为<b>重磁化极</b>、非二叠纪原生极；
+巧家 (Qiaojia) 57.4°N/286.7°E（A95=6.0°，Liu &amp; Zhu 2009，doi:10.1016/S1872-5791(08)60082-2）缺可核的场检验、
+与高纬主簇相差约 35° 而构造相干性存疑，Q 无法论证 ≥4；
+Zheng et al. (2010) 本文 Luomapu / Gongmushan 单剖面极经 Xu et al. (2018) 判定 PSV 未充分平均，亦不收录。
+另需注明：<b>Huang et al. (2018) 把峨眉山极的低纬簇（含 Q14）判为「可能受局部旋转和/或次生磁化污染」</b>，
+只接受高纬簇 6,003,043–048 作晚二叠世代表极；本表按 Q≥4 门槛收录 Q14 并在其备注显式标注该分歧，
+系列 C 已有的 6 条 P2 Basalt 极（H043–H048）正是该文认可的高纬簇。</p>
 <p><b>去重（两轮，按用户要求）</b>：共删除 <b>__NDUP__ 条</b>，避免古纬度曲线上重复计数。
 第一轮 __NDUP1__ 条与本稿表 1 的 SC 编号是同一研究的同一（或同一 A95 圈内的）极，保留 SC 编号为权威；
 第二轮清理 <b>B/C 之间完全重叠的 __NDUP2__ 条</b>（H056→Q10、H054→Q11），保留自建 Q-R 表侧 ——
@@ -82,7 +102,7 @@ B/C 之间其余 3–15° 的近邻（Q10↔H059、Q12/Q13↔H050–H052、Q08�
 （antipode：plat → −plat，plon → plon+180°）。古地磁极有正/反双极性，对跖极是同一组方向数据的等效表示；
 由于 cos <i>p</i> 整体变号，古纬度 <b>λ 精确变号</b>。这 __NPRECAM__ 个极在原报告极性下算出的参考点古纬度
 全部为北纬（21.5°–80.1°N，新极 Q01 为 58.6°N），按「寒武纪之前华南位于南半球」的解释统一改选相反极性，
-于是前寒武段全部落到<b>南纬</b>；寒武纪及以后（含 SC19、Q09–Q13、全部 C 系列）<b>保持原报告极性不变</b>。
+于是前寒武段全部落到<b>南纬</b>；寒武纪及以后（含 SC19、__QPOST__、全部 C 系列）<b>保持原报告极性不变</b>。
 ① 面板的「寒武纪前统一南半球」开关可关闭，回到原报告极性对照。</p>
 <p><b>极性与旋转的相容性</b>：对跖变换 v → −v 与任何罗德里格刚体旋转可交换（R(−v) = −R(v)），
 因此各组局部旋转、自定义板块旋转、Li 2023 重建基准、A95 圆 / dp–dm 椭圆、前后对比连线
@@ -106,7 +126,7 @@ cos <i>p</i> = sin <i>plat</i>·sin <i>slat</i> + cos <i>plat</i>·cos <i>slat</
 这只是<b>敏感性检验工具</b>：B / C 系列来自全华南不同剖面，并不都位于三峡旋转域内，把它们纳入某组旋转不代表认为它们确实发生过该旋转，正式 APWP 仍需按各剖面的构造位置逐一判断。
 CSV / JSON 导出含每组完整 Euler 参数与极集，以及每个极的组链和各段位移，可完全复现。</p>
 <p><b>数据覆盖与空档</b>：两轮去重后共 <b>__NTOTAL__ 个极</b>（A __NA__ + B __NB__ + C __NC__），覆盖 <b>831.5–240 Ma</b>；横轴画到 200 Ma，
-其中 <b>240–200 Ma 没有达标极</b>（自建 Q-R 表华南最年轻极 385 Ma，Huang 2018 表 1 最年轻极 ~240 Ma 中三叠世），
+其中 <b>240–200 Ma 没有达标极</b>（自建 Q-R 表华南最年轻极 __BYOUNGEST__ Ma，Huang 2018 表 1 最年轻极 ~240 Ma 中三叠世），
 该段图上留空并标注，不插值、不补造数据。前寒武段（≥538.8 Ma）共 __NPRECAM__ 极，全部按上述约定置于南半球。</p>
 <p><b>旋转方法</b>：垂轴旋转只改磁偏角、不改倾角，VGP 绕采样点旋转相同角度、到采样点的角距守恒。
 采用罗德里格（Rodrigues）球面刚体旋转，正角 = 从球外看逆时针；默认 R1 的欧拉极
@@ -304,8 +324,13 @@ def main():
         "__NPRECAM__": str(sum(1 for p in poles if p["age"] >= CAMBRIAN_BASE)),
         "__BSPAN__": (f"{max(qr_ages):.0f}–{min(qr_ages):.0f} Ma"
                       if qr_ages else "—"),
+        "__BYOUNGEST__": f"{min(qr_ages):.0f}" if qr_ages else "—",
         "__QRKEPT__": compact_codes([p["code"] for p in poles
                                      if p["series"] == "qr"]),
+        "__QRNEW__": compact_codes([p["code"] for p in poles
+                                    if p["series"] == "qr" and p["age"] <= 260.5]),
+        "__QPOST__": compact_codes([p["code"] for p in poles
+                                    if p["series"] == "qr" and p["age"] < CAMBRIAN_BASE]),
         "__NDUP__": str(len(removed)),
         "__NDUP1__": str(len(removed) - ndup2),
         "__NDUP1_QR__": str(sum(1 for x in removed if x["series"] == "qr")),
