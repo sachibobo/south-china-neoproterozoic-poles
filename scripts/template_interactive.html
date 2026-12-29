@@ -205,6 +205,22 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
 .vpresets .btn{padding:5px 10px;font-size:11.5px}
 .vpresets .btn.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
 #projStateTag{color:#0f766e;font-weight:700}
+/* ---- ⑧ user-drawn great / small circle arcs ---- */
+#arcCard{border-left:5px solid #111827}
+#arcPoleList .pitems{max-height:180px}
+#arcPoleList .pitem input{accent-color:#111827}
+#arcPoleList .pgroup-head .btn{padding:3px 9px;font-size:11px}
+.arc-line{fill:none;stroke:#111827;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.arc-band{fill:#f59e0b;fill-opacity:.16;stroke:none;pointer-events:none}
+.arc-edge{fill:none;stroke:#b45309;stroke-width:1;stroke-dasharray:4 3;stroke-opacity:.85;pointer-events:none}
+.arc-ctr{stroke:#111827;stroke-width:2;fill:none;pointer-events:none}
+.arc-txt{font:700 10.5px "PingFang SC","Microsoft YaHei",sans-serif;fill:#111827;paint-order:stroke;stroke:#fff;stroke-width:2.8px;stroke-linejoin:round;pointer-events:none}
+.arc-res{font-size:11.5px;color:#1f2937;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.75;margin-top:8px}
+.arc-res b{color:#111827}
+.arc-rlist{font-size:11px;color:#475569;margin-top:6px;line-height:1.8}
+.arc-r{display:inline-block;background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:1px 6px;margin:0 4px 4px 0;font-family:ui-monospace,Menlo,monospace}
+.arc-warn{font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:7px 10px;margin-top:8px}
+.arc-warn.idle{color:#475569;background:#f8fafc;border-color:var(--line)}
 </style></head>
 <body>
 <div id="tip"></div>
@@ -217,14 +233,15 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
   球面极、各组 Euler 轴、误差圈、分段前后对比连线与<b>古纬度曲线</b>全部按当前各组参数<b>实时重算</b>；标签、系列、参考点可选，图件与数据可下载。
   <b>⑤ 面板可添加你自己的新古地磁极</b>：自定义极与内置极<b>完全同权</b>——可参与任意旋转组、极性约定、板块旋转、误差圈、古纬度曲线、表格排序与全部下载，数据只保存在本机浏览器。
   <b>⑥ 面板可逐个挑选要显示的极</b>：不再必须整系列全显示，勾选哪几个就只画哪几个（球面、误差圈、曲线、表格、下载同步）。
-  <b>⑦ 面板可切换 16 种地图投影并自选视角</b>：正交球面（论文默认）、墨卡托、UTM / 高斯–克吕格、兰勃特等角圆锥、阿尔伯斯等积圆锥、摩尔魏德、罗宾逊、温克尔三重、兰勃特等积方位、方位等距等，中心经纬度与缩放可调；投影只改变图件，不改变任何极坐标、古纬度与表格数据。<br>
-  <b>页面默认只展开球面与古纬度图</b>：①–⑦ 各参数面板、数据表与来源说明均已折叠，点击标题即可展开修改，展开状态会记在本机浏览器。</p>
+  <b>⑦ 面板可切换 16 种地图投影并自选视角</b>：正交球面（论文默认）、墨卡托、UTM / 高斯–克吕格、兰勃特等角圆锥、阿尔伯斯等积圆锥、摩尔魏德、罗宾逊、温克尔三重、兰勃特等积方位、方位等距等，中心经纬度与缩放可调；投影只改变图件，不改变任何极坐标、古纬度与表格数据。
+  <b>⑧ 面板可绘制大圆弧 / 小圆弧</b>：大圆可按所选极最小二乘拟合，或给出中心点（大圆的极）；小圆可按所选极（≥3）拟合，或给出中心点 + ≥1 个极定半径；多个极拟合时给出 ±1σ 误差带与逐极残差，随 ②③ 旋转实时重拟合。<br>
+  <b>页面默认只展开球面与古纬度图</b>：①–⑧ 各参数面板、数据表与来源说明均已折叠，点击标题即可展开修改，展开状态会记在本机浏览器。</p>
 </div></header>
 <div id="foldToast" role="status" aria-live="polite"></div>
 <div class="wrap">
 
 <div class="foldbar">
-  <div class="fb-txt">参数面板与数据表<b>默认折叠</b>，点标题展开；球面与古纬度图始终显示。<span id="foldState" class="fb-n" style="margin-left:8px">已折叠 9 / 9</span></div>
+  <div class="fb-txt">参数面板与数据表<b>默认折叠</b>，点标题展开；球面与古纬度图始终显示。<span id="foldState" class="fb-n" style="margin-left:8px">已折叠 10 / 10</span></div>
   <div class="fb-btns">
     <button class="btn" id="foldExpandAll">展开全部面板</button>
     <button class="btn" id="foldCollapseAll">折叠全部面板</button>
@@ -513,6 +530,49 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
   </details>
 </div>
 
+<!-- ⑧ user-drawn great / small circle arcs --------------------------------->
+<div class="card card-fold-host" id="arcCard">
+  <details class="fold" id="foldArc">
+  <summary class="fold-head"><span class="caret">▶</span>⑧ 绘制圆弧（大圆 / 小圆）<span class="fsub">· 通过所选古地磁极拟合，或给出中心点</span><span class="fbadge" id="badgeArc">未绘制</span></summary>
+  <div class="fold-body">
+  <div class="row"><label>圆弧类型</label>
+    <div class="seg" id="arcTypeSeg">
+      <button data-type="great" class="active">大圆弧 Great circle</button>
+      <button data-type="small">小圆弧 Small circle</button>
+    </div>
+    <label style="margin-left:14px">定义方式</label>
+    <select id="arcMode">
+      <option value="fit">通过所选极拟合</option>
+      <option value="center">给出中心点</option>
+    </select>
+    <label class="chk" title="不截断为弧段：画闭合整圆。否则弧段 = 覆盖所选极的最小方位角区间，两端各外延 10°；没有可用极时自动画整圆"><input type="checkbox" id="arcFull">画整圆（不截断为弧段）</label>
+  </div>
+  <div class="row" id="arcCenterRow" style="display:none">
+    <label>中心点纬度 (°)</label><input class="num" id="arcCenterLat" type="number" step="0.01" min="-90" max="90" value="0">
+    <label>经度 (°)</label><input class="num" id="arcCenterLon" type="number" step="0.01" value="0">
+    <span class="hint" style="margin:0" id="arcCenterHint"></span>
+  </div>
+  <div class="row">
+    <label>选极（拟合 / 定半径）</label>
+    <input type="search" id="arcSearch" placeholder="搜索 编号 / 岩石单元 / 作者 / 文献">
+    <span class="pickcount" id="arcCount">已选 0 个极</span>
+    <button class="btn" id="arcClearSel">清空所选</button>
+    <button class="btn" id="arcClear">清除圆弧</button>
+  </div>
+  <div id="arcPoleList"></div>
+  <div class="cmsg" id="arcMsg"></div>
+  <div id="arcInfo"></div>
+  <div class="hint">
+    <b>大圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘大圆（法向量取 Σ p·pᵀ 的最小特征向量，≥2 个极）；「给出中心点」= 中心点即大圆的极（距大圆上任一点 90°；中心与对跖点表示同一个大圆），此时所选极只用于显示残差诊断。<br>
+    <b>小圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘平面截球（≥3 个极；中心与半径同时拟合，2 个点可有无穷多个小圆）；「给出中心点」= 再选 ≥1 个极定半径，半径 = 所选极到中心的平均角距（多选取平均并给出离散度）。<br>
+    <b>误差范围</b>：参与拟合 / 定半径的极 ≥2 个且残差不为 0 时，画 <b>±1σ 误差带</b>（阴影 + 两条虚线边界），σ = 所选极残差的均方根 —— 大圆取带符号离面角 asin(p·c)，小圆取角距 − 半径；面板下方列出每个所选极的残差。残差为 0（如大圆只选 2 个极）或单极时不画误差带。<br>
+    <b>拟合坐标系</b>：用<b>当前图上显示的极坐标</b>（基准 / ② 各旋转组 / ③ 板块旋转 / 极性约定之后，与球面极点位置一致）—— 改旋转参数时圆弧随所选极实时重拟合；⑥ 隐藏的极若在这里被勾选仍参与拟合（面板会注明）。<br>
+    弧段默认覆盖所选极的最小方位角区间并两端各外延 10°；勾「画整圆」或没有可用极时画闭合整圆。圆弧只影响图件与 SVG / PNG / JSON（<code>parameters.user_arc</code>），不改变任何极坐标、古纬度、表格与 CSV。定义保存在本机浏览器 localStorage，可随时「清除圆弧」。
+  </div>
+  </div>
+  </details>
+</div>
+
 <div class="card">
   <div id="globeBox">
     <svg id="globe" width="640" height="640" viewBox="0 0 640 640"></svg>
@@ -542,6 +602,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
         <span><i style="background:#c0392b;opacity:.35"></i>华南板块轮廓 (602)</span>
         <span><i style="background:#94a3b8;opacity:.5"></i>A95 圆 / dp–dm 椭圆</span>
         <span><i style="background:#b45309"></i>寒武纪前极：对跖极性（南半球 / 南纬）</span>
+        <span><i style="background:#111827"></i>⑧ 用户绘制的圆弧（大圆 / 小圆；橙色阴影 = ±1σ 误差带）</span>
       </div>
       <div class="warn" id="frameNote"></div>
     </div>
@@ -655,6 +716,8 @@ const state = {
   site:{lat:REF.lat,lon:REF.lon},
   latShowErr:true, latShowLine:true,
   showErr:true, showCompare:false,
+  /* ⑧ user-drawn arc: type great|small, mode fit|center, selected pole codes */
+  arc:{type:'great', mode:'fit', full:false, center:{lat:0,lon:0}, sel:new Set(), query:''},
   sortKey:'age', sortDir:-1, spin:false
 };
 
@@ -1159,6 +1222,7 @@ const gRoot=svg.append('g');
 gRoot.append('path').datum(sphere).attr('class','sphere');
 gRoot.append('path').datum(graticule).attr('class','graticule');
 const gCoast=gRoot.append('g'), gSC=gRoot.append('g'), gA95=gRoot.append('g'),
+      gArc=gRoot.append('g'),
       gCmp=gRoot.append('g'), gHalo=gRoot.append('g'), gPole=gRoot.append('g'),
       gAxes=gRoot.append('g'), gLabel=gRoot.append('g'), gLegend=gRoot.append('g');
 const DEFAULT_ROT=[-280,10];   // 280E/10S: antipodal pre-Cambrian poles in view (default baseline view)
@@ -1279,6 +1343,8 @@ function drawPoles(){
       .attr('stroke-opacity',.72).attr('stroke-width',1.2)
       .attr('fill',d.col).attr('fill-opacity',.07);
   });
+  // ⑧ user-drawn great / small circle arc (fitted or centre-given; ±1σ band)
+  drawArc(ctr);
   // before/after comparison: one segment per rotation group, each in its own colour
   gCmp.selectAll('*').remove();
   const cmp=(state.corr==='both'||state.showCompare)&&state.corr!=='raw';
@@ -1501,6 +1567,7 @@ function refreshPoles(){
   drawPoles();updateStats(rows);renderTable(rows);updateNotes();renderLatChart();
   syncCustomUI();   // keep ⑤ panel counts / group dropdown / list in sync
   syncPickUI();     // keep ⑥ counters / checkbox states / ① mini note in sync
+  syncArcUI();      // keep ⑧ checklist counts / controls in sync
   syncFoldBadges(); // folded headers still show live state
 }
 function updateAll(){setGeometry();renderBase();refreshPoles();}
@@ -1696,6 +1763,11 @@ const EXPORT_CSS = `
 .halo{fill:none;stroke-width:1.6;stroke-dasharray:3 2}
 .axis-txt{font:10px "PingFang SC","Microsoft YaHei",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round}
 .lbl{font:10px "PingFang SC","Microsoft YaHei",sans-serif;fill:#0f172a;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round}
+.arc-band{fill:#f59e0b;fill-opacity:.16;stroke:none}
+.arc-edge{fill:none;stroke:#b45309;stroke-width:1;stroke-dasharray:4 3;stroke-opacity:.85}
+.arc-line{fill:none;stroke:#111827;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.arc-ctr{stroke:#111827;stroke-width:2;fill:none}
+.arc-txt{font:700 10.5px "PingFang SC","Microsoft YaHei",sans-serif;fill:#111827;paint-order:stroke;stroke:#fff;stroke-width:2.8px;stroke-linejoin:round}
 `;
 const NS='http://www.w3.org/2000/svg';
 function svgString(){
@@ -1808,7 +1880,9 @@ d3.select('#dlJSON').on('click',()=>{
         rotate:projection.rotate(),scale:projection.scale(),
         clip_angle:projection.clipAngle(),
         parallels:curDef().conic?pars.slice():null,
-        is_paper_default:curKey==='orthographic'}
+        is_paper_default:curKey==='orthographic'},
+      /* ⑧ user-drawn arc (null when nothing is drawn) */
+      user_arc:arcExport()
     },
     user_poles:CUSTOM_INPUTS.map(o=>({...o})),   // ⑤ raw user input, re-importable
     user_poles_note:'data_origin = user marks poles added in panel ⑤; user_poles holds the editable source records (browser localStorage only).',
@@ -2504,6 +2578,418 @@ function initPicks(){
 }
 initPicks();
 
+/* ================= ⑧ USER-DRAWN ARCS: GREAT CIRCLE / SMALL CIRCLE =========
+   GREAT CIRCLE — either a least-squares fit through the selected poles (the
+   normal c is the eigenvector of Σ p·pᵀ with the smallest eigenvalue; n ≥ 2)
+   or a user-given centre c (c is the pole of the great circle: every point
+   on it is 90° from c; c and −c describe the same circle).
+   SMALL CIRCLE — either a least-squares plane fit n·x = d through the
+   selected poles (n = smallest eigenvector of the centred scatter matrix,
+   d = n·mean, radius ρ = arccos d; n ≥ 3 — two points admit infinitely many
+   circles) or a user-given centre c plus ≥1 selected pole(s): ρ = mean
+   angular distance c→pole.
+   ERROR RANGE — when ≥2 poles enter the fit / radius and their residuals do
+   not vanish: σ = RMS residual (great circle: signed out-of-plane angle
+   asin(p·c); small circle: angular distance to centre − ρ), drawn as a
+   ±1σ band around the circle (shaded, bounded by two dashed circles).
+   Residual convention: e_i = asin(p·c)  (great circle, fit through poles)
+                       e_i = asin(p·c) − asin(d)  (small circle plane fit)
+                       e_i = angle(c,p) − ρ       (small circle, given centre)
+                       e_i = asin(p·c)            (great circle, given centre:
+                                                   diagnostic only, NOT fitted)
+   FRAME — everything is evaluated in the CURRENT display frame via
+   finalCoord() (reconstruction base → ② local groups → ③ plate rotation →
+   polarity), so moving a rotation re-fits / moves the arc live.  The arc
+   never feeds back into any pole coordinate, palaeolatitude, table or CSV.
+   ========================================================================== */
+const ARC_KEY = 'sc_user_arc_v1';
+const ARC_COLOR = '#111827';
+const ARC_MARGIN = 10;          // deg of arc drawn beyond the outermost selected pole
+let arcListN = -1;              // POLES.length when the ⑧ checklist was last built
+let arcMsgTimer = null;
+
+/* symmetric 3x3 eigen-decomposition by cyclic Jacobi rotations → eigenpairs
+   sorted by ascending eigenvalue (Numerical Recipes form). */
+function eigSym3(M){
+  const a=[M[0].slice(),M[1].slice(),M[2].slice()],
+        v=[[1,0,0],[0,1,0],[0,0,1]];
+  for(let sweep=0;sweep<60;sweep++){
+    let p=0,q=1,mx=Math.abs(a[0][1]);
+    if(Math.abs(a[0][2])>mx){mx=Math.abs(a[0][2]);p=0;q=2;}
+    if(Math.abs(a[1][2])>mx){mx=Math.abs(a[1][2]);p=1;q=2;}
+    if(mx<1e-15)break;
+    const app=a[p][p],aqq=a[q][q],apq=a[p][q];
+    const theta=(aqq-app)/(2*apq);
+    const t=(theta>=0?1:-1)/(Math.abs(theta)+Math.sqrt(theta*theta+1));
+    const c=1/Math.sqrt(t*t+1),s=t*c;
+    a[p][p]=app-t*apq; a[q][q]=aqq+t*apq; a[p][q]=0; a[q][p]=0;
+    for(let k=0;k<3;k++){
+      if(k===p||k===q)continue;
+      const akp=a[k][p],akq=a[k][q];
+      a[k][p]=c*akp-s*akq; a[p][k]=a[k][p];
+      a[k][q]=s*akp+c*akq; a[q][k]=a[k][q];
+    }
+    for(let k=0;k<3;k++){
+      const vkp=v[k][p],vkq=v[k][q];
+      v[k][p]=c*vkp-s*vkq; v[k][q]=s*vkp+c*vkq;
+    }
+  }
+  return [0,1,2].map(i=>({val:a[i][i],vec:unit([v[0][i],v[1][i],v[2][i]])}))
+                .sort((x,y)=>x.val-y.val);
+}
+const rmsDeg=arr=>arr.length?Math.sqrt(arr.reduce((s,x)=>s+x*x,0)/arr.length):0;
+/* right-handed orthonormal frame (e1,e2,c) perpendicular to the centre c */
+function arcBasis(c){
+  const h=Math.abs(c[2])>0.9?[1,0,0]:[0,0,1];
+  const e1=unit(cross(h,c));
+  return [e1,unit(cross(c,e1))];
+}
+const arcAzimuth=(e1,e2,p)=>{
+  const t=Math.atan2(dot(p,e2),dot(p,e1))*R2D;
+  return ((t%360)+360)%360;
+};
+function arcPoint(c,e1,e2,rho,tDeg){
+  const r=rho*D2R,t=tDeg*D2R,cr=Math.cos(r),sr=Math.sin(r);
+  return toLL(add(scale(c,cr),scale(add(scale(e1,Math.cos(t)),scale(e2,Math.sin(t))),sr)));
+}
+function arcSamples(c,e1,e2,rho,t0,t1){
+  const n=Math.max(2,Math.ceil(Math.abs(t1-t0)/0.75)),pts=[];
+  for(let i=0;i<=n;i++)pts.push(arcPoint(c,e1,e2,rho,t0+(t1-t0)*i/n));
+  return pts;
+}
+/* ring bounding the ±σ band of the [t0,t1] arc at radius rho */
+function arcBandRing(c,e1,e2,rho,sig,t0,t1){
+  const outer=arcSamples(c,e1,e2,Math.min(rho+sig,179.5),t0,t1),
+        inner=arcSamples(c,e1,e2,Math.max(rho-sig,0.25),t1,t0),
+        ring=outer.concat(inner);
+  ring.push(ring[0].slice());
+  return ring;
+}
+/* smallest azimuth interval covering every azimuth (cyclic), padded by margin */
+function arcExtent(az,margin){
+  const t=az.map(x=>((x%360)+360)%360).sort((a,b)=>a-b);
+  if(!t.length)return {t0:0,t1:360,full:true};
+  let gi=0,gap=t[0]+360-t[t.length-1];
+  for(let i=1;i<t.length;i++){const g=t[i]-t[i-1];if(g>gap){gap=g;gi=i;}}
+  const start=t[gi],end=gi===0?t[t.length-1]:t[gi-1]+360;
+  const t0=start-margin,t1=end+margin;
+  if(t1-t0>=360)return {t0:0,t1:360,full:true};
+  return {t0,t1,full:false};
+}
+function arcSelectedPoles(){return POLES.filter(p=>state.arc.sel.has(p.code));}
+function computeArc(){
+  const a=state.arc,out={ok:false,idle:false,err:'',type:a.type,mode:a.mode,full:false,
+    sigma:0,rms:0,maxres:0,rho:90,n:0,codes:[],resid:[],hidden:0,az:[],band:false};
+  const pts=arcSelectedPoles().map(p=>{
+    const ll=finalCoord(p);
+    return {code:p.code,v:unitLL(ll),ll,vis:poleOn(p)&&p.age<=state.maxAge};
+  });
+  out.codes=pts.map(q=>q.code); out.n=pts.length;
+  out.hidden=pts.filter(q=>!q.vis).length;
+  let c=null;
+  if(a.mode==='center'){
+    const la=Number(a.center.lat),lo=Number(a.center.lon);
+    if(a.center.lat===''||a.center.lon===''||a.center.lat==null||a.center.lon==null||
+       !isFinite(la)||!isFinite(lo)||Math.abs(la)>90){
+      out.err='中心点经纬度无效：纬度需在 −90° 至 90° 之间。';return out;
+    }
+    c=unitLL([lo,la]);
+  }
+  if(a.type==='great'){
+    out.rho=90;
+    if(a.mode==='fit'){
+      if(pts.length===0){out.idle=true;out.err='尚未选择用于拟合的极：在下方勾选 ≥2 个极，或把定义方式改为「给出中心点」。';return out;}
+      if(pts.length<2){out.err=`大圆拟合至少需要 2 个所选极（当前 ${pts.length} 个）；若只需固定的大圆，请改用「给出中心点」。`;return out;}
+      const M=[[0,0,0],[0,0,0],[0,0,0]];
+      pts.forEach(q=>{for(let i=0;i<3;i++)for(let j=0;j<3;j++)M[i][j]+=q.v[i]*q.v[j];});
+      const egM=eigSym3(M);
+      if(egM[1].val<1e-10){out.err='所选极几乎重合，大圆方向不唯一，请换用彼此分开的极。';return out;}
+      c=egM[0].vec;
+      if(c[2]<0||(c[2]===0&&c[0]<0))c=scale(c,-1);   // pick the northern antipode as the centre
+    }
+    out.resid=pts.map(q=>({code:q.code,resid:Math.asin(clamp(dot(q.v,c),-1,1))*R2D}));
+    if(a.mode==='fit')out.sigma=rmsDeg(out.resid.map(x=>x.resid));
+  }else{
+    if(a.mode==='fit'){
+      if(pts.length===0){out.idle=true;out.err='尚未选择用于拟合的极：在下方勾选 ≥3 个极，或把定义方式改为「给出中心点」并选 ≥1 个极。';return out;}
+      if(pts.length<3){out.err=`小圆自由拟合至少需要 3 个所选极（当前 ${pts.length} 个；2 个点可有无穷多个小圆）。可改用「给出中心点」+ 所选极定半径。`;return out;}
+      const m=scale(pts.reduce((s,q)=>add(s,q.v),[0,0,0]),1/pts.length);
+      const S=[[0,0,0],[0,0,0],[0,0,0]];
+      pts.forEach(q=>{const d=sub(q.v,m);for(let i=0;i<3;i++)for(let j=0;j<3;j++)S[i][j]+=d[i]*d[j];});
+      const egS=eigSym3(S);
+      if(egS[1].val<1e-10){out.err='所选极几乎重合或只落在两个位置上，无法唯一确定小圆；请换用更多彼此分开的极，或改用「给出中心点」。';return out;}
+      c=unit(egS[0].vec);
+      let d=clamp(dot(c,m),-1,1);
+      if(d<0){c=scale(c,-1);d=-d;}
+      out.rho=Math.acos(d)*R2D;
+      const ad=Math.asin(d);
+      out.resid=pts.map(q=>({code:q.code,resid:(Math.asin(clamp(dot(q.v,c),-1,1))-ad)*R2D}));
+      out.sigma=rmsDeg(out.resid.map(x=>x.resid));
+    }else{
+      if(pts.length===0){out.idle=true;out.err='小圆「给出中心点」至少需要选择 1 个极来确定半径（多个极取平均角距）。';return out;}
+      const rhoi=pts.map(q=>({code:q.code,r:Math.acos(clamp(dot(q.v,c),-1,1))*R2D}));
+      out.rho=rhoi.reduce((s,x)=>s+x.r,0)/rhoi.length;
+      out.resid=rhoi.map(x=>({code:x.code,resid:x.r-out.rho}));
+      out.sigma=out.resid.length>=2?rmsDeg(out.resid.map(x=>x.resid)):0;
+    }
+  }
+  out.ok=true; out.center=c;
+  out.centerLL=toLL(c); out.centerLL[0]=((out.centerLL[0]%360)+360)%360;   // 0–360°E for display
+  out.maxres=out.resid.reduce((s,x)=>Math.max(s,Math.abs(x.resid)),0);
+  out.rms=rmsDeg(out.resid.map(x=>x.resid));
+  const e1e2=arcBasis(c); out.e1=e1e2[0]; out.e2=e1e2[1];
+  out.az=pts.map(q=>arcAzimuth(out.e1,out.e2,q.v));
+  const ext=(a.full||!pts.length)?{t0:0,t1:360,full:true}:arcExtent(out.az,ARC_MARGIN);
+  out.t0=ext.t0; out.t1=ext.t1; out.full=ext.full;
+  /* the band is an ERROR RANGE of a fit: ≥2 poles, residual σ > 0, and not a
+     merely centre-given great circle (which is never fitted at all) */
+  out.band=out.sigma>1e-7&&out.resid.length>=2&&!(a.type==='great'&&a.mode==='center');
+  return out;
+}
+const arcLatTxt=x=>`${Math.abs(x)<0.005?'0.00':Math.abs(x).toFixed(2)}°${x>=0?'N':'S'}`;
+const arcLonTxt=x=>`${(((x%360)+360)%360).toFixed(2)}°E`;
+function arcLabel(A){
+  const cLL=A.centerLL,cTxt=`${arcLatTxt(cLL[1])}/${arcLonTxt(cLL[0])}`;
+  if(A.type==='great'){
+    if(A.mode==='fit')return `⑧ 大圆 · 拟合 n=${A.n} · σ=${f2(A.sigma)}°`;
+    return `⑧ 大圆 · 中心 ${cTxt}${A.n?` · 诊断 n=${A.n}`:''}`;
+  }
+  if(A.mode==='fit')return `⑧ 小圆 · 拟合 n=${A.n} · 中心 ${cTxt} · r=${f2(A.rho)}° · σ=${f2(A.sigma)}°`;
+  return `⑧ 小圆 · 中心 ${cTxt} · n=${A.n} 极 · r=${f2(A.rho)}°${A.n>=2?` · σ=${f2(A.sigma)}°`:''}`;
+}
+function drawArc(ctr){
+  gArc.selectAll('*').remove();
+  const A=computeArc(); state.arcRes=A;
+  renderArcResult(A);
+  if(!A.ok)return;
+  const c=A.center,e1=A.e1,e2=A.e2;
+  if(A.band){
+    let ring=arcBandRing(c,e1,e2,A.rho,A.sigma,A.t0,A.t1),
+        feat={type:'Polygon',coordinates:[ring]};
+    /* d3 fills the smaller side of a spherical polygon only when the winding
+       is right: if geoArea reports the complement (> 2π sr) reverse the ring */
+    try{if(d3.geoArea(feat)>2*Math.PI){ring=ring.slice().reverse();feat={type:'Polygon',coordinates:[ring]};}}catch(e){}
+    gArc.append('path').datum(feat).attr('class','arc-band').attr('d',path);
+    gArc.append('path').datum({type:'LineString',coordinates:arcSamples(c,e1,e2,Math.min(A.rho+A.sigma,179.5),A.t0,A.t1)})
+      .attr('class','arc-edge').attr('d',path);
+    gArc.append('path').datum({type:'LineString',coordinates:arcSamples(c,e1,e2,Math.max(A.rho-A.sigma,0.25),A.t0,A.t1)})
+      .attr('class','arc-edge').attr('d',path);
+  }
+  const line=arcSamples(c,e1,e2,A.rho,A.t0,A.t1);
+  gArc.append('path').datum({type:'LineString',coordinates:line})
+    .attr('class','arc-line').attr('d',path).attr('data-arc',A.type);
+  /* centre marker (the pole of a great circle / the centre of a small circle) */
+  const cll=A.centerLL;
+  if(visible(cll,ctr)){
+    const q=projection(cll);
+    if(q&&isFinite(q[0])&&isFinite(q[1])){
+      gArc.append('path').attr('class','arc-ctr')
+        .attr('d',`M${q[0]-5},${q[1]}H${q[0]+5}M${q[0]},${q[1]-5}V${q[1]+5}`);
+      gArc.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',2.2).attr('fill',ARC_COLOR);
+      gArc.append('text').attr('class','arc-txt').attr('x',q[0]+7).attr('y',q[1]+14).text('⑧ 中心');
+    }
+  }
+  /* label on the visible part of the arc, preferring the lower-right area */
+  const lbl=arcLabel(A);
+  let best=null,bs=-1e9;
+  line.forEach(ll=>{
+    if(!visible(ll,ctr))return;
+    const px=projection(ll);
+    if(!px||!isFinite(px[0])||!isFinite(px[1]))return;
+    const sc=Math.min(px[0],W-px[0])*.5+Math.min(px[1],H-px[1]);
+    if(sc>bs){bs=sc;best=px;}
+  });
+  if(best){
+    const tw=[...lbl].reduce((s,ch)=>s+(ch.charCodeAt(0)>255?9.8:5.8),0);
+    const flip=best[0]+8+tw>W-4;
+    gArc.append('text').attr('class','arc-txt')
+      .attr('x',flip?Math.max(best[0]-8,tw+4):best[0]+8).attr('y',best[1]-7)
+      .attr('text-anchor',flip?'end':'start').text(lbl);
+  }
+}
+function renderArcResult(A){
+  const el=C('arcInfo'); if(!el)return;
+  if(!A.ok){
+    el.innerHTML=`<div class="arc-warn${A.idle?' idle':''}">${esc(A.err)}</div>`;
+    return;
+  }
+  const cLL=A.centerLL,parts=[];
+  parts.push(`<b>${A.type==='great'?'大圆':'小圆'}</b> · ${A.mode==='fit'?'由所选极拟合':'给定中心点'} · 参与极 <b>${A.n}</b> 个${A.hidden?`（其中 ${A.hidden} 个当前被 ⑥ / 系列开关隐藏，仍参与拟合）`:''}${A.full?' · 整圆':` · 弧段方位角 ${f2(A.t0)}° → ${f2(A.t1)}°（绕中心逆时针）`}`);
+  parts.push(`中心点 <b>${arcLatTxt(cLL[1])} / ${arcLonTxt(cLL[0])}</b>`);
+  if(A.type==='small')parts.push(`半径 <b>${f2(A.rho)}°</b>`);
+  parts.push(`残差 RMS <b>${f2(A.rms)}°</b> · 最大 |残差| <b>${f2(A.maxres)}°</b>`);
+  if(A.band)parts.push(`误差带 <b>±1σ = ±${f2(A.sigma)}°</b>（橙色阴影 + 虚线边界，围绕圆周等距）`);
+  else if(A.type==='great'&&A.mode==='center')parts.push('给定中心的大圆不做拟合，因此不画误差带'+(A.n?'；下表为所选极到该大圆的带符号角距诊断（asin(p·c)，与极性/绕向无关）':''));
+  else if(A.n<2)parts.push('仅 1 个极定半径，无离散度，不画误差带');
+  else parts.push('所选极残差为 0，不画误差带');
+  let html=`<div class="arc-res">${parts.join(' · ')}</div>`;
+  if(A.resid.length){
+    html+=`<div class="arc-rlist">逐极残差（°，${A.type==='great'?'带符号离面角 asin(p·c)':'角距 − 半径'}）：`
+      +A.resid.map(x=>`<span class="arc-r"><code>${esc(x.code)}</code> ${x.resid>=0?'+':''}${x.resid.toFixed(2)}</span>`).join('')+`</div>`;
+  }
+  el.innerHTML=html;
+}
+function renderArcPoleList(){
+  const box=C('arcPoleList'); if(!box)return;
+  box.innerHTML=Object.keys(SM).map(k=>{
+    const list=POLES.filter(p=>p.series===k).slice().sort((a,b)=>b.age-a.age);
+    const col=(SM[k]||{}).color||'#334155';
+    return `<div class="pgroup" data-series="${esc(k)}">
+      <div class="pgroup-head">
+        <span class="pdot" style="background:${col}"></span>
+        <b>${SERIES_NAMES[k]||k}</b>
+        <span class="pn" id="arcN_${esc(k)}"></span>
+        <button class="btn" data-act="arcAll" data-series="${esc(k)}">全选本系列</button>
+        <button class="btn" data-act="arcNone" data-series="${esc(k)}">全不选</button>
+      </div>
+      <div class="pitems">${list.length?list.map(p=>{
+        const hay=[p.code,p.unit,p.author,p.reference,p.age].join(' ').toLowerCase();
+        return `<label class="pitem" data-code="${esc(p.code)}" data-hay="${esc(hay)}" title="${esc(p.code+' · '+p.unit+' · '+p.age+' Ma · '+p.author)}">
+          <input type="checkbox" data-arcpick="${esc(p.code)}" ${state.arc.sel.has(p.code)?'checked':''}>
+          <span class="pdot" style="background:${col}"></span>
+          <span class="pcode">${p.__custom?'<span class="star">★</span>':''}${esc(p.code)}</span>
+          <span class="page">${p.age} Ma</span>
+          <span class="punit">${esc(p.unit||'—')}</span>
+        </label>`;}).join(''):'<div class="pick-empty">（暂无自定义极；在 ⑤ 面板添加后会出现在这里）</div>'}</div></div>`;
+  }).join('');
+  applyArcFilter();
+}
+function applyArcFilter(){
+  const q=String(state.arc.query||'').trim().toLowerCase();
+  d3.selectAll('#arcPoleList .pgroup').each(function(){
+    let shown=0;
+    d3.select(this).selectAll('.pitem').each(function(){
+      const ok=!q||String(this.dataset.hay||'').includes(q);
+      this.style.display=ok?'':'none'; if(ok)shown++;
+    });
+    const empty=!this.querySelector('.pitem');
+    this.style.display=(shown||(empty&&!q))?'':'none';
+  });
+}
+function syncArcUI(){
+  const a=state.arc;
+  /* ⑤ may have added / removed poles: rebuild the checklist when POLES changed */
+  if(arcListN!==POLES.length){
+    const live=new Set(POLES.map(p=>p.code));
+    let pruned=false;
+    [...a.sel].forEach(c=>{if(!live.has(c)){a.sel.delete(c);pruned=true;}});
+    if(pruned)persistArc();     // never leave a deleted pole code in localStorage
+    renderArcPoleList(); arcListN=POLES.length;
+  }
+  d3.selectAll('#arcTypeSeg button').classed('active',function(){return this.dataset.type===a.type;});
+  const sel=C('arcMode'); if(sel&&sel.value!==a.mode)sel.value=a.mode;
+  const full=C('arcFull'); if(full)full.checked=!!a.full;
+  const crow=C('arcCenterRow'); if(crow)crow.style.display=a.mode==='center'?'':'none';
+  const cl=C('arcCenterLat'),co=C('arcCenterLon');
+  if(cl&&document.activeElement!==cl)cl.value=a.center.lat;
+  if(co&&document.activeElement!==co)co.value=a.center.lon;
+  const ch=C('arcCenterHint');
+  if(ch)ch.textContent=a.type==='great'
+    ?'大圆的中心点即其极：距大圆上任一点 90°；中心 c 与其对跖点 −c 表示同一个大圆。'
+    :'小圆圆心：再选 ≥1 个极，半径 = 所选极到中心的平均角距；多选时离散度给出误差带。';
+  const need=a.mode==='fit'?(a.type==='great'?2:3):(a.type==='great'?0:1);
+  d3.selectAll('#arcPoleList .pitem').each(function(){
+    const on=a.sel.has(this.dataset.code);
+    this.classList.toggle('off',!on);
+    const cb=this.querySelector('input[data-arcpick]');
+    if(cb)cb.checked=on;
+  });
+  Object.keys(SM).forEach(k=>{
+    const el=C('arcN_'+k); if(!el)return;
+    const list=POLES.filter(p=>p.series===k);
+    el.textContent=`已选 ${list.filter(p=>a.sel.has(p.code)).length} / ${list.length}`;
+  });
+  const cnt=C('arcCount');
+  if(cnt){
+    cnt.textContent=`已选 ${a.sel.size} 个极`+(need?`（需 ≥${need}）`:'');
+    cnt.classList.toggle('warn',a.sel.size<need);
+  }
+  syncFoldBadges();
+}
+function persistArc(){
+  try{localStorage.setItem(ARC_KEY,JSON.stringify({type:state.arc.type,mode:state.arc.mode,
+    full:!!state.arc.full,center:state.arc.center,sel:[...state.arc.sel]}));}catch(e){}
+}
+function loadArc(){
+  let o=null;
+  try{o=JSON.parse(localStorage.getItem(ARC_KEY)||'null');}catch(e){o=null;}
+  if(!o||typeof o!=='object')return;
+  if(o.type==='great'||o.type==='small')state.arc.type=o.type;
+  if(o.mode==='fit'||o.mode==='center')state.arc.mode=o.mode;
+  state.arc.full=!!o.full;
+  if(o.center&&isFinite(o.center.lat)&&isFinite(o.center.lon))
+    state.arc.center={lat:+o.center.lat,lon:+o.center.lon};
+  const live=new Set(POLES.map(p=>p.code));
+  if(Array.isArray(o.sel))o.sel.forEach(c=>{if(live.has(c))state.arc.sel.add(c);});
+}
+function arcChanged(){
+  persistArc();
+  refreshPoles();   // re-fit + redraw (drawArc runs inside drawPoles)
+  syncArcUI();
+}
+function initArc(){
+  loadArc();
+  arcListN=-1;
+  d3.selectAll('#arcTypeSeg button').on('click',function(){
+    if(state.arc.type===this.dataset.type)return;
+    state.arc.type=this.dataset.type; arcChanged();
+  });
+  d3.select('#arcMode').on('change',function(){state.arc.mode=this.value;arcChanged();});
+  d3.select('#arcFull').on('change',function(){state.arc.full=this.checked;arcChanged();});
+  const onC=function(){
+    const v=parseFloat(this.value); if(!isFinite(v))return;
+    if(this.id==='arcCenterLat'){ if(Math.abs(v)>90)return; state.arc.center.lat=v; }
+    else state.arc.center.lon=v;
+    persistArc(); refreshPoles();
+  };
+  d3.select('#arcCenterLat').on('input',onC);
+  d3.select('#arcCenterLon').on('input',onC);
+  d3.select('#arcSearch').on('input',function(){state.arc.query=this.value;applyArcFilter();});
+  d3.select('#arcClearSel').on('click',()=>{state.arc.sel.clear();arcChanged();});
+  d3.select('#arcClear').on('click',()=>{
+    state.arc.type='great'; state.arc.mode='fit'; state.arc.full=false;
+    state.arc.sel.clear(); state.arc.query='';
+    d3.select('#arcSearch').property('value','');
+    arcChanged();
+    const el=C('arcMsg'); if(el){el.textContent='已清除圆弧。';el.className='cmsg ok';
+      clearTimeout(arcMsgTimer); arcMsgTimer=setTimeout(()=>{if(el.textContent==='已清除圆弧。')el.textContent='';},5000);}
+  });
+  d3.select('#arcPoleList').on('change',function(e){
+    const cb=e.target.closest('input[data-arcpick]'); if(!cb)return;
+    if(cb.checked)state.arc.sel.add(cb.dataset.arcpick); else state.arc.sel.delete(cb.dataset.arcpick);
+    arcChanged();
+  });
+  C('arcPoleList').addEventListener('click',e=>{
+    const act=e.target.closest('[data-act]'); if(!act)return;
+    e.preventDefault(); e.stopPropagation();
+    const k=act.dataset.series, codes=POLES.filter(p=>p.series===k).map(p=>p.code);
+    if(act.dataset.act==='arcAll')codes.forEach(c=>state.arc.sel.add(c));
+    else codes.forEach(c=>state.arc.sel.delete(c));
+    arcChanged();
+  },true);
+  syncArcUI();
+}
+/* ⑧ record for the JSON export (null when nothing is defined / valid) */
+function arcExport(){
+  const A=state.arcRes;
+  if(!A||A.idle)return null;
+  const r3=x=>Math.round(x*1000)/1000;
+  return {type:A.type, definition:A.mode==='fit'?'fit_through_selected_poles':'given_center',
+    valid:!!A.ok, message:A.ok?'':A.err,
+    frame:'current display frame via finalCoord(): base → local rotation groups → plate rotation → polarity',
+    selected_pole_codes:A.codes, n_selected_poles:A.n, n_selected_hidden:A.hidden,
+    full_circle:A.ok?!!A.full:null,
+    arc_start_azimuth_deg:A.ok?r3(A.t0):null, arc_end_azimuth_deg:A.ok?r3(A.t1):null,
+    center_lat:A.ok?r3(A.centerLL[1]):null, center_lon:A.ok?r3(A.centerLL[0]):null,
+    radius_deg:A.ok?r3(A.rho):null,
+    residual_rms_deg:A.ok?r3(A.rms):null, max_abs_residual_deg:A.ok?r3(A.maxres):null,
+    band_halfwidth_deg:A.band?r3(A.sigma):null,
+    band_definition:'±1σ band around the circle; σ = RMS angular residual of the selected poles '
+      +(A.type==='great'?'(signed out-of-plane angle asin(p·c))':'(angular distance to centre − radius)'),
+    residuals_deg:A.ok?A.resid.map(x=>({code:x.code,resid_deg:r3(x.resid)})):[]};
+}
+initArc();
+
 /* ================= COLLAPSIBLE PANEL LAYOUT ==============================
    Panels ①–⑦, the data table and the sources card are FOLDED by default so
    the globe and the palaeolatitude chart stay in view.  Folding is pure CSS
@@ -2513,7 +2999,7 @@ initPicks();
    current state is legible without expanding anything.
    ====================================================================== */
 const FOLD_KEY = 'sc_fold_state_v1';
-const FOLD_IDS = ['fold1','fold2','fold3','fold4','fold5','fold6','foldProj','foldTable','foldSources'];
+const FOLD_IDS = ['fold1','fold2','fold3','fold4','fold5','fold6','foldProj','foldArc','foldTable','foldSources'];
 const FE = id => document.getElementById(id);
 let foldToastTimer = null;
 
@@ -2562,6 +3048,10 @@ function syncFoldBadges(){
     set('badgeTable', `${document.querySelectorAll('#poleTable tbody tr').length} 行`);
     set('badgeSources', `${POLES.length} 极 · 3 系列`);
     set('badgeProj', `${curDef().name.split(' ')[0]} · ${fmtLon(view.lon)} / ${fmtLat(view.lat)} · ${Number(view.zoom).toFixed(2)}×`);
+    const aa = state.arcRes;
+    set('badgeArc', !aa || aa.idle ? '未绘制'
+      : (aa.ok ? `${aa.type === 'great' ? '大圆' : '小圆'} · ${aa.mode === 'fit' ? '拟合' : '中心'} n=${aa.n}`
+          + (aa.band ? ` · σ=${f2(aa.sigma)}°` : '') : '待完善'));
     const openN = FOLD_IDS.filter(id => { const d = FE(id); return d && d.open; }).length;
     const note = FE('foldState');
     if(note) note.textContent = `已折叠 ${FOLD_IDS.length - openN} / ${FOLD_IDS.length}`;
