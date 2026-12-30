@@ -221,6 +221,17 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
 .arc-r{display:inline-block;background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:1px 6px;margin:0 4px 4px 0;font-family:ui-monospace,Menlo,monospace}
 .arc-warn{font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:7px 10px;margin-top:8px}
 .arc-warn.idle{color:#475569;background:#f8fafc;border-color:var(--line)}
+/* ---- ⑧ saved-arc list (multiple arcs) ---- */
+.arc-saved{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+.arc-saved-head{font-size:11.5px;font-weight:700;color:#334155;margin-bottom:6px}
+.arc-item{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;background:#fff;font-size:11.5px}
+.arc-item .asw{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none;border:1px solid #cbd5e1}
+.arc-item .an{font-weight:700;color:#0f172a;min-width:58px}
+.arc-item .ad{color:#475569;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.arc-item .btn{padding:3px 8px;font-size:11px}
+.arc-item.off{opacity:.5}
+.arc-item.editing{border-color:#1d4ed8;background:#eff6ff}
+.arc-empty{font-size:11.5px;color:#64748b;padding:4px 0}
 </style></head>
 <body>
 <div id="tip"></div>
@@ -234,7 +245,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
   <b>⑤ 面板可添加你自己的新古地磁极</b>：自定义极与内置极<b>完全同权</b>——可参与任意旋转组、极性约定、板块旋转、误差圈、古纬度曲线、表格排序与全部下载，数据只保存在本机浏览器。
   <b>⑥ 面板可逐个挑选要显示的极</b>：不再必须整系列全显示，勾选哪几个就只画哪几个（球面、误差圈、曲线、表格、下载同步）。
   <b>⑦ 面板可切换 16 种地图投影并自选视角</b>：正交球面（论文默认）、墨卡托、UTM / 高斯–克吕格、兰勃特等角圆锥、阿尔伯斯等积圆锥、摩尔魏德、罗宾逊、温克尔三重、兰勃特等积方位、方位等距等，中心经纬度与缩放可调；投影只改变图件，不改变任何极坐标、古纬度与表格数据。
-  <b>⑧ 面板可绘制大圆弧 / 小圆弧</b>：大圆可按所选极最小二乘拟合，或给出中心点（大圆的极）；小圆可按所选极（≥3）拟合，或给出中心点 + ≥1 个极定半径；多个极拟合时给出 ±1σ 误差带与逐极残差，随 ②③ 旋转实时重拟合。<br>
+  <b>⑧ 面板可绘制并保存多条大圆弧 / 小圆弧</b>：大圆可按所选极最小二乘拟合，或给出中心点（大圆的极）；小圆可按所选极（≥3）拟合，或给出中心点 + ≥1 个极定半径；多个极拟合时给出 ±1σ 误差带与逐极残差，随 ②③ 旋转实时重拟合。拟合好一条点「＋ 保存当前弧」即可清空所选极、继续拟合下一条，多条弧按色并列显示，可单独隐藏 / 载入编辑 / 删除。<br>
   <b>页面默认只展开球面与古纬度图</b>：①–⑧ 各参数面板、数据表与来源说明均已折叠，点击标题即可展开修改，展开状态会记在本机浏览器。</p>
 </div></header>
 <div id="foldToast" role="status" aria-live="polite"></div>
@@ -557,17 +568,25 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
     <input type="search" id="arcSearch" placeholder="搜索 编号 / 岩石单元 / 作者 / 文献">
     <span class="pickcount" id="arcCount">已选 0 个极</span>
     <button class="btn" id="arcClearSel">清空所选</button>
-    <button class="btn" id="arcClear">清除圆弧</button>
+  </div>
+  <div class="row">
+    <label>弧名称</label><input class="num" id="arcName" type="text" style="width:160px" placeholder="留空自动编号（弧 1 …）">
+    <button class="btn" id="arcSave" title="把当前拟合好的弧保存下来，然后自动清空所选极，可继续选新点或给新参数拟合下一条">＋ 保存当前弧</button>
+    <button class="btn" id="arcClear">清除当前定义</button>
+    <button class="btn" id="arcClearAll">清空全部圆弧</button>
   </div>
   <div id="arcPoleList"></div>
   <div class="cmsg" id="arcMsg"></div>
   <div id="arcInfo"></div>
+  <div class="arc-saved" id="arcSaved"></div>
   <div class="hint">
     <b>大圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘大圆（法向量取 Σ p·pᵀ 的最小特征向量，≥2 个极）；「给出中心点」= 中心点即大圆的极（距大圆上任一点 90°；中心与对跖点表示同一个大圆），此时所选极只用于显示残差诊断。<br>
     <b>小圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘平面截球（≥3 个极；中心与半径同时拟合，2 个点可有无穷多个小圆）；「给出中心点」= 再选 ≥1 个极定半径，半径 = 所选极到中心的平均角距（多选取平均并给出离散度）。<br>
     <b>误差范围</b>：参与拟合 / 定半径的极 ≥2 个且残差不为 0 时，画 <b>±1σ 误差带</b>（阴影 + 两条虚线边界），σ = 所选极残差的均方根 —— 大圆取带符号离面角 asin(p·c)，小圆取角距 − 半径；面板下方列出每个所选极的残差。残差为 0（如大圆只选 2 个极）或单极时不画误差带。<br>
     <b>拟合坐标系</b>：用<b>当前图上显示的极坐标</b>（基准 / ② 各旋转组 / ③ 板块旋转 / 极性约定之后，与球面极点位置一致）—— 改旋转参数时圆弧随所选极实时重拟合；⑥ 隐藏的极若在这里被勾选仍参与拟合（面板会注明）。<br>
-    弧段默认覆盖所选极的最小方位角区间并两端各外延 10°；勾「画整圆」或没有可用极时画闭合整圆。圆弧只影响图件与 SVG / PNG / JSON（<code>parameters.user_arc</code>），不改变任何极坐标、古纬度、表格与 CSV。定义保存在本机浏览器 localStorage，可随时「清除圆弧」。
+    弧段默认覆盖所选极的最小方位角区间并两端各外延 10°；勾「画整圆」或没有可用极时画闭合整圆。<br>
+    <b>多条弧</b>：拟合好一条后点「＋ 保存当前弧」，该弧会固定到下方已保存列表（按弧自动分色），并自动清空所选极 —— 接着勾选新的数据点、或改类型 / 定义方式 / 中心点等参数，即可拟合下一条。所有已保存弧与当前未保存的弧<b>同屏并列显示</b>，每条都可单独「显示 / 隐藏」「载入编辑」「删除」；改 ②③ 旋转参数时每条弧各按自己所选极的当前显示坐标独立重拟合。列表中的 σ、中心、半径与残差均为当前坐标下的实时值。<br>
+    圆弧只影响图件与 SVG / PNG / JSON（<code>parameters.user_arc</code> 为数组，逐条记录类型、定义方式、中心、半径、σ、逐极残差与方位区间），不改变任何极坐标、古纬度、表格与 CSV。定义保存在本机浏览器 localStorage（草稿 <code>sc_user_arc_v1</code>、已保存弧 <code>sc_user_arcs_v1</code>），不写入仓库静态数据文件。
   </div>
   </div>
   </details>
@@ -602,7 +621,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
         <span><i style="background:#c0392b;opacity:.35"></i>华南板块轮廓 (602)</span>
         <span><i style="background:#94a3b8;opacity:.5"></i>A95 圆 / dp–dm 椭圆</span>
         <span><i style="background:#b45309"></i>寒武纪前极：对跖极性（南半球 / 南纬）</span>
-        <span><i style="background:#111827"></i>⑧ 用户绘制的圆弧（大圆 / 小圆；橙色阴影 = ±1σ 误差带）</span>
+        <span><i style="background:#111827"></i>⑧ 用户绘制的圆弧（可保存多条、按弧分色；橙色阴影 = ±1σ 误差带）</span>
       </div>
       <div class="warn" id="frameNote"></div>
     </div>
@@ -716,8 +735,12 @@ const state = {
   site:{lat:REF.lat,lon:REF.lon},
   latShowErr:true, latShowLine:true,
   showErr:true, showCompare:false,
-  /* ⑧ user-drawn arc: type great|small, mode fit|center, selected pole codes */
-  arc:{type:'great', mode:'fit', full:false, center:{lat:0,lon:0}, sel:new Set(), query:''},
+  /* ⑧ user-drawn arcs: `arc` is the current (unsaved) draft being edited;
+     `arcs` holds the saved definitions, each re-fitted live from its own
+     selected poles via finalCoord(); `arcResults` is the per-redraw result
+     cache used by the saved-arc list and the JSON export.  All browser-local. */
+  arc:{type:'great', mode:'fit', full:false, center:{lat:0,lon:0}, sel:new Set(), query:'', editId:null, savedIdle:false},
+  arcs:[], arcResults:[],
   sortKey:'age', sortDir:-1, spin:false
 };
 
@@ -1881,7 +1904,7 @@ d3.select('#dlJSON').on('click',()=>{
         clip_angle:projection.clipAngle(),
         parallels:curDef().conic?pars.slice():null,
         is_paper_default:curKey==='orthographic'},
-      /* ⑧ user-drawn arc (null when nothing is drawn) */
+      /* ⑧ user-drawn arcs: array, one record per valid arc ([] when none) */
       user_arc:arcExport()
     },
     user_poles:CUSTOM_INPUTS.map(o=>({...o})),   // ⑤ raw user input, re-importable
@@ -2602,8 +2625,12 @@ initPicks();
    polarity), so moving a rotation re-fits / moves the arc live.  The arc
    never feeds back into any pole coordinate, palaeolatitude, table or CSV.
    ========================================================================== */
-const ARC_KEY = 'sc_user_arc_v1';
+const ARC_KEY = 'sc_user_arc_v1';       // current unsaved draft being edited
+const ARCS_KEY = 'sc_user_arcs_v1';     // saved arc definitions (multiple arcs)
 const ARC_COLOR = '#111827';
+const ARC_PALETTE = ['#111827','#b91c1c','#0f766e','#7c3aed','#b45309','#1d4ed8','#be185d','#047857'];
+const arcColor = i => ARC_PALETTE[i % ARC_PALETTE.length];
+const arcSelOf = d => d.sel instanceof Set ? d.sel : new Set(Array.isArray(d.sel) ? d.sel : []);
 const ARC_MARGIN = 10;          // deg of arc drawn beyond the outermost selected pole
 let arcListN = -1;              // POLES.length when the ⑧ checklist was last built
 let arcMsgTimer = null;
@@ -2676,11 +2703,20 @@ function arcExtent(az,margin){
   if(t1-t0>=360)return {t0:0,t1:360,full:true};
   return {t0,t1,full:false};
 }
-function arcSelectedPoles(){return POLES.filter(p=>state.arc.sel.has(p.code));}
-function computeArc(){
-  const a=state.arc,out={ok:false,idle:false,err:'',type:a.type,mode:a.mode,full:false,
-    sigma:0,rms:0,maxres:0,rho:90,n:0,codes:[],resid:[],hidden:0,az:[],band:false};
-  const pts=arcSelectedPoles().map(p=>{
+function arcSelectedPoles(def){const sel=arcSelOf(def||state.arc);return POLES.filter(p=>sel.has(p.code));}
+function computeArc(def){
+  const a=def||state.arc,out={ok:false,idle:false,err:'',type:a.type,mode:a.mode,full:false,
+    sigma:0,rms:0,maxres:0,rho:90,n:0,codes:[],resid:[],hidden:0,az:[],band:false,
+    id:a.id||null,name:a.name||'',color:a.color||ARC_COLOR,saved:false,sel:[...arcSelOf(a)]};
+  /* right after a save the draft keeps its parameters (so the next arc can be
+     defined by new poles or by editing the centre), but must NOT be drawn a
+     second time.  Any UI interaction clears savedIdle. */
+  if(a===state.arc&&state.arc.savedIdle){
+    out.idle=true;
+    out.err='上一条弧已保存到下方列表。改动类型 / 定义方式 / 中心点、或勾选新的极，即可拟合下一条弧。';
+    return out;
+  }
+  const pts=arcSelectedPoles(a).map(p=>{
     const ll=finalCoord(p);
     return {code:p.code,v:unitLL(ll),ll,vis:poleOn(p)&&p.age<=state.maxAge};
   });
@@ -2750,18 +2786,20 @@ const arcLatTxt=x=>`${Math.abs(x)<0.005?'0.00':Math.abs(x).toFixed(2)}°${x>=0?'
 const arcLonTxt=x=>`${(((x%360)+360)%360).toFixed(2)}°E`;
 function arcLabel(A){
   const cLL=A.centerLL,cTxt=`${arcLatTxt(cLL[1])}/${arcLonTxt(cLL[0])}`;
+  const head=`⑧ ${A.name?A.name+' · ':''}`;
   if(A.type==='great'){
-    if(A.mode==='fit')return `⑧ 大圆 · 拟合 n=${A.n} · σ=${f2(A.sigma)}°`;
-    return `⑧ 大圆 · 中心 ${cTxt}${A.n?` · 诊断 n=${A.n}`:''}`;
+    if(A.mode==='fit')return `${head}大圆 · 拟合 n=${A.n} · σ=${f2(A.sigma)}°`;
+    return `${head}大圆 · 中心 ${cTxt}${A.n?` · 诊断 n=${A.n}`:''}`;
   }
-  if(A.mode==='fit')return `⑧ 小圆 · 拟合 n=${A.n} · 中心 ${cTxt} · r=${f2(A.rho)}° · σ=${f2(A.sigma)}°`;
-  return `⑧ 小圆 · 中心 ${cTxt} · n=${A.n} 极 · r=${f2(A.rho)}°${A.n>=2?` · σ=${f2(A.sigma)}°`:''}`;
+  if(A.mode==='fit')return `${head}小圆 · 拟合 n=${A.n} · 中心 ${cTxt} · r=${f2(A.rho)}° · σ=${f2(A.sigma)}°`;
+  return `${head}小圆 · 中心 ${cTxt} · n=${A.n} 极 · r=${f2(A.rho)}°${A.n>=2?` · σ=${f2(A.sigma)}°`:''}`;
 }
-function drawArc(ctr){
-  gArc.selectAll('*').remove();
-  const A=computeArc(); state.arcRes=A;
-  renderArcResult(A);
+/* Draw ONE arc (saved or draft).  The line / centre / label use the arc's own
+   colour; the orange band always denotes ±1σ.  Everything is evaluated in the
+   current display frame, so each saved arc re-fits independently on redraw. */
+function drawOneArc(A,ctr){
   if(!A.ok)return;
+  const col=A.color||ARC_COLOR;
   const c=A.center,e1=A.e1,e2=A.e2;
   if(A.band){
     let ring=arcBandRing(c,e1,e2,A.rho,A.sigma,A.t0,A.t1),
@@ -2769,24 +2807,26 @@ function drawArc(ctr){
     /* d3 fills the smaller side of a spherical polygon only when the winding
        is right: if geoArea reports the complement (> 2π sr) reverse the ring */
     try{if(d3.geoArea(feat)>2*Math.PI){ring=ring.slice().reverse();feat={type:'Polygon',coordinates:[ring]};}}catch(e){}
-    gArc.append('path').datum(feat).attr('class','arc-band').attr('d',path);
+    gArc.append('path').datum(feat).attr('class','arc-band').attr('d',path).attr('data-arc-id',A.id||'draft');
     gArc.append('path').datum({type:'LineString',coordinates:arcSamples(c,e1,e2,Math.min(A.rho+A.sigma,179.5),A.t0,A.t1)})
-      .attr('class','arc-edge').attr('d',path);
+      .attr('class','arc-edge').attr('d',path).style('stroke',col);
     gArc.append('path').datum({type:'LineString',coordinates:arcSamples(c,e1,e2,Math.max(A.rho-A.sigma,0.25),A.t0,A.t1)})
-      .attr('class','arc-edge').attr('d',path);
+      .attr('class','arc-edge').attr('d',path).style('stroke',col);
   }
   const line=arcSamples(c,e1,e2,A.rho,A.t0,A.t1);
   gArc.append('path').datum({type:'LineString',coordinates:line})
-    .attr('class','arc-line').attr('d',path).attr('data-arc',A.type);
+    .attr('class','arc-line').attr('d',path).attr('data-arc',A.type)
+    .attr('data-arc-id',A.id||'draft').style('stroke',col);
   /* centre marker (the pole of a great circle / the centre of a small circle) */
   const cll=A.centerLL;
   if(visible(cll,ctr)){
     const q=projection(cll);
     if(q&&isFinite(q[0])&&isFinite(q[1])){
       gArc.append('path').attr('class','arc-ctr')
-        .attr('d',`M${q[0]-5},${q[1]}H${q[0]+5}M${q[0]},${q[1]-5}V${q[1]+5}`);
-      gArc.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',2.2).attr('fill',ARC_COLOR);
-      gArc.append('text').attr('class','arc-txt').attr('x',q[0]+7).attr('y',q[1]+14).text('⑧ 中心');
+        .attr('d',`M${q[0]-5},${q[1]}H${q[0]+5}M${q[0]},${q[1]-5}V${q[1]+5}`).style('stroke',col);
+      gArc.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',2.2).attr('fill',col);
+      gArc.append('text').attr('class','arc-txt').attr('x',q[0]+7).attr('y',q[1]+14).style('fill',col)
+        .text(A.id?`⑧ ${A.name} 中心`:'⑧ 中心');
     }
   }
   /* label on the visible part of the arc, preferring the lower-right area */
@@ -2804,8 +2844,35 @@ function drawArc(ctr){
     const flip=best[0]+8+tw>W-4;
     gArc.append('text').attr('class','arc-txt')
       .attr('x',flip?Math.max(best[0]-8,tw+4):best[0]+8).attr('y',best[1]-7)
-      .attr('text-anchor',flip?'end':'start').text(lbl);
+      .attr('text-anchor',flip?'end':'start').style('fill',col).text(lbl);
   }
+}
+/* Draw ALL arcs: every saved definition is re-computed from its own selected
+   poles in the current frame, then the (optional) unsaved draft is drawn too.
+   state.arcResults is the cache consumed by the saved list and JSON export. */
+function drawArc(ctr){
+  gArc.selectAll('*').remove();
+  const draft=computeArc(); state.arcRes=draft;
+  renderArcResult(draft);
+  state.arcResults=[];
+  const editRec=state.arc.editId?state.arcs.find(r=>r.id===state.arc.editId):null;
+  state.arcs.forEach((rec,i)=>{
+    const A=computeArc(rec);
+    A.saved=true; A.name=rec.name; A.id=rec.id;
+    A.color=rec.color||arcColor(i); A.shown=rec.show!==false;
+    A.editing=!!editRec&&editRec.id===rec.id;   // drawn once, as the draft
+    state.arcResults.push(A);
+    if(A.shown&&!A.editing&&A.ok)drawOneArc(A,ctr);
+  });
+  if(draft.ok){
+    draft.name=editRec?`${editRec.name}（编辑中）`:'当前（未保存）';
+    draft.color=editRec?editRec.color:arcColor(state.arcs.length);
+    draft.saved=false; draft.shown=true;
+    state.arcResults.push(draft);
+    drawOneArc(draft,ctr);
+  }
+  renderArcSavedList();
+  syncFoldBadges();
 }
 function renderArcResult(A){
   const el=C('arcInfo'); if(!el)return;
@@ -2828,6 +2895,33 @@ function renderArcResult(A){
       +A.resid.map(x=>`<span class="arc-r"><code>${esc(x.code)}</code> ${x.resid>=0?'+':''}${x.resid.toFixed(2)}</span>`).join('')+`</div>`;
   }
   el.innerHTML=html;
+}
+/* List of SAVED arcs.  σ / centre / radius / residuals are live values in the
+   current display frame (recomputed on every redraw by drawArc). */
+function renderArcSavedList(){
+  const box=C('arcSaved'); if(!box)return;
+  const list=state.arcResults.filter(A=>A.saved);
+  const head=`<div class="arc-saved-head">已保存圆弧 ${list.length} 条${list.length?'（按弧分色；σ / 中心 / 半径为当前坐标系实时值）':''}</div>`;
+  if(!list.length){
+    box.innerHTML=head+'<div class="arc-empty">尚无已保存的圆弧。拟合好一条后点「＋ 保存当前弧」，即可继续选新数据点或给定参数拟合下一条。</div>';
+    return;
+  }
+  box.innerHTML=head+list.map(A=>{
+    const desc=A.ok
+      ? `${A.type==='great'?'大圆':'小圆'} · ${A.mode==='fit'?'拟合':'中心点'} · n=${A.n}`
+        +(A.type==='small'?` · r=${f2(A.rho)}°`:'')+(A.band?` · ±1σ=${f2(A.sigma)}°`:'')
+        +` · RMS=${f2(A.rms)}°`+(A.hidden?`（含 ${A.hidden} 个被 ⑥ 隐藏的极，仍参与拟合）`:'')
+      : `待完善 · ${esc(A.err||'定义不完整')}`;
+    const editing=state.arc.editId===A.id;
+    return `<div class="arc-item${A.shown?'':' off'}${editing?' editing':''}" data-id="${esc(A.id)}">
+      <span class="asw" style="background:${A.color}"></span>
+      <span class="an">${esc(A.name)}</span>
+      <span class="ad">${desc}</span>
+      <button class="btn" data-aact="toggle">${A.shown?'隐藏':'显示'}</button>
+      <button class="btn" data-aact="edit">${editing?'编辑中':'载入编辑'}</button>
+      <button class="btn" data-aact="del">删除</button>
+    </div>`;
+  }).join('');
 }
 function renderArcPoleList(){
   const box=C('arcPoleList'); if(!box)return;
@@ -2873,7 +2967,14 @@ function syncArcUI(){
     const live=new Set(POLES.map(p=>p.code));
     let pruned=false;
     [...a.sel].forEach(c=>{if(!live.has(c)){a.sel.delete(c);pruned=true;}});
-    if(pruned)persistArc();     // never leave a deleted pole code in localStorage
+    /* ⑤ may have deleted a pole: prune it from EVERY saved arc too, so no
+       stale code survives in localStorage or in a later fit. */
+    state.arcs.forEach(rec=>{
+      const before=rec.sel.length;
+      rec.sel=rec.sel.filter(c=>live.has(c));
+      if(rec.sel.length!==before)pruned=true;
+    });
+    if(pruned){persistArc();persistArcs();}
     renderArcPoleList(); arcListN=POLES.length;
   }
   d3.selectAll('#arcTypeSeg button').classed('active',function(){return this.dataset.type===a.type;});
@@ -2901,14 +3002,17 @@ function syncArcUI(){
   });
   const cnt=C('arcCount');
   if(cnt){
-    cnt.textContent=`已选 ${a.sel.size} 个极`+(need?`（需 ≥${need}）`:'');
+    const editing=state.arc.editId?state.arcs.find(r=>r.id===state.arc.editId):null;
+    cnt.textContent=`已选 ${a.sel.size} 个极`+(need?`（需 ≥${need}）`:'')
+      +(editing?` · 正在编辑「${editing.name}」`:'')+(state.arcs.length?` · 已存 ${state.arcs.length} 条`:'');
     cnt.classList.toggle('warn',a.sel.size<need);
   }
   syncFoldBadges();
 }
 function persistArc(){
   try{localStorage.setItem(ARC_KEY,JSON.stringify({type:state.arc.type,mode:state.arc.mode,
-    full:!!state.arc.full,center:state.arc.center,sel:[...state.arc.sel]}));}catch(e){}
+    full:!!state.arc.full,center:state.arc.center,sel:[...state.arc.sel],
+    editId:state.arc.editId||null,savedIdle:!!state.arc.savedIdle}));}catch(e){}
 }
 function loadArc(){
   let o=null;
@@ -2921,14 +3025,95 @@ function loadArc(){
     state.arc.center={lat:+o.center.lat,lon:+o.center.lon};
   const live=new Set(POLES.map(p=>p.code));
   if(Array.isArray(o.sel))o.sel.forEach(c=>{if(live.has(c))state.arc.sel.add(c);});
+  state.arc.editId=(typeof o.editId==='string'&&o.editId)?o.editId:null;
+  state.arc.savedIdle=!!o.savedIdle;
 }
-function arcChanged(){
+/* ---- saved arcs (multiple) ------------------------------------------------ */
+function persistArcs(){
+  try{localStorage.setItem(ARCS_KEY,JSON.stringify(state.arcs));}catch(e){}
+}
+function normArcRec(o,i){
+  const sel=Array.isArray(o.sel)?o.sel.filter(c=>typeof c==='string'):[];
+  const cl=o.center||{};
+  return {id:(typeof o.id==='string'&&o.id)?o.id:`arc_${i+1}`,
+    name:(typeof o.name==='string'&&o.name.trim())?o.name.trim():`弧 ${i+1}`,
+    type:o.type==='small'?'small':'great', mode:o.mode==='center'?'center':'fit',
+    full:!!o.full,
+    center:{lat:isFinite(+cl.lat)?+cl.lat:0,lon:isFinite(+cl.lon)?+cl.lon:0},
+    sel, color:(typeof o.color==='string'&&o.color)?o.color:arcColor(i),
+    show:o.show!==false};
+}
+function loadArcs(){
+  let arr=null;
+  try{arr=JSON.parse(localStorage.getItem(ARCS_KEY)||'null');}catch(e){arr=null;}
+  if(!Array.isArray(arr)){
+    /* Backward compatibility: an older single-arc draft becomes arc 1, but
+       ONLY when it actually forms a valid arc (never fabricate a baseline). */
+    const A=computeArc();
+    arr=A.ok?[{id:'arc_1',name:'弧 1',type:state.arc.type,mode:state.arc.mode,
+      full:!!state.arc.full,center:{...state.arc.center},sel:[...state.arc.sel],
+      color:arcColor(0)}]:[];
+  }
+  const live=new Set(POLES.map(p=>p.code));
+  state.arcs=arr.filter(o=>o&&typeof o==='object').map((o,i)=>{
+    const r=normArcRec(o,i); r.sel=r.sel.filter(c=>live.has(c)); return r;
+  });
+  if(state.arc.editId&&!state.arcs.some(r=>r.id===state.arc.editId))state.arc.editId=null;
+}
+function nextArcId(){
+  const has=new Set(state.arcs.map(r=>r.id));
+  let i=1; while(has.has('arc_'+i))i++;
+  return 'arc_'+i;
+}
+function arcMsg(text,ok){
+  const el=C('arcMsg'); if(!el)return;
+  el.textContent=text; el.className='cmsg '+(ok===false?'err':'ok');
+  clearTimeout(arcMsgTimer);
+  arcMsgTimer=setTimeout(()=>{if(el.textContent===text)el.textContent='';},6000);
+}
+/* Save the current (valid) arc, then clear the selected poles so the next arc
+   can be fitted from new data points or new parameters right away. */
+function arcSaveCurrent(){
+  const A=computeArc();
+  if(!A.ok){arcMsg('当前定义尚不能成弧：'+(A.err||'请检查选极与参数。'),false);return;}
+  const nm=String((C('arcName')||{}).value||'').trim();
+  const editId=state.arc.editId;
+  let rec;
+  if(editId){
+    const i=state.arcs.findIndex(r=>r.id===editId);
+    if(i>=0){
+      const old=state.arcs[i];
+      rec=normArcRec({...old,type:state.arc.type,mode:state.arc.mode,full:!!state.arc.full,
+        center:{...state.arc.center},sel:[...state.arc.sel],name:nm||old.name},i);
+      state.arcs[i]=rec;
+    }
+  }
+  if(!rec){
+    const i=state.arcs.length;
+    rec=normArcRec({id:nextArcId(),name:nm||`弧 ${i+1}`,type:state.arc.type,mode:state.arc.mode,
+      full:!!state.arc.full,center:{...state.arc.center},sel:[...state.arc.sel],
+      color:arcColor(i)},i);
+    state.arcs.push(rec);
+  }
+  persistArcs();
+  /* reset ONLY the draft's pole selection / search / name: type, mode and
+     centre stay as the starting point for the next arc, and can be changed. */
+  state.arc.sel.clear(); state.arc.query=''; state.arc.full=false; state.arc.editId=null;
+  state.arc.savedIdle=true;
+  const s=C('arcSearch'); if(s)s.value='';
+  const n=C('arcName'); if(n)n.value='';
+  arcChanged(true);     // keep savedIdle: no duplicate draft arc until a UI change
+  arcMsg(`已保存「${rec.name}」，共 ${state.arcs.length} 条弧；已清空所选极，可继续选新数据点或给定参数拟合下一条。`,true);
+}
+function arcChanged(keepIdle){
+  if(keepIdle!==true)state.arc.savedIdle=false;
   persistArc();
   refreshPoles();   // re-fit + redraw (drawArc runs inside drawPoles)
   syncArcUI();
 }
 function initArc(){
   loadArc();
+  loadArcs();
   arcListN=-1;
   d3.selectAll('#arcTypeSeg button').on('click',function(){
     if(state.arc.type===this.dataset.type)return;
@@ -2940,19 +3125,54 @@ function initArc(){
     const v=parseFloat(this.value); if(!isFinite(v))return;
     if(this.id==='arcCenterLat'){ if(Math.abs(v)>90)return; state.arc.center.lat=v; }
     else state.arc.center.lon=v;
+    state.arc.savedIdle=false;
     persistArc(); refreshPoles();
   };
   d3.select('#arcCenterLat').on('input',onC);
   d3.select('#arcCenterLon').on('input',onC);
   d3.select('#arcSearch').on('input',function(){state.arc.query=this.value;applyArcFilter();});
   d3.select('#arcClearSel').on('click',()=>{state.arc.sel.clear();arcChanged();});
+  d3.select('#arcSave').on('click',arcSaveCurrent);
   d3.select('#arcClear').on('click',()=>{
     state.arc.type='great'; state.arc.mode='fit'; state.arc.full=false;
-    state.arc.sel.clear(); state.arc.query='';
+    state.arc.sel.clear(); state.arc.query=''; state.arc.editId=null; state.arc.savedIdle=false;
     d3.select('#arcSearch').property('value','');
+    const n=C('arcName'); if(n)n.value='';
     arcChanged();
-    const el=C('arcMsg'); if(el){el.textContent='已清除圆弧。';el.className='cmsg ok';
-      clearTimeout(arcMsgTimer); arcMsgTimer=setTimeout(()=>{if(el.textContent==='已清除圆弧。')el.textContent='';},5000);}
+    arcMsg('已清除当前定义（已保存的圆弧不受影响）。',true);
+  });
+  d3.select('#arcClearAll').on('click',()=>{
+    const n=state.arcs.length;
+    state.arcs=[]; state.arc.editId=null; state.arc.savedIdle=false;
+    state.arc.sel.clear(); state.arc.query=''; state.arc.full=false;
+    d3.select('#arcSearch').property('value','');
+    const nm=C('arcName'); if(nm)nm.value='';
+    persistArcs(); arcChanged();
+    arcMsg(n?`已清空全部 ${n} 条圆弧与当前定义。`:'已清空当前定义（本来就没有已保存的圆弧）。',true);
+  });
+  C('arcSaved').addEventListener('click',e=>{
+    const b=e.target.closest('[data-aact]'); if(!b)return;
+    const row=b.closest('.arc-item'); if(!row)return;
+    const id=row.dataset.id,i=state.arcs.findIndex(r=>r.id===id);
+    if(i<0)return;
+    e.preventDefault(); e.stopPropagation();
+    const rec=state.arcs[i],act=b.dataset.aact;
+    if(act==='toggle'){
+      /* list management must not resurrect the just-saved draft */
+      rec.show=rec.show===false; persistArcs(); arcChanged(true);
+    }else if(act==='del'){
+      state.arcs.splice(i,1);
+      if(state.arc.editId===id)state.arc.editId=null;
+      persistArcs(); arcChanged(true);
+      arcMsg(`已删除「${rec.name}」。`,true);
+    }else if(act==='edit'){
+      state.arc.type=rec.type; state.arc.mode=rec.mode; state.arc.full=!!rec.full;
+      state.arc.center={...rec.center}; state.arc.sel=new Set(rec.sel);
+      state.arc.editId=id; state.arc.query=''; state.arc.savedIdle=false;
+      d3.select('#arcSearch').property('value','');
+      persistArc(); arcChanged();
+      arcMsg(`已载入「${rec.name}」到编辑区，修改后点「＋ 保存当前弧」放回列表（颜色与编号不变）。`,true);
+    }
   });
   d3.select('#arcPoleList').on('change',function(e){
     const cb=e.target.closest('input[data-arcpick]'); if(!cb)return;
@@ -2969,12 +3189,14 @@ function initArc(){
   },true);
   syncArcUI();
 }
-/* ⑧ record for the JSON export (null when nothing is defined / valid) */
-function arcExport(){
-  const A=state.arcRes;
-  if(!A||A.idle)return null;
+/* ⑧ JSON export: ONE record per valid arc (saved arcs + the unsaved draft).
+   Empty array when nothing is drawn — the former single-object/null field is
+   now an array so several saved arcs can be reproduced from one export. */
+function arcRecord(A){
   const r3=x=>Math.round(x*1000)/1000;
-  return {type:A.type, definition:A.mode==='fit'?'fit_through_selected_poles':'given_center',
+  return {id:A.id||null, name:A.name||'', saved:!!A.saved, shown:A.shown!==false,
+    color:A.color||ARC_COLOR,
+    type:A.type, definition:A.mode==='fit'?'fit_through_selected_poles':'given_center',
     valid:!!A.ok, message:A.ok?'':A.err,
     frame:'current display frame via finalCoord(): base → local rotation groups → plate rotation → polarity',
     selected_pole_codes:A.codes, n_selected_poles:A.n, n_selected_hidden:A.hidden,
@@ -2987,6 +3209,9 @@ function arcExport(){
     band_definition:'±1σ band around the circle; σ = RMS angular residual of the selected poles '
       +(A.type==='great'?'(signed out-of-plane angle asin(p·c))':'(angular distance to centre − radius)'),
     residuals_deg:A.ok?A.resid.map(x=>({code:x.code,resid_deg:r3(x.resid)})):[]};
+}
+function arcExport(){
+  return state.arcResults.filter(A=>A.ok&&!A.editing).map(A=>arcRecord(A));
 }
 initArc();
 
@@ -3048,10 +3273,9 @@ function syncFoldBadges(){
     set('badgeTable', `${document.querySelectorAll('#poleTable tbody tr').length} 行`);
     set('badgeSources', `${POLES.length} 极 · 3 系列`);
     set('badgeProj', `${curDef().name.split(' ')[0]} · ${fmtLon(view.lon)} / ${fmtLat(view.lat)} · ${Number(view.zoom).toFixed(2)}×`);
-    const aa = state.arcRes;
-    set('badgeArc', !aa || aa.idle ? '未绘制'
-      : (aa.ok ? `${aa.type === 'great' ? '大圆' : '小圆'} · ${aa.mode === 'fit' ? '拟合' : '中心'} n=${aa.n}`
-          + (aa.band ? ` · σ=${f2(aa.sigma)}°` : '') : '待完善'));
+    const nArc = state.arcResults.filter(A => A.ok && A.shown !== false && !A.editing).length;
+    const nSaved = state.arcs.filter(r => r.show !== false && r.id !== state.arc.editId).length;
+    set('badgeArc', nArc ? `${nArc} 条弧 · 已存 ${nSaved}` : '未绘制');
     const openN = FOLD_IDS.filter(id => { const d = FE(id); return d && d.open; }).length;
     const note = FE('foldState');
     if(note) note.textContent = `已折叠 ${FOLD_IDS.length - openN} / ${FOLD_IDS.length}`;
