@@ -211,6 +211,13 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
 #arcPoleList .pitem input{accent-color:#111827}
 #arcPoleList .pgroup-head .btn{padding:3px 9px;font-size:11px}
 .arc-line{fill:none;stroke:#111827;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+/* brief visual acknowledgement when the small-circle radius convention is
+   switched: the arc geometry is identical (antipodal centre), so without a
+   flash the click looks like it did nothing. Runtime-only, never exported. */
+.arc-line.flash{animation:arcflash 1.15s ease-out}
+@keyframes arcflash{0%{stroke-width:8;opacity:.42}55%{stroke-width:5;opacity:.8}100%{stroke-width:2.6;opacity:1}}
+.arc-res.flash{animation:arcresflash 1.6s ease-out}
+@keyframes arcresflash{0%,45%{background:#dbeafe;border-color:#1d4ed8}100%{background:#f8fafc;border-color:var(--line)}}
 .arc-band{fill:#f59e0b;fill-opacity:.16;stroke:none;pointer-events:none}
 .arc-edge{fill:none;stroke:#b45309;stroke-width:1;stroke-dasharray:4 3;stroke-opacity:.85;pointer-events:none}
 .arc-ctr{stroke:#111827;stroke-width:2;fill:none;pointer-events:none}
@@ -555,6 +562,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
     <select id="arcMode">
       <option value="fit">通过所选极拟合</option>
       <option value="center">给出中心点</option>
+      <option value="anchor" id="arcModeAnchor">给定圆上一点 + 极（仅大圆）</option>
     </select>
     <label class="chk" title="不截断为弧段：画闭合整圆。否则弧段 = 覆盖所选极的最小方位角区间，两端各外延 10°；没有可用极时自动画整圆"><input type="checkbox" id="arcFull">画整圆（不截断为弧段）</label>
   </div>
@@ -562,6 +570,11 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
     <label>中心点纬度 (°)</label><input class="num" id="arcCenterLat" type="number" step="0.01" min="-90" max="90" value="0">
     <label>经度 (°)</label><input class="num" id="arcCenterLon" type="number" step="0.01" value="0">
     <span class="hint" style="margin:0" id="arcCenterHint"></span>
+  </div>
+  <div class="row" id="arcAnchorRow" style="display:none">
+    <label>圆上一点 纬度 (°)</label><input class="num" id="arcAnchorLat" type="number" step="0.01" min="-90" max="90" value="0">
+    <label>经度 (°)</label><input class="num" id="arcAnchorLon" type="number" step="0.01" value="0">
+    <span class="hint" style="margin:0" id="arcAnchorHint"></span>
   </div>
   <div class="row" id="arcRadiusRow" style="display:none">
     <label>小圆半径口径</label>
@@ -572,7 +585,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
     <span class="hint" style="margin:0" id="arcRadiusHint"></span>
   </div>
   <div class="row">
-    <label>选极（拟合 / 定半径）</label>
+    <label>选极（拟合 / 定半径 / 定大圆）</label>
     <input type="search" id="arcSearch" placeholder="搜索 编号 / 岩石单元 / 作者 / 文献">
     <span class="pickcount" id="arcCount">已选 0 个极</span>
     <button class="btn" id="arcClearSel">清空所选</button>
@@ -588,8 +601,8 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
   <div id="arcInfo"></div>
   <div class="arc-saved" id="arcSaved"></div>
   <div class="hint">
-    <b>大圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘大圆（法向量取 Σ p·pᵀ 的最小特征向量，≥2 个极）；「给出中心点」= 中心点即大圆的极（距大圆上任一点 90°；中心与对跖点表示同一个大圆），此时所选极只用于显示残差诊断。<br>
-    <b>小圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘平面截球（≥3 个极；中心与半径同时拟合，2 个点可有无穷多个小圆）；「给出中心点」= 再选 ≥1 个极定半径，半径 = 所选极到中心的平均角距（多选取平均并给出离散度）。<b>半径口径</b>可切到 <b>r ≥ 90°</b>：球面小圆 (c, r) 与 (−c, 180°−r) 是同一条弧，选大半径口径即改以对跖中心表述，弧线与 ±1σ 带几何不变，仅中心标记、半径数值、方位区间与逐极残差符号改变（「给出中心点」模式下显示的中心可能取对跖点）。<br>
+    <b>大圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘大圆（法向量取 Σ p·pᵀ 的最小特征向量，≥2 个极）；「给出中心点」= 中心点即大圆的极（距大圆上任一点 90°；中心与对跖点表示同一个大圆），此时所选极只用于显示残差诊断；<b>「给定圆上一点 + 极」</b>= 不必给中心，只给大圆必须经过的一个坐标点 P，再勾 ≥1 个极定方向：法向量 c 被约束在 P 的垂直平面内（c·P = 0），在该二维子空间对所选极做约束最小二乘（取 2×2 散布矩阵的最小特征向量）。仅 1 个极时即为过 P 与该极的唯一大圆 c = P×q；多极时给出离面残差与 ±1σ 带。<br>
+    <b>小圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘平面截球（≥3 个极；中心与半径同时拟合，2 个点可有无穷多个小圆）；「给出中心点」= 再选 ≥1 个极定半径，半径 = 所选极到中心的平均角距（多选取平均并给出离散度）。<b>半径口径</b>可切到 <b>r ≥ 90°</b>：球面小圆 (c, r) 与 (−c, 180°−r) 是同一条弧，选大半径口径即改以对跖中心表述，弧线与 ±1σ 带几何不变，仅中心标记、半径数值、方位区间与逐极残差符号改变（「给出中心点」模式下显示的中心可能取对跖点）。切换口径时会在面板内给出明确提示并短暂高亮弧线；若对跖中心落在当前视图背面，中心十字不显示，图上标签会注明「中心在背面」——弧线没变不是没生效，而是两种口径本就是同一条弧。<br>
     <b>误差范围</b>：参与拟合 / 定半径的极 ≥2 个且残差不为 0 时，画 <b>±1σ 误差带</b>（阴影 + 两条虚线边界），σ = 所选极残差的均方根 —— 大圆取带符号离面角 asin(p·c)，小圆取角距 − 半径；面板下方列出每个所选极的残差。残差为 0（如大圆只选 2 个极）或单极时不画误差带。<br>
     <b>拟合坐标系</b>：用<b>当前图上显示的极坐标</b>（基准 / ② 各旋转组 / ③ 板块旋转 / 极性约定之后，与球面极点位置一致）—— 改旋转参数时圆弧随所选极实时重拟合；⑥ 隐藏的极若在这里被勾选仍参与拟合（面板会注明）。<br>
     弧段默认覆盖所选极的最小方位角区间并两端各外延 10°；勾「画整圆」或没有可用极时画闭合整圆。<br>
@@ -747,7 +760,7 @@ const state = {
      `arcs` holds the saved definitions, each re-fitted live from its own
      selected poles via finalCoord(); `arcResults` is the per-redraw result
      cache used by the saved-arc list and the JSON export.  All browser-local. */
-  arc:{type:'great', mode:'fit', full:false, radius:'near', center:{lat:0,lon:0}, sel:new Set(), query:'', editId:null, savedIdle:false},
+  arc:{type:'great', mode:'fit', full:false, radius:'near', center:{lat:0,lon:0}, anchor:{lat:0,lon:0}, sel:new Set(), query:'', editId:null, savedIdle:false},
   arcs:[], arcResults:[],
   sortKey:'age', sortDir:-1, spin:false
 };
@@ -2642,6 +2655,7 @@ const arcSelOf = d => d.sel instanceof Set ? d.sel : new Set(Array.isArray(d.sel
 const ARC_MARGIN = 10;          // deg of arc drawn beyond the outermost selected pole
 let arcListN = -1;              // POLES.length when the ⑧ checklist was last built
 let arcMsgTimer = null;
+let arcFlashTimer = null;
 
 /* symmetric 3x3 eigen-decomposition by cyclic Jacobi rotations → eigenpairs
    sorted by ascending eigenvalue (Numerical Recipes form). */
@@ -2715,6 +2729,7 @@ function arcSelectedPoles(def){const sel=arcSelOf(def||state.arc);return POLES.f
 function computeArc(def){
   const a=def||state.arc,out={ok:false,idle:false,err:'',type:a.type,mode:a.mode,full:false,
     sigma:0,rms:0,maxres:0,rho:90,n:0,codes:[],resid:[],hidden:0,az:[],band:false,
+    anchor:null,anchorLL:null,
     id:a.id||null,name:a.name||'',color:a.color||ARC_COLOR,saved:false,sel:[...arcSelOf(a)]};
   /* right after a save the draft keeps its parameters (so the next arc can be
      defined by new poles or by editing the centre), but must NOT be drawn a
@@ -2730,7 +2745,7 @@ function computeArc(def){
   });
   out.codes=pts.map(q=>q.code); out.n=pts.length;
   out.hidden=pts.filter(q=>!q.vis).length;
-  let c=null;
+  let c=null, anchorV=null;
   if(a.mode==='center'){
     const la=Number(a.center.lat),lo=Number(a.center.lon);
     if(a.center.lat===''||a.center.lon===''||a.center.lat==null||a.center.lon==null||
@@ -2739,11 +2754,44 @@ function computeArc(def){
     }
     c=unitLL([lo,la]);
   }
+  if(a.mode==='anchor'){
+    const an=a.anchor||{lat:0,lon:0}, la=Number(an.lat),lo=Number(an.lon);
+    if(an.lat===''||an.lon===''||an.lat==null||an.lon==null||
+       !isFinite(la)||!isFinite(lo)||Math.abs(la)>90){
+      out.err='「圆上一点」经纬度无效：纬度需在 −90° 至 90° 之间。';return out;
+    }
+    anchorV=unitLL([lo,la]);
+    out.anchor=anchorV;
+    out.anchorLL=[((lo%360)+360)%360,la];
+  }
   if(a.type==='great'){
     out.rho=90;
-    if(a.mode==='fit'){
+    if(a.mode==='anchor'){
+      if(pts.length===0){out.idle=true;out.err='「给定圆上一点 + 极」至少需要勾选 1 个极来定大圆方向（1 个极时即为过给定点与该极的唯一大圆）。';return out;}
+      /* The pole c of a great circle through P must satisfy c·P = 0, so c
+         lives in the 2-D subspace P-perp.  Constrained least squares: build
+         the 2x2 scatter matrix of each selected pole projected onto an
+         orthonormal basis of P-perp and take its smallest eigenvector.
+         With one pole the matrix is rank-1 and c = unit(P x q). */
+      const es=arcBasis(anchorV);
+      let m11=0,m12=0,m22=0;
+      pts.forEach(q=>{const u=dot(q.v,es[0]),v=dot(q.v,es[1]);m11+=u*u;m12+=u*v;m22+=v*v;});
+      const tr=m11+m22,det=m11*m22-m12*m12,
+            disc=Math.sqrt(Math.max(0,tr*tr/4-det)),
+            lmin=tr/2-disc,lmax=tr/2+disc;
+      if(lmax-lmin<1e-8*Math.max(1,lmax)){
+        out.err='所选极在「圆上一点」约束下几乎各向同性（或与给定点重合 / 互为对跖），大圆方向不唯一；请换用彼此分开的极。';return out;
+      }
+      let va,vb;
+      if(Math.abs(m12)>1e-14){va=m12;vb=lmin-m11;}
+      else {va=lmin<=m11?1:0;vb=lmin<=m11?0:1;}
+      const nn=Math.hypot(va,vb); va/=nn; vb/=nn;
+      c=unit(add(scale(es[0],va),scale(es[1],vb)));
+      if(c[2]<0||(c[2]===0&&c[0]<0))c=scale(c,-1);   // same northern-antipode convention as fit
+    }
+    else if(a.mode==='fit'){
       if(pts.length===0){out.idle=true;out.err='尚未选择用于拟合的极：在下方勾选 ≥2 个极，或把定义方式改为「给出中心点」。';return out;}
-      if(pts.length<2){out.err=`大圆拟合至少需要 2 个所选极（当前 ${pts.length} 个）；若只需固定的大圆，请改用「给出中心点」。`;return out;}
+      if(pts.length<2){out.err=`大圆拟合至少需要 2 个所选极（当前 ${pts.length} 个）；若只需固定的大圆，请改用「给出中心点」或「给定圆上一点 + 极」。`;return out;}
       const M=[[0,0,0],[0,0,0],[0,0,0]];
       pts.forEach(q=>{for(let i=0;i<3;i++)for(let j=0;j<3;j++)M[i][j]+=q.v[i]*q.v[j];});
       const egM=eigSym3(M);
@@ -2752,7 +2800,7 @@ function computeArc(def){
       if(c[2]<0||(c[2]===0&&c[0]<0))c=scale(c,-1);   // pick the northern antipode as the centre
     }
     out.resid=pts.map(q=>({code:q.code,resid:Math.asin(clamp(dot(q.v,c),-1,1))*R2D}));
-    if(a.mode==='fit')out.sigma=rmsDeg(out.resid.map(x=>x.resid));
+    if(a.mode==='fit'||a.mode==='anchor')out.sigma=rmsDeg(out.resid.map(x=>x.resid));
   }else{
     if(a.mode==='fit'){
       if(pts.length===0){out.idle=true;out.err='尚未选择用于拟合的极：在下方勾选 ≥3 个极，或把定义方式改为「给出中心点」并选 ≥1 个极。';return out;}
@@ -2814,6 +2862,7 @@ function arcLabel(A){
   const head=`⑧ ${A.name?A.name+' · ':''}`;
   if(A.type==='great'){
     if(A.mode==='fit')return `${head}大圆 · 拟合 n=${A.n} · σ=${f2(A.sigma)}°`;
+    if(A.mode==='anchor')return `${head}大圆 · 过定点+极 n=${A.n} · 中心 ${cTxt} · σ=${f2(A.sigma)}°`;
     return `${head}大圆 · 中心 ${cTxt}${A.n?` · 诊断 n=${A.n}`:''}`;
   }
   const rad=A.radius==='far'?' · 远中心':'';
@@ -2855,8 +2904,11 @@ function drawOneArc(A,ctr){
         .text(A.id?`⑧ ${A.name} 中心`:'⑧ 中心');
     }
   }
-  /* label on the visible part of the arc, preferring the lower-right area */
-  const lbl=arcLabel(A);
+  /* label on the visible part of the arc, preferring the lower-right area.
+     When the (antipodal) centre is on the far side of the globe the centre
+     cross cannot be drawn, so say so on the arc label instead of leaving the
+     user wondering why nothing changed. */
+  const lbl=arcLabel(A)+(visible(cll,ctr)?'':' · 中心在背面');
   let best=null,bs=-1e9;
   line.forEach(ll=>{
     if(!visible(ll,ctr))return;
@@ -2900,6 +2952,7 @@ function drawArc(ctr){
   renderArcSavedList();
   syncFoldBadges();
 }
+const arcDefTxt=A=>A.mode==='fit'?'由所选极拟合':(A.mode==='anchor'?'给定圆上一点 + 极':'给定中心点');
 function renderArcResult(A){
   const el=C('arcInfo'); if(!el)return;
   if(!A.ok){
@@ -2907,12 +2960,14 @@ function renderArcResult(A){
     return;
   }
   const cLL=A.centerLL,parts=[];
-  parts.push(`<b>${A.type==='great'?'大圆':'小圆'}</b> · ${A.mode==='fit'?'由所选极拟合':'给定中心点'} · 参与极 <b>${A.n}</b> 个${A.hidden?`（其中 ${A.hidden} 个当前被 ⑥ / 系列开关隐藏，仍参与拟合）`:''}${A.full?' · 整圆':` · 弧段方位角 ${f2(A.t0)}° → ${f2(A.t1)}°（绕中心逆时针）`}`);
+  parts.push(`<b>${A.type==='great'?'大圆':'小圆'}</b> · ${arcDefTxt(A)} · 参与极 <b>${A.n}</b> 个${A.hidden?`（其中 ${A.hidden} 个当前被 ⑥ / 系列开关隐藏，仍参与拟合）`:''}${A.full?' · 整圆':` · 弧段方位角 ${f2(A.t0)}° → ${f2(A.t1)}°（绕中心逆时针）`}`);
+  if(A.mode==='anchor'&&A.anchorLL)parts.push(`圆上一点 <b>${arcLatTxt(A.anchorLL[1])} / ${arcLonTxt(A.anchorLL[0])}</b>（大圆法向量 c 与该点垂直，c·P = 0；中心点由此约束拟合得出）`);
   parts.push(`中心点 <b>${arcLatTxt(cLL[1])} / ${arcLonTxt(cLL[0])}</b>`);
   if(A.type==='small')parts.push(`半径 <b>${f2(A.rho)}°</b> · ${A.radius==='far'?'大半径口径（r ≥ 90°，中心取对跖点）':'近中心口径（r ≤ 90°）'}${A.radius_flipped?' · 弧线几何与近中心口径相同':''}`);
   parts.push(`残差 RMS <b>${f2(A.rms)}°</b> · 最大 |残差| <b>${f2(A.maxres)}°</b>`);
   if(A.band)parts.push(`误差带 <b>±1σ = ±${f2(A.sigma)}°</b>（橙色阴影 + 虚线边界，围绕圆周等距）`);
   else if(A.type==='great'&&A.mode==='center')parts.push('给定中心的大圆不做拟合，因此不画误差带'+(A.n?'；下表为所选极到该大圆的带符号角距诊断（asin(p·c)，与极性/绕向无关）':''));
+  else if(A.mode==='anchor'&&A.n<2)parts.push('过给定点与 1 个极唯一确定大圆，残差为 0，不画误差带');
   else if(A.n<2)parts.push('仅 1 个极定半径，无离散度，不画误差带');
   else parts.push('所选极残差为 0，不画误差带');
   let html=`<div class="arc-res">${parts.join(' · ')}</div>`;
@@ -2934,7 +2989,8 @@ function renderArcSavedList(){
   }
   box.innerHTML=head+list.map(A=>{
     const desc=A.ok
-      ? `${A.type==='great'?'大圆':'小圆'} · ${A.mode==='fit'?'拟合':'中心点'} · n=${A.n}`
+      ? `${A.type==='great'?'大圆':'小圆'} · ${A.mode==='fit'?'拟合':(A.mode==='anchor'?'过定点+极':'中心点')} · n=${A.n}`
+        +(A.mode==='anchor'&&A.anchorLL?` · P=${arcLatTxt(A.anchorLL[1])}/${arcLonTxt(A.anchorLL[0])}`:'')
         +(A.type==='small'?` · r=${f2(A.rho)}°${A.radius==='far'?'（远中心）':''}`:'')+(A.band?` · ±1σ=${f2(A.sigma)}°`:'')
         +` · RMS=${f2(A.rms)}°`+(A.hidden?`（含 ${A.hidden} 个被 ⑥ 隐藏的极，仍参与拟合）`:'')
       : `待完善 · ${esc(A.err||'定义不完整')}`;
@@ -3005,6 +3061,7 @@ function syncArcUI(){
   }
   d3.selectAll('#arcTypeSeg button').classed('active',function(){return this.dataset.type===a.type;});
   const sel=C('arcMode'); if(sel&&sel.value!==a.mode)sel.value=a.mode;
+  const optA=C('arcModeAnchor'); if(optA)optA.disabled=a.type!=='great';
   const full=C('arcFull'); if(full)full.checked=!!a.full;
   const rrow=C('arcRadiusRow'); if(rrow)rrow.style.display=a.type==='small'?'':'none';
   d3.selectAll('#arcRadiusSeg button').classed('active',function(){return this.dataset.radius===(a.radius||'near');});
@@ -3015,6 +3072,12 @@ function syncArcUI(){
       :'球面小圆 (c, r) 与 (−c, 180°−r) 是同一条弧；自由拟合默认取近中心 r ≤ 90°，选 r ≥ 90° 即改以对跖中心表述，弧线与 ±1σ 带不变。')
     :'';
   const crow=C('arcCenterRow'); if(crow)crow.style.display=a.mode==='center'?'':'none';
+  const arow=C('arcAnchorRow'); if(arow)arow.style.display=(a.type==='great'&&a.mode==='anchor')?'':'none';
+  const al=C('arcAnchorLat'),ao=C('arcAnchorLon');
+  if(al&&document.activeElement!==al)al.value=a.anchor.lat;
+  if(ao&&document.activeElement!==ao)ao.value=a.anchor.lon;
+  const ah=C('arcAnchorHint');
+  if(ah)ah.textContent='给定点 P 必在大圆上（c·P = 0）；再勾 ≥1 个极定方向，1 个极时 = 过 P 与该极的唯一大圆，多极时按约束最小二乘拟合并给 ±1σ 带。';
   const cl=C('arcCenterLat'),co=C('arcCenterLon');
   if(cl&&document.activeElement!==cl)cl.value=a.center.lat;
   if(co&&document.activeElement!==co)co.value=a.center.lon;
@@ -3022,7 +3085,7 @@ function syncArcUI(){
   if(ch)ch.textContent=a.type==='great'
     ?'大圆的中心点即其极：距大圆上任一点 90°；中心 c 与其对跖点 −c 表示同一个大圆。'
     :'小圆圆心：再选 ≥1 个极，半径 = 所选极到中心的平均角距；多选时离散度给出误差带。';
-  const need=a.mode==='fit'?(a.type==='great'?2:3):(a.type==='great'?0:1);
+  const need=a.mode==='anchor'?1:(a.mode==='fit'?(a.type==='great'?2:3):(a.type==='great'?0:1));
   d3.selectAll('#arcPoleList .pitem').each(function(){
     const on=a.sel.has(this.dataset.code);
     this.classList.toggle('off',!on);
@@ -3045,7 +3108,8 @@ function syncArcUI(){
 }
 function persistArc(){
   try{localStorage.setItem(ARC_KEY,JSON.stringify({type:state.arc.type,mode:state.arc.mode,
-    full:!!state.arc.full,radius:state.arc.radius||'near',center:state.arc.center,sel:[...state.arc.sel],
+    full:!!state.arc.full,radius:state.arc.radius||'near',center:state.arc.center,
+    anchor:state.arc.anchor,sel:[...state.arc.sel],
     editId:state.arc.editId||null,savedIdle:!!state.arc.savedIdle}));}catch(e){}
 }
 function loadArc(){
@@ -3053,11 +3117,14 @@ function loadArc(){
   try{o=JSON.parse(localStorage.getItem(ARC_KEY)||'null');}catch(e){o=null;}
   if(!o||typeof o!=='object')return;
   if(o.type==='great'||o.type==='small')state.arc.type=o.type;
-  if(o.mode==='fit'||o.mode==='center')state.arc.mode=o.mode;
+  if(o.mode==='fit'||o.mode==='center'||o.mode==='anchor')state.arc.mode=o.mode;
+  if(state.arc.type==='small'&&state.arc.mode==='anchor')state.arc.mode='fit';
   state.arc.full=!!o.full;
   state.arc.radius=(o.radius==='far'?'far':'near');
   if(o.center&&isFinite(o.center.lat)&&isFinite(o.center.lon))
     state.arc.center={lat:+o.center.lat,lon:+o.center.lon};
+  if(o.anchor&&isFinite(o.anchor.lat)&&isFinite(o.anchor.lon))
+    state.arc.anchor={lat:+o.anchor.lat,lon:+o.anchor.lon};
   const live=new Set(POLES.map(p=>p.code));
   if(Array.isArray(o.sel))o.sel.forEach(c=>{if(live.has(c))state.arc.sel.add(c);});
   state.arc.editId=(typeof o.editId==='string'&&o.editId)?o.editId:null;
@@ -3069,12 +3136,14 @@ function persistArcs(){
 }
 function normArcRec(o,i){
   const sel=Array.isArray(o.sel)?o.sel.filter(c=>typeof c==='string'):[];
-  const cl=o.center||{};
+  const cl=o.center||{},an=o.anchor||{};
+  const tp=o.type==='small'?'small':'great';
   return {id:(typeof o.id==='string'&&o.id)?o.id:`arc_${i+1}`,
     name:(typeof o.name==='string'&&o.name.trim())?o.name.trim():`弧 ${i+1}`,
-    type:o.type==='small'?'small':'great', mode:o.mode==='center'?'center':'fit',
+    type:tp, mode:tp==='great'?(o.mode==='anchor'?'anchor':(o.mode==='center'?'center':'fit')):(o.mode==='center'?'center':'fit'),
     full:!!o.full, radius:o.radius==='far'?'far':'near',
     center:{lat:isFinite(+cl.lat)?+cl.lat:0,lon:isFinite(+cl.lon)?+cl.lon:0},
+    anchor:{lat:isFinite(+an.lat)?+an.lat:0,lon:isFinite(+an.lon)?+an.lon:0},
     sel, color:(typeof o.color==='string'&&o.color)?o.color:arcColor(i),
     show:o.show!==false};
 }
@@ -3087,7 +3156,7 @@ function loadArcs(){
     const A=computeArc();
     arr=A.ok?[{id:'arc_1',name:'弧 1',type:state.arc.type,mode:state.arc.mode,
       full:!!state.arc.full,radius:state.arc.radius||'near',
-      center:{...state.arc.center},sel:[...state.arc.sel],
+      center:{...state.arc.center},anchor:{...state.arc.anchor},sel:[...state.arc.sel],
       color:arcColor(0)}]:[];
   }
   const live=new Set(POLES.map(p=>p.code));
@@ -3107,6 +3176,36 @@ function arcMsg(text,ok){
   clearTimeout(arcMsgTimer);
   arcMsgTimer=setTimeout(()=>{if(el.textContent===text)el.textContent='';},6000);
 }
+/* Switching near/far does NOT change the arc: (c,r) and (-c,180-r) are the
+   same small circle.  Without an explicit acknowledgement the click looks
+   like a no-op (the arc is identical and the centre cross may vanish behind
+   the globe), so state exactly what changed and flash the arcs briefly. */
+function arcRadiusFeedback(){
+  const far=state.arc.radius==='far', A=state.arcRes;
+  const head=far?'已切换为「r ≥ 90°（对跖中心）」':'已切换为「r ≤ 90°（近中心，默认）」';
+  let txt=head+'：';
+  if(A&&A.ok&&A.type==='small'){
+    txt+=A.radius_flipped
+      ? `半径 ${f2(180-A.rho)}° → ${f2(A.rho)}°，中心取对跖点 ${arcLatTxt(A.centerLL[1])} / ${arcLonTxt(A.centerLL[0])}。`
+      : `半径仍为 ${f2(A.rho)}°（已落在所选区间），中心不变。`;
+    txt+='球面小圆 (c, r) 与 (−c, 180°−r) 是同一条弧，弧线与 ±1σ 误差带几何不变；变化的只是中心标记、半径数值、弧段方位区间与逐极残差符号。';
+    if(!document.querySelector('.arc-ctr'))txt+='当前中心位于视图背面，中心十字不显示（图上标签已注明）。';
+  }else{
+    txt+='球面小圆 (c, r) 与 (−c, 180°−r) 是同一条弧，'
+      +(far?'大半径口径改以对跖中心表述、弧线几何不变；':'近中心口径为默认表述；')
+      +`当前定义还不能成弧（${(A&&A.err)||'需先勾选极或给定参数'}），选好极 / 参数后生效。`;
+  }
+  arcMsg(txt,true);
+  foldReveal('foldArc',txt,true);      // mirror into the toast when ⑧ is folded
+  gArc.selectAll('.arc-line').classed('flash',true);
+  const res=document.querySelector('#arcInfo .arc-res');
+  if(res){res.classList.remove('flash'); void res.getBoundingClientRect(); res.classList.add('flash');}
+  clearTimeout(arcFlashTimer);
+  arcFlashTimer=setTimeout(()=>{
+    gArc.selectAll('.arc-line').classed('flash',false);
+    const r=document.querySelector('#arcInfo .arc-res'); if(r)r.classList.remove('flash');
+  },1700);
+}
 /* Save the current (valid) arc, then clear the selected poles so the next arc
    can be fitted from new data points or new parameters right away. */
 function arcSaveCurrent(){
@@ -3121,7 +3220,7 @@ function arcSaveCurrent(){
       const old=state.arcs[i];
       rec=normArcRec({...old,type:state.arc.type,mode:state.arc.mode,full:!!state.arc.full,
         radius:state.arc.radius||'near',
-        center:{...state.arc.center},sel:[...state.arc.sel],name:nm||old.name},i);
+        center:{...state.arc.center},anchor:{...state.arc.anchor},sel:[...state.arc.sel],name:nm||old.name},i);
       state.arcs[i]=rec;
     }
   }
@@ -3129,7 +3228,7 @@ function arcSaveCurrent(){
     const i=state.arcs.length;
     rec=normArcRec({id:nextArcId(),name:nm||`弧 ${i+1}`,type:state.arc.type,mode:state.arc.mode,
       full:!!state.arc.full,radius:state.arc.radius||'near',
-      center:{...state.arc.center},sel:[...state.arc.sel],
+      center:{...state.arc.center},anchor:{...state.arc.anchor},sel:[...state.arc.sel],
       color:arcColor(i)},i);
     state.arcs.push(rec);
   }
@@ -3155,23 +3254,29 @@ function initArc(){
   arcListN=-1;
   d3.selectAll('#arcTypeSeg button').on('click',function(){
     if(state.arc.type===this.dataset.type)return;
-    state.arc.type=this.dataset.type; arcChanged();
+    state.arc.type=this.dataset.type;
+    if(state.arc.type==='small'&&state.arc.mode==='anchor')state.arc.mode='fit';
+    arcChanged();
   });
   d3.selectAll('#arcRadiusSeg button').on('click',function(){
     if((state.arc.radius||'near')===this.dataset.radius)return;
     state.arc.radius=this.dataset.radius; arcChanged();
+    arcRadiusFeedback();
   });
-  d3.select('#arcMode').on('change',function(){state.arc.mode=this.value;arcChanged();});
+  d3.select('#arcMode').on('change',function(){
+    if(this.value==='anchor'&&state.arc.type!=='great'){this.value=state.arc.mode;return;}
+    state.arc.mode=this.value; arcChanged();
+  });
   d3.select('#arcFull').on('change',function(){state.arc.full=this.checked;arcChanged();});
   const onC=function(){
     const v=parseFloat(this.value); if(!isFinite(v))return;
-    if(this.id==='arcCenterLat'){ if(Math.abs(v)>90)return; state.arc.center.lat=v; }
-    else state.arc.center.lon=v;
+    const anch=this.id.indexOf('Anchor')>=0, tgt=anch?state.arc.anchor:state.arc.center;
+    if(this.id.endsWith('Lat')){ if(Math.abs(v)>90)return; tgt.lat=v; }
+    else tgt.lon=v;
     state.arc.savedIdle=false;
     persistArc(); refreshPoles();
   };
-  d3.select('#arcCenterLat').on('input',onC);
-  d3.select('#arcCenterLon').on('input',onC);
+  d3.selectAll('#arcCenterLat,#arcCenterLon,#arcAnchorLat,#arcAnchorLon').on('input',onC);
   d3.select('#arcSearch').on('input',function(){state.arc.query=this.value;applyArcFilter();});
   d3.select('#arcClearSel').on('click',()=>{state.arc.sel.clear();arcChanged();});
   d3.select('#arcSave').on('click',arcSaveCurrent);
@@ -3210,7 +3315,7 @@ function initArc(){
     }else if(act==='edit'){
       state.arc.type=rec.type; state.arc.mode=rec.mode; state.arc.full=!!rec.full;
       state.arc.radius=rec.radius||'near';
-      state.arc.center={...rec.center}; state.arc.sel=new Set(rec.sel);
+      state.arc.center={...rec.center}; state.arc.anchor={...rec.anchor}; state.arc.sel=new Set(rec.sel);
       state.arc.editId=id; state.arc.query=''; state.arc.savedIdle=false;
       d3.select('#arcSearch').property('value','');
       persistArc(); arcChanged();
@@ -3239,9 +3344,14 @@ function arcRecord(A){
   const r3=x=>Math.round(x*1000)/1000;
   return {id:A.id||null, name:A.name||'', saved:!!A.saved, shown:A.shown!==false,
     color:A.color||ARC_COLOR,
-    type:A.type, definition:A.mode==='fit'?'fit_through_selected_poles':'given_center',
+    type:A.type, definition:A.mode==='fit'?'fit_through_selected_poles'
+      :(A.mode==='anchor'?'great_circle_through_given_point_and_poles':'given_center'),
     valid:!!A.ok, message:A.ok?'':A.err,
     frame:'current display frame via finalCoord(): base → local rotation groups → plate rotation → polarity',
+    anchor_point_lat:A.mode==='anchor'&&A.anchorLL?r3(A.anchorLL[1]):null,
+    anchor_point_lon:A.mode==='anchor'&&A.anchorLL?r3(A.anchorLL[0]):null,
+    anchor_constraint:A.mode==='anchor'?'centre c constrained to c·P = 0 (P-perp subspace); '
+      +'2x2 constrained least squares on projected poles; 1 pole -> c = unit(P x q)':null,
     selected_pole_codes:A.codes, n_selected_poles:A.n, n_selected_hidden:A.hidden,
     full_circle:A.ok?!!A.full:null,
     arc_start_azimuth_deg:A.ok?r3(A.t0):null, arc_end_azimuth_deg:A.ok?r3(A.t1):null,
