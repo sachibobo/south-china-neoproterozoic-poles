@@ -563,6 +563,14 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
     <label>经度 (°)</label><input class="num" id="arcCenterLon" type="number" step="0.01" value="0">
     <span class="hint" style="margin:0" id="arcCenterHint"></span>
   </div>
+  <div class="row" id="arcRadiusRow" style="display:none">
+    <label>小圆半径口径</label>
+    <div class="seg" id="arcRadiusSeg">
+      <button data-radius="near" class="active">r ≤ 90°（近中心，默认）</button>
+      <button data-radius="far">r ≥ 90°（对跖中心）</button>
+    </div>
+    <span class="hint" style="margin:0" id="arcRadiusHint"></span>
+  </div>
   <div class="row">
     <label>选极（拟合 / 定半径）</label>
     <input type="search" id="arcSearch" placeholder="搜索 编号 / 岩石单元 / 作者 / 文献">
@@ -581,7 +589,7 @@ details.fold[open]>summary.fold-head{margin-bottom:10px}
   <div class="arc-saved" id="arcSaved"></div>
   <div class="hint">
     <b>大圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘大圆（法向量取 Σ p·pᵀ 的最小特征向量，≥2 个极）；「给出中心点」= 中心点即大圆的极（距大圆上任一点 90°；中心与对跖点表示同一个大圆），此时所选极只用于显示残差诊断。<br>
-    <b>小圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘平面截球（≥3 个极；中心与半径同时拟合，2 个点可有无穷多个小圆）；「给出中心点」= 再选 ≥1 个极定半径，半径 = 所选极到中心的平均角距（多选取平均并给出离散度）。<br>
+    <b>小圆弧</b>：「通过所选极拟合」= 过所选极的最小二乘平面截球（≥3 个极；中心与半径同时拟合，2 个点可有无穷多个小圆）；「给出中心点」= 再选 ≥1 个极定半径，半径 = 所选极到中心的平均角距（多选取平均并给出离散度）。<b>半径口径</b>可切到 <b>r ≥ 90°</b>：球面小圆 (c, r) 与 (−c, 180°−r) 是同一条弧，选大半径口径即改以对跖中心表述，弧线与 ±1σ 带几何不变，仅中心标记、半径数值、方位区间与逐极残差符号改变（「给出中心点」模式下显示的中心可能取对跖点）。<br>
     <b>误差范围</b>：参与拟合 / 定半径的极 ≥2 个且残差不为 0 时，画 <b>±1σ 误差带</b>（阴影 + 两条虚线边界），σ = 所选极残差的均方根 —— 大圆取带符号离面角 asin(p·c)，小圆取角距 − 半径；面板下方列出每个所选极的残差。残差为 0（如大圆只选 2 个极）或单极时不画误差带。<br>
     <b>拟合坐标系</b>：用<b>当前图上显示的极坐标</b>（基准 / ② 各旋转组 / ③ 板块旋转 / 极性约定之后，与球面极点位置一致）—— 改旋转参数时圆弧随所选极实时重拟合；⑥ 隐藏的极若在这里被勾选仍参与拟合（面板会注明）。<br>
     弧段默认覆盖所选极的最小方位角区间并两端各外延 10°；勾「画整圆」或没有可用极时画闭合整圆。<br>
@@ -739,7 +747,7 @@ const state = {
      `arcs` holds the saved definitions, each re-fitted live from its own
      selected poles via finalCoord(); `arcResults` is the per-redraw result
      cache used by the saved-arc list and the JSON export.  All browser-local. */
-  arc:{type:'great', mode:'fit', full:false, center:{lat:0,lon:0}, sel:new Set(), query:'', editId:null, savedIdle:false},
+  arc:{type:'great', mode:'fit', full:false, radius:'near', center:{lat:0,lon:0}, sel:new Set(), query:'', editId:null, savedIdle:false},
   arcs:[], arcResults:[],
   sortKey:'age', sortDir:-1, spin:false
 };
@@ -2769,7 +2777,24 @@ function computeArc(def){
       out.sigma=out.resid.length>=2?rmsDeg(out.resid.map(x=>x.resid)):0;
     }
   }
-  out.ok=true; out.center=c;
+  /* Radius convention: a spherical small circle (c, rho) and (-c, 180-rho)
+     are the SAME set of points.  Free fitting normalises to rho<=90 (the sign
+     of d=dot(c,mean) is forced positive), so a radius >=90 deg can only be
+     expressed with the antipodal centre.  Switching the convention leaves the
+     drawn arc and the +/-1sigma band geometrically identical; only the centre
+     marker, radius number, azimuth interval and residual signs change. */
+  out.radius=a.type==='small'?(a.radius==='far'?'far':'near'):'near';
+  out.ok=true;
+  if(a.type==='small'){
+    const wantFar=out.radius==='far';
+    if((wantFar&&out.rho<90)||(!wantFar&&out.rho>90)){
+      c=scale(c,-1);
+      out.rho=180-out.rho;
+      out.resid=out.resid.map(x=>({code:x.code,resid:-x.resid}));
+      out.radius_flipped=true;
+    }
+  }
+  out.center=c;
   out.centerLL=toLL(c); out.centerLL[0]=((out.centerLL[0]%360)+360)%360;   // 0–360°E for display
   out.maxres=out.resid.reduce((s,x)=>Math.max(s,Math.abs(x.resid)),0);
   out.rms=rmsDeg(out.resid.map(x=>x.resid));
@@ -2791,8 +2816,9 @@ function arcLabel(A){
     if(A.mode==='fit')return `${head}大圆 · 拟合 n=${A.n} · σ=${f2(A.sigma)}°`;
     return `${head}大圆 · 中心 ${cTxt}${A.n?` · 诊断 n=${A.n}`:''}`;
   }
-  if(A.mode==='fit')return `${head}小圆 · 拟合 n=${A.n} · 中心 ${cTxt} · r=${f2(A.rho)}° · σ=${f2(A.sigma)}°`;
-  return `${head}小圆 · 中心 ${cTxt} · n=${A.n} 极 · r=${f2(A.rho)}°${A.n>=2?` · σ=${f2(A.sigma)}°`:''}`;
+  const rad=A.radius==='far'?' · 远中心':'';
+  if(A.mode==='fit')return `${head}小圆 · 拟合 n=${A.n} · 中心 ${cTxt} · r=${f2(A.rho)}° · σ=${f2(A.sigma)}°${rad}`;
+  return `${head}小圆 · 中心 ${cTxt} · n=${A.n} 极 · r=${f2(A.rho)}°${A.n>=2?` · σ=${f2(A.sigma)}°`:''}${rad}`;
 }
 /* Draw ONE arc (saved or draft).  The line / centre / label use the arc's own
    colour; the orange band always denotes ±1σ.  Everything is evaluated in the
@@ -2883,7 +2909,7 @@ function renderArcResult(A){
   const cLL=A.centerLL,parts=[];
   parts.push(`<b>${A.type==='great'?'大圆':'小圆'}</b> · ${A.mode==='fit'?'由所选极拟合':'给定中心点'} · 参与极 <b>${A.n}</b> 个${A.hidden?`（其中 ${A.hidden} 个当前被 ⑥ / 系列开关隐藏，仍参与拟合）`:''}${A.full?' · 整圆':` · 弧段方位角 ${f2(A.t0)}° → ${f2(A.t1)}°（绕中心逆时针）`}`);
   parts.push(`中心点 <b>${arcLatTxt(cLL[1])} / ${arcLonTxt(cLL[0])}</b>`);
-  if(A.type==='small')parts.push(`半径 <b>${f2(A.rho)}°</b>`);
+  if(A.type==='small')parts.push(`半径 <b>${f2(A.rho)}°</b> · ${A.radius==='far'?'大半径口径（r ≥ 90°，中心取对跖点）':'近中心口径（r ≤ 90°）'}${A.radius_flipped?' · 弧线几何与近中心口径相同':''}`);
   parts.push(`残差 RMS <b>${f2(A.rms)}°</b> · 最大 |残差| <b>${f2(A.maxres)}°</b>`);
   if(A.band)parts.push(`误差带 <b>±1σ = ±${f2(A.sigma)}°</b>（橙色阴影 + 虚线边界，围绕圆周等距）`);
   else if(A.type==='great'&&A.mode==='center')parts.push('给定中心的大圆不做拟合，因此不画误差带'+(A.n?'；下表为所选极到该大圆的带符号角距诊断（asin(p·c)，与极性/绕向无关）':''));
@@ -2909,7 +2935,7 @@ function renderArcSavedList(){
   box.innerHTML=head+list.map(A=>{
     const desc=A.ok
       ? `${A.type==='great'?'大圆':'小圆'} · ${A.mode==='fit'?'拟合':'中心点'} · n=${A.n}`
-        +(A.type==='small'?` · r=${f2(A.rho)}°`:'')+(A.band?` · ±1σ=${f2(A.sigma)}°`:'')
+        +(A.type==='small'?` · r=${f2(A.rho)}°${A.radius==='far'?'（远中心）':''}`:'')+(A.band?` · ±1σ=${f2(A.sigma)}°`:'')
         +` · RMS=${f2(A.rms)}°`+(A.hidden?`（含 ${A.hidden} 个被 ⑥ 隐藏的极，仍参与拟合）`:'')
       : `待完善 · ${esc(A.err||'定义不完整')}`;
     const editing=state.arc.editId===A.id;
@@ -2980,6 +3006,14 @@ function syncArcUI(){
   d3.selectAll('#arcTypeSeg button').classed('active',function(){return this.dataset.type===a.type;});
   const sel=C('arcMode'); if(sel&&sel.value!==a.mode)sel.value=a.mode;
   const full=C('arcFull'); if(full)full.checked=!!a.full;
+  const rrow=C('arcRadiusRow'); if(rrow)rrow.style.display=a.type==='small'?'':'none';
+  d3.selectAll('#arcRadiusSeg button').classed('active',function(){return this.dataset.radius===(a.radius||'near');});
+  const rh=C('arcRadiusHint');
+  if(rh)rh.textContent=a.type==='small'
+    ?(a.mode==='center'
+      ?'球面小圆 (c, r) 与 (−c, 180°−r) 是同一条弧；选 r ≥ 90° 时中心可能显示为给定中心的对跖点，弧线与误差带不变。'
+      :'球面小圆 (c, r) 与 (−c, 180°−r) 是同一条弧；自由拟合默认取近中心 r ≤ 90°，选 r ≥ 90° 即改以对跖中心表述，弧线与 ±1σ 带不变。')
+    :'';
   const crow=C('arcCenterRow'); if(crow)crow.style.display=a.mode==='center'?'':'none';
   const cl=C('arcCenterLat'),co=C('arcCenterLon');
   if(cl&&document.activeElement!==cl)cl.value=a.center.lat;
@@ -3011,7 +3045,7 @@ function syncArcUI(){
 }
 function persistArc(){
   try{localStorage.setItem(ARC_KEY,JSON.stringify({type:state.arc.type,mode:state.arc.mode,
-    full:!!state.arc.full,center:state.arc.center,sel:[...state.arc.sel],
+    full:!!state.arc.full,radius:state.arc.radius||'near',center:state.arc.center,sel:[...state.arc.sel],
     editId:state.arc.editId||null,savedIdle:!!state.arc.savedIdle}));}catch(e){}
 }
 function loadArc(){
@@ -3021,6 +3055,7 @@ function loadArc(){
   if(o.type==='great'||o.type==='small')state.arc.type=o.type;
   if(o.mode==='fit'||o.mode==='center')state.arc.mode=o.mode;
   state.arc.full=!!o.full;
+  state.arc.radius=(o.radius==='far'?'far':'near');
   if(o.center&&isFinite(o.center.lat)&&isFinite(o.center.lon))
     state.arc.center={lat:+o.center.lat,lon:+o.center.lon};
   const live=new Set(POLES.map(p=>p.code));
@@ -3038,7 +3073,7 @@ function normArcRec(o,i){
   return {id:(typeof o.id==='string'&&o.id)?o.id:`arc_${i+1}`,
     name:(typeof o.name==='string'&&o.name.trim())?o.name.trim():`弧 ${i+1}`,
     type:o.type==='small'?'small':'great', mode:o.mode==='center'?'center':'fit',
-    full:!!o.full,
+    full:!!o.full, radius:o.radius==='far'?'far':'near',
     center:{lat:isFinite(+cl.lat)?+cl.lat:0,lon:isFinite(+cl.lon)?+cl.lon:0},
     sel, color:(typeof o.color==='string'&&o.color)?o.color:arcColor(i),
     show:o.show!==false};
@@ -3051,7 +3086,8 @@ function loadArcs(){
        ONLY when it actually forms a valid arc (never fabricate a baseline). */
     const A=computeArc();
     arr=A.ok?[{id:'arc_1',name:'弧 1',type:state.arc.type,mode:state.arc.mode,
-      full:!!state.arc.full,center:{...state.arc.center},sel:[...state.arc.sel],
+      full:!!state.arc.full,radius:state.arc.radius||'near',
+      center:{...state.arc.center},sel:[...state.arc.sel],
       color:arcColor(0)}]:[];
   }
   const live=new Set(POLES.map(p=>p.code));
@@ -3084,6 +3120,7 @@ function arcSaveCurrent(){
     if(i>=0){
       const old=state.arcs[i];
       rec=normArcRec({...old,type:state.arc.type,mode:state.arc.mode,full:!!state.arc.full,
+        radius:state.arc.radius||'near',
         center:{...state.arc.center},sel:[...state.arc.sel],name:nm||old.name},i);
       state.arcs[i]=rec;
     }
@@ -3091,7 +3128,8 @@ function arcSaveCurrent(){
   if(!rec){
     const i=state.arcs.length;
     rec=normArcRec({id:nextArcId(),name:nm||`弧 ${i+1}`,type:state.arc.type,mode:state.arc.mode,
-      full:!!state.arc.full,center:{...state.arc.center},sel:[...state.arc.sel],
+      full:!!state.arc.full,radius:state.arc.radius||'near',
+      center:{...state.arc.center},sel:[...state.arc.sel],
       color:arcColor(i)},i);
     state.arcs.push(rec);
   }
@@ -3119,6 +3157,10 @@ function initArc(){
     if(state.arc.type===this.dataset.type)return;
     state.arc.type=this.dataset.type; arcChanged();
   });
+  d3.selectAll('#arcRadiusSeg button').on('click',function(){
+    if((state.arc.radius||'near')===this.dataset.radius)return;
+    state.arc.radius=this.dataset.radius; arcChanged();
+  });
   d3.select('#arcMode').on('change',function(){state.arc.mode=this.value;arcChanged();});
   d3.select('#arcFull').on('change',function(){state.arc.full=this.checked;arcChanged();});
   const onC=function(){
@@ -3134,7 +3176,7 @@ function initArc(){
   d3.select('#arcClearSel').on('click',()=>{state.arc.sel.clear();arcChanged();});
   d3.select('#arcSave').on('click',arcSaveCurrent);
   d3.select('#arcClear').on('click',()=>{
-    state.arc.type='great'; state.arc.mode='fit'; state.arc.full=false;
+    state.arc.type='great'; state.arc.mode='fit'; state.arc.full=false; state.arc.radius='near';
     state.arc.sel.clear(); state.arc.query=''; state.arc.editId=null; state.arc.savedIdle=false;
     d3.select('#arcSearch').property('value','');
     const n=C('arcName'); if(n)n.value='';
@@ -3144,7 +3186,7 @@ function initArc(){
   d3.select('#arcClearAll').on('click',()=>{
     const n=state.arcs.length;
     state.arcs=[]; state.arc.editId=null; state.arc.savedIdle=false;
-    state.arc.sel.clear(); state.arc.query=''; state.arc.full=false;
+    state.arc.sel.clear(); state.arc.query=''; state.arc.full=false; state.arc.radius='near';
     d3.select('#arcSearch').property('value','');
     const nm=C('arcName'); if(nm)nm.value='';
     persistArcs(); arcChanged();
@@ -3167,6 +3209,7 @@ function initArc(){
       arcMsg(`已删除「${rec.name}」。`,true);
     }else if(act==='edit'){
       state.arc.type=rec.type; state.arc.mode=rec.mode; state.arc.full=!!rec.full;
+      state.arc.radius=rec.radius||'near';
       state.arc.center={...rec.center}; state.arc.sel=new Set(rec.sel);
       state.arc.editId=id; state.arc.query=''; state.arc.savedIdle=false;
       d3.select('#arcSearch').property('value','');
@@ -3204,6 +3247,8 @@ function arcRecord(A){
     arc_start_azimuth_deg:A.ok?r3(A.t0):null, arc_end_azimuth_deg:A.ok?r3(A.t1):null,
     center_lat:A.ok?r3(A.centerLL[1]):null, center_lon:A.ok?r3(A.centerLL[0]):null,
     radius_deg:A.ok?r3(A.rho):null,
+    radius_convention:A.radius==='far'?'antipodal_center_r>=90':'near_center_r<=90',
+    radius_antipodal_center:!!A.radius_flipped,
     residual_rms_deg:A.ok?r3(A.rms):null, max_abs_residual_deg:A.ok?r3(A.maxres):null,
     band_halfwidth_deg:A.band?r3(A.sigma):null,
     band_definition:'±1σ band around the circle; σ = RMS angular residual of the selected poles '
